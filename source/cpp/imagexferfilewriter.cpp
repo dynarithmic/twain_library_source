@@ -169,7 +169,6 @@ int ImageXferFileWriter::CopyDibToFileEx(CTL_TwainDibPtr pCurDib,
     m_pSource->GetImageInfoEx(ImageInfo);
 
     // Set information for possible TIFF file transfer
-    // Set information for possible TIFF file transfer
     ImageInfo.ResolutionX = 300;
     ImageInfo.ResolutionY = 300;
     ImageInfo.theSession = m_pSession;
