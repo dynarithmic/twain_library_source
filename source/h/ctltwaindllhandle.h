@@ -152,6 +152,7 @@ namespace dynarithmic
             int                 m_nUIMode;
             bool                m_bNotificationsUsed;
             bool                m_bNotifyTripletsUsed;
+            bool                m_bNotifyWindowMsgUsed;
             std::deque<int>     m_vErrorBuffer;
             unsigned int        m_nErrorBufferThreshold = 50;
             unsigned int        m_nErrorBufferReserve = 1000;

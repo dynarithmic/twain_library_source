@@ -138,6 +138,13 @@ CTL_TwainAppMgrPtr CTL_TwainAppMgr::Create(CTL_TwainDLLHandle* pHandle,
     { 
         return {};
     }
+    if ( s_pGlobalAppMgr->m_nTwainMsg == 0 )
+    {
+        pHandle->m_lLastError = DTWAIN_ERR_REGISTERWINDOWMESSAGE;
+        s_pGlobalAppMgr.reset(); 
+        return {};
+    }
+    else
     if ( !s_pGlobalAppMgr->LoadSourceManager(lpszDLLName) )
     { 
         s_pGlobalAppMgr.reset(); 
@@ -2233,6 +2240,11 @@ CTL_TwainAppMgr::CTL_TwainAppMgr(CTL_TwainDLLHandle *pHandle,
     #ifdef _WIN32
     // Register a twain App message
     m_nTwainMsg = ::RegisterWindowMessage(REGISTERED_DTWAIN_MSG);
+    if ( m_nTwainMsg == 0 )
+    {
+        LogWin32Error(::GetLastError());
+        return;
+    }
     #endif
 
     // Record the instance

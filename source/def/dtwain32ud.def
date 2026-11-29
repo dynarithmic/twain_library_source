@@ -1196,3 +1196,5 @@ DTWAIN_CloseOCRInterface                          @1192
 DTWAIN_EnumOCREngines                             @1193
 DTWAIN_EnumOCREnginesEx                           @1194
 DTWAIN_IsOCRInterfaceInitialized                  @1195
+DTWAIN_EnableWindowMsgNotify                      @1196
+DTWAIN_IsWindowMsgNotifyEnabled                   @1197
