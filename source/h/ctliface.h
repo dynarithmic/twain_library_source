@@ -36,14 +36,6 @@
 #include "winconst.h"
 namespace dynarithmic
 {
-    template <typename T>
-    struct dtwain_library_loader : library_loader_impl
-    {
-        static T get_func_ptr(void* handle, const char* name)
-        {
-            return static_cast<T>(get(handle, name));
-        }
-    };
 
     struct SysInitializeOptions
     {
@@ -59,8 +51,7 @@ namespace dynarithmic
     LONG DTWAIN_CloseAllSources();
     HMODULE GetDLLInstance();
 
-    void LoadOCRInterfaces(CTL_TwainDLLHandle *pHandle);
-    void UnloadOCRInterfaces(CTL_TwainDLLHandle *pHandle);
+    std::pair<bool, int> UnloadOCRInterfaces(CTL_TwainDLLHandle *pHandle);
 
     DTWAIN_HANDLE GetDTWAINHandle_Internal();
     void SysDestroyNoCheck();

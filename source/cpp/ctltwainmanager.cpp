@@ -138,6 +138,13 @@ CTL_TwainAppMgrPtr CTL_TwainAppMgr::Create(CTL_TwainDLLHandle* pHandle,
     { 
         return {};
     }
+    if ( s_pGlobalAppMgr->m_nTwainMsg == 0 )
+    {
+        pHandle->m_lLastError = DTWAIN_ERR_REGISTERWINDOWMESSAGE;
+        s_pGlobalAppMgr.reset(); 
+        return {};
+    }
+    else
     if ( !s_pGlobalAppMgr->LoadSourceManager(lpszDLLName) )
     { 
         s_pGlobalAppMgr.reset(); 
@@ -693,7 +700,7 @@ void CTL_TwainAppMgr::EndTwainUI(const CTL_ITwainSession* pSession, CTL_ITwainSo
     }
 }
 
-bool CTL_TwainAppMgr::GetImageInfo(CTL_ITwainSource *pSource, CTL_ImageInfoTriplet *pTrip/*=nullptr*/)
+std::pair<bool, TW_IMAGEINFO> CTL_TwainAppMgr::GetImageInfo(CTL_ITwainSource *pSource, CTL_ImageInfoTriplet *pTrip/*=nullptr*/)
 {
     const auto pTempSource = pSource;
     const auto pSession = pTempSource->GetTwainSession();
@@ -704,11 +711,10 @@ bool CTL_TwainAppMgr::GetImageInfo(CTL_ITwainSource *pSource, CTL_ImageInfoTripl
     {
         auto ccode = GetLastConditionCodeError();
         if ( ccode != TWCC_SUCCESS )
-            return false;
-        return true;
+            return { false, {} };
+        return { false, {} };
     }
-    pSource->SetImageInfo(pTrip->GetImageInfoBuffer());
-    return true;
+    return { true, pTrip->GetImageInfoData() };
 }
 
 CTL_ITwainSession* CTL_TwainAppMgr::GetCurrentSession()
@@ -2234,6 +2240,11 @@ CTL_TwainAppMgr::CTL_TwainAppMgr(CTL_TwainDLLHandle *pHandle,
     #ifdef _WIN32
     // Register a twain App message
     m_nTwainMsg = ::RegisterWindowMessage(REGISTERED_DTWAIN_MSG);
+    if ( m_nTwainMsg == 0 )
+    {
+        LogWin32Error(::GetLastError());
+        return;
+    }
     #endif
 
     // Record the instance
@@ -2406,7 +2417,8 @@ bool CTL_TwainAppMgr::LoadSourceManager( LPCTSTR pszDLLName )
 bool CTL_TwainAppMgr::LoadDSM()
 {
     auto pHandle = static_cast<CTL_TwainDLLHandle*>(GetDTWAINHandle_Internal());
-    m_lpDSMEntry = dtwain_library_loader<DSMENTRYPROC>::get_func_ptr(m_hLibModule.native(), "DSM_Entry");
+    GetSharedLibraryFunction(m_hLibModule, "DSM_Entry", m_lpDSMEntry);
+
     if ( !m_lpDSMEntry )
         DTWAIN_ERROR_CONDITION(IDS_ErrTwainDLLInvalid,false, true)
     pHandle->m_nDSMState = DSM_STATE_LOADED;
@@ -2552,17 +2564,23 @@ TW_UINT16 CTL_TwainAppMgr::CallDSMEntryProc( const CTL_TwainTriplet & pTriplet )
     TW_MEMREF    pData   = pTriplet.GetMemRef();
 
     bool isConditionCode = (nDG == DG_CONTROL && nDAT == DAT_STATUS && nMSG == MSG_GET);
+    bool isProcessEvent = (nDG == DG_CONTROL && nDAT == DAT_EVENT && nMSG == MSG_PROCESSEVENT);
 
     // To avoid infinite loop, only run the exit condition code triplet for 
     // triplets that are not DG_CONTROL / DAT_STATUS / MSG_GET
     ConditionCodeRAII raii(pOrigin, pDest, !isConditionCode);
 
-    if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_LOWLEVELTWAIN)
+    auto logFilterFlags = CTL_StaticData::GetLogFilterFlags();
+    bool logTWEVENT = logFilterFlags & DTWAIN_LOG_DECODE_TWEVENT;
+    if (logFilterFlags & DTWAIN_LOG_LOWLEVELTWAIN)
     {
-        decoder = GetGeneralErrorInfo(nDG, nDAT, nMSG);
-        sTwainLogString = decoder.GetIdentityAndDataInfo(pOrigin, pDest, pData);
-        sTwainLogString = GetResourceStringFromMap(IDS_LOGMSG_INPUTTEXT) + ": " + sTwainLogString;
-        LogWriterUtils::WriteMultiLineInfoIndentedA(sTwainLogString, "\n");
+        if ((isProcessEvent && logTWEVENT) || !isProcessEvent)
+        {
+            decoder = GetGeneralErrorInfo(nDG, nDAT, nMSG);
+            sTwainLogString = decoder.GetIdentityAndDataInfo(pOrigin, pDest, pData);
+            sTwainLogString = GetResourceStringFromMap(IDS_LOGMSG_INPUTTEXT) + ": " + sTwainLogString;
+            LogWriterUtils::WriteMultiLineInfoIndentedA(sTwainLogString, "\n");
+        }
     }
 
     TripletSaveRestore tSaveRestore(&m_pCurrentTriplet);
@@ -2639,13 +2657,16 @@ TW_UINT16 CTL_TwainAppMgr::CallDSMEntryProc( const CTL_TwainTriplet & pTriplet )
     }
     if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_LOWLEVELTWAIN)
     {
-        std::string sz;
-        std::ostringstream strm;
-        sTwainLogString =  decoder.GetIdentityAndDataInfo(pOrigin, pDest, pData);
-        sz = CTL_TWAINDecoderStruct::GetTWAINDSMError(retcode);
-        std::string s1 = GetResourceStringFromMap(IDS_LOGMSG_OUTPUTDSMTEXT);
-        strm << ReplacePlaceHolders<std::string>("%1=%2 (%3)\n%4\n", { s1, std::to_string(retcode), sz, sTwainLogString });
-        LogWriterUtils::WriteMultiLineInfoIndentedA(strm.str(), "\n");
+        if ((isProcessEvent && logTWEVENT) || !isProcessEvent)
+        {
+            std::string sz;
+            std::ostringstream strm;
+            sTwainLogString = decoder.GetIdentityAndDataInfo(pOrigin, pDest, pData);
+            sz = CTL_TWAINDecoderStruct::GetTWAINDSMError(retcode);
+            std::string s1 = GetResourceStringFromMap(IDS_LOGMSG_OUTPUTDSMTEXT);
+            strm << ReplacePlaceHolders<std::string>("%1=%2 (%3)\n%4\n", { s1, std::to_string(retcode), sz, sTwainLogString });
+            LogWriterUtils::WriteMultiLineInfoIndentedA(strm.str(), "\n");
+        }
     }
     if (retcode == TWRC_FAILURE || retcode == TWRC_CHECKSTATUS)
     {

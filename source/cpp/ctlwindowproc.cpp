@@ -48,10 +48,8 @@ namespace
         {}
     };
 
-    void SetNotification(CTL_TwainDLLHandle* pHandle, bool& notification, DTWAIN_BOOL bSet)
+    void SetNotification(bool& notification, DTWAIN_BOOL bSet)
     {
-        // See if DLL Handle exists
-        DTWAIN_Check_Bad_Handle_Ex(pHandle, false, FUNC_MACRO);
         notification = (bSet?true:false);
     }
 
@@ -100,11 +98,24 @@ namespace
     LRESULT ExecuteDTWAINCallbacks(const CTL_TwainDLLHandle* pHandle, HWND hWnd, UINT uMsg,
         WPARAM wParam, LPARAM lParam, bool bPassMsg, bool bCallDefProcs)
     {
-        LRESULT lResult = 0;
+        LRESULT lResult = TRUE;
+        const auto nMsg = CTL_StaticData::GetRegisteredMessage();
+        bool isDTWAINMsg = (uMsg == nMsg);
+        bool isNotification = (isDTWAINMsg && IsDTWAINNotification(wParam));
+        bool isWindowMsgNotify = (isNotification && pHandle->m_bNotifyWindowMsgUsed);
+
         if (pHandle)
         {
+            // Notification processing is not being used by the application
             if (!pHandle->m_bNotificationsUsed)
+            {
+                // If this is a notification, this must return TRUE, since the application
+                // has turned off notification processing, and we have to proceed with the
+                // default TRUE (1) return for notifications.
+                if (isNotification)
+                    return TRUE;
                 bPassMsg = FALSE;
+            }
 
             // Check if there is a session window defined, if so call it's window proc
             // This is also a notification message, so we can safely skip the CallWindowProc
@@ -116,7 +127,8 @@ namespace
                 )
             {
             #ifdef _WIN32
-                lResult = CallWindowProc(pHandle->m_hOrigProc, hWnd, uMsg, wParam, lParam);
+                if ( isWindowMsgNotify )
+                    lResult = CallWindowProc(pHandle->m_hOrigProc, hWnd, uMsg, wParam, lParam);
             #endif
                 // Called if only callback exists
                 if (CALLBACK32_EXISTS(pHandle))
@@ -132,9 +144,8 @@ namespace
             // Check if there is no session window, but a callback has been defined
             if (pHandle->m_hWndTwain && pHandle->m_bUseProxy)
             {
-                lResult = 0;
             #ifdef _WIN32
-                if (bCallDefProcs)
+                if (bCallDefProcs && !isDTWAINMsg)
                     lResult = ::DefWindowProc(hWnd, uMsg, wParam, lParam);
             #endif
                 if (bPassMsg && (CALLBACK_EXISTS(pHandle)))
@@ -160,7 +171,8 @@ namespace
                 )
             {
             #ifdef _WIN32
-                lResult = CallWindowProc(pHandle->m_hOrigProc, hWnd, uMsg, wParam, lParam);
+                if ( !isNotification )
+                    lResult = CallWindowProc(pHandle->m_hOrigProc, hWnd, uMsg, wParam, lParam);
                 return lResult;
             #else
                 return 0;
@@ -223,7 +235,7 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((bSet))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        SetNotification(pHandle, pHandle->m_bNotificationsUsed, bSet);
+        SetNotification(pHandle->m_bNotificationsUsed, bSet);
         LOG_FUNC_EXIT_NONAME_PARAMS(true)
         CATCH_BLOCK(false)
     }
@@ -232,8 +244,25 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((bSet))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        SetNotification(pHandle, pHandle->m_bNotifyTripletsUsed, bSet);
+        SetNotification(pHandle->m_bNotifyTripletsUsed, bSet);
         LOG_FUNC_EXIT_NONAME_PARAMS(true)
+        CATCH_BLOCK(false)
+    }
+
+    DTWAIN_BOOL DLLENTRY_DEF  DTWAIN_EnableWindowMsgNotify(DTWAIN_BOOL bSet)
+    {
+        LOG_FUNC_ENTRY_PARAMS((bSet))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        SetNotification(pHandle->m_bNotifyWindowMsgUsed, bSet);
+        LOG_FUNC_EXIT_NONAME_PARAMS(true)
+        CATCH_BLOCK(false)
+    }
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_IsWindowMsgNotifyEnabled(VOID_PROTOTYPE)
+    {
+        LOG_FUNC_ENTRY_PARAMS(())
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        LOG_FUNC_EXIT_NONAME_PARAMS(pHandle->m_bNotifyWindowMsgUsed)
         CATCH_BLOCK(false)
     }
 
@@ -349,7 +378,7 @@ namespace dynarithmic
             return ::DefWindowProc(hWnd, uMsg, wParam, lParam);
         }
 
-        if (uMsg == static_cast<UINT>(CTL_StaticData::GetRegisteredMessage()))
+        if (uMsg == CTL_StaticData::GetRegisteredMessage())
         {
             LogDTWAINMessage(hWnd, uMsg, wParam, lParam);
             switch (wParam)
@@ -541,6 +570,7 @@ namespace dynarithmic
             case DTWAIN_TN_QUERYUPDATEDIBORIG:
             case DTWAIN_TN_QUERYUPDATEDIBRESAMPLED:
             case DTWAIN_TN_PENDINGXFERSRETRIEVED:
+            case DTWAIN_TN_STRIPALIGNMENTFAILURE:
             {
                 auto pSource = reinterpret_cast<CTL_ITwainSource*>(lParam);
                 if (pHandle->m_hNotifyWnd || CALLBACK_EXISTS(pHandle))
@@ -728,7 +758,7 @@ namespace dynarithmic
             CTL_TwainDLLHandle::NotifyWindows(uMsg, wParam, lParam);
 
             // Do not let window process this message again
-            if (!bPassMsg)
+            if (!bPassMsg && !IsDTWAINNotification(wParam))
             {
                 return ::DefWindowProc(hWnd, uMsg, wParam, lParam);
             }

@@ -128,6 +128,29 @@ extern "C"
             LOG_FUNC_EXIT_NONAME_PARAMS(false)
         }
 
+        struct ExternalFileTypeData
+        {
+            int nFileType;
+            int returnCode;
+        };
+
+        static constexpr std::array<ExternalFileTypeData, 3> aExternalFileTypes
+        { {{DTWAIN_JPEGXL, DTWAIN_ERR_JXL_NOTAVAILABLE},
+              {DTWAIN_TEXT, DTWAIN_ERR_OCR_NOTACTIVE},
+              {DTWAIN_TEXTMULTI, DTWAIN_ERR_OCR_NOTACTIVE} } };
+        for (auto extFileType : aExternalFileTypes)
+        {
+            if (lFileType == extFileType.nFileType)
+            {
+                bool bSupported = DTWAIN_IsFileTypeSupported(extFileType.nFileType);
+                if (!bSupported)
+                {
+                    DTWAIN_SetLastError(extFileType.returnCode);
+                    LOG_FUNC_EXIT_NONAME_PARAMS(false)
+                }
+            }
+        }
+
         DTWAIN_ARRAY tempNames = nullptr;
         DTWAINArrayPtr_RAII tempRAII(pHandle, &tempNames);
         DTWAIN_ARRAY arrayToUse = aFileNames;
@@ -184,10 +207,10 @@ extern "C"
         LOG_FUNC_ENTRY_PARAMS((Source, lpszFile, lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus))
         auto [pHandle, pSource] = VerifyHandles(Source);
 
-        // Check for null filename
-        if (!lpszFile)
+        // Check for null or empty filename
+        if (!lpszFile || lpszFile[0] == 0 || stringutils::IsAllSpace(lpszFile))
         {
-            DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&] { return true; }, DTWAIN_ERR_INVALID_PARAM, false, FUNC_MACRO);
+            DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&] { return true; }, DTWAIN_ERR_BAD_FILENAME, false, FUNC_MACRO);
         }
 
         DTWAIN_ARRAY aFileNames = CreateArrayFromFactory(pHandle, DTWAIN_ARRAYSTRING, 0).second;

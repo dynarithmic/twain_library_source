@@ -37,6 +37,7 @@
 #include "pdffont_basic.h"
 #include "ctlfilesavedefs.h"
 #include "dtwaindefs.h"
+#include "jpegxlloader.h"
 #include "mapdefs.h"
 
 namespace dynarithmic
@@ -85,6 +86,9 @@ namespace dynarithmic
                INI_AUTOCLOSEUI_KEY,
                INI_PARSEDELIMS_ITEM,
                INI_USEEXTERNALRC_ITEM,
+               INI_IMAGELIBRARY_KEY,
+               INI_JXLPATH_ITEM,
+               INI_TRANSYMPATH_ITEM,
                LASTINIENTRY };
 
         std::array<std::pair<int, std::string_view>, LASTINIENTRY> s_aINIKeys;
@@ -95,7 +99,7 @@ namespace dynarithmic
         bool                         s_bCheckHandles = true;
         bool                         s_multipleThreads = false;
         HFONT                        s_DialogFont = nullptr;
-        LONG                         s_nRegisteredDTWAINMsg = 0;
+        UINT                         s_nRegisteredDTWAINMsg = 0;
         bool                         s_bThrowExceptions = false;
         HINSTANCE                    s_DLLInstance = nullptr;
         uint32_t                     s_logFilterFlags = 0;
@@ -150,6 +154,9 @@ namespace dynarithmic
         SupportedBitDepthsMap    s_supportedBitDepths;
         std::queue<MSG>          s_TwainV2MessageQueue;
         std::pair<bool, bool>    s_EmbeddedResourceStatus = { false, false };
+        JxlDynamicLoader         s_JPEGXLDynLoader;
+        int                      s_JPEGXLNumThreads = DTWAIN_DEFAULT;
+        BASIC_MAPTYPE_<int, CTL_StringType> s_mapComponentPaths;
         CTL_StaticDataStruct();
     };
 
@@ -161,7 +168,7 @@ namespace dynarithmic
         static CTL_ThreadMap& GetThreadMap() { return Get().s_ThreadMap; }
         static HFONT& GetDialogFont() { return Get().s_DialogFont; }
         static CLogSystem& GetLogger() { return Get().s_appLog; }
-        static LONG& GetRegisteredMessage() { return Get().s_nRegisteredDTWAINMsg; }
+        static auto& GetRegisteredMessage() { return Get().s_nRegisteredDTWAINMsg; }
         static bool IsResamplingDone() { return Get().s_bDoResampling;  }
         static void SetResamplingDone(bool bSet) { Get().s_bDoResampling = bSet; }
         static CTL_StringType& GetVersionString() { return Get().s_VersionString; }
@@ -187,7 +194,7 @@ namespace dynarithmic
             tempStruct.s_StartupDSMSearchOrderDir = static_struct.s_StartupDSMSearchOrderDir;
             tempStruct.s_SavedSelectSourcePos = static_struct.s_SavedSelectSourcePos;
             tempStruct.s_EmbeddedResourceStatus = { false, false };
-            static_struct = tempStruct;
+            static_struct = std::move(tempStruct);
         }
         static auto& GetLogFilterFlags() { return Get().s_logFilterFlags; }
         static bool IsThrowExceptions() { return Get().s_bThrowExceptions; }
@@ -254,6 +261,10 @@ namespace dynarithmic
         static CTL_StringType& GetDLLParentPath() { return Get().s_DLLParentPath; }
         static CTL_AvailableFileFormatsMap& GetAvailableFileFormatsMap() { return Get().s_AvailableFileFormatsMap; }
         static SupportedBitDepthsMap& GetSupportedBPPMap() { return Get().s_supportedBitDepths; }
+        static CTL_StringType& GetComponentPath(int nComponent);
+        static auto& GetComponentPathMap() { return Get().s_mapComponentPaths; }
+        static JxlDynamicLoader& GetJPEGXLLoader() { return Get().s_JPEGXLDynLoader; }
+        static int& GetJPEGXLNumThreads() { return Get().s_JPEGXLNumThreads;  }
         static auto& GetTwainV2MessageQueue() { return Get().s_TwainV2MessageQueue; }
     };
 }
