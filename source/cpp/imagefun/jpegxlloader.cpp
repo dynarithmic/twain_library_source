@@ -153,7 +153,7 @@ std::pair<bool, int> JxlDynamicLoader::Load(const std::wstring& directory)
         "jxl_threads.dll"
     };
 
-    if (!m_loader.Load(dllNames, directory))
+    if (!m_loader.Load(dllNames, directory).first)
     {
         m_lastError = m_loader.GetLastErrorCode();
         m_failedFunction = m_loader.GetFailedName();

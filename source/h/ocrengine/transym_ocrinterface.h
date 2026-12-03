@@ -69,7 +69,7 @@ namespace dynarithmic
         TransymDynamicLoader(const TransymDynamicLoader&) = delete;
         TransymDynamicLoader& operator=(const TransymDynamicLoader&) = delete;
 
-        std::pair<bool, int> Load(const std::wstring& directory);
+        std::pair<bool, int> Load(const std::wstring& directory, OCRLoadingInfo& loadingInfo);
         bool IsLoaded() const noexcept
         {
             return m_loaded;
@@ -80,16 +80,6 @@ namespace dynarithmic
             return m_functions;
         }
 
-        DWORD GetLastErrorCode() const noexcept
-        {
-            return m_lastError;
-        }
-
-        const std::string& GetFailedFunction() const noexcept
-        {
-            return m_failedFunction;
-        }
-
         static DynamicLibraryLoader::FunctionTable CreateFunctionTable(Functions& funcs);
         DynamicLibraryLoader& GetLibraryLoader() { return m_loader; }
 
@@ -98,9 +88,6 @@ namespace dynarithmic
 
         Functions m_functions{};
         bool m_loaded = false;
-
-        DWORD m_lastError = ERROR_SUCCESS;
-        std::string m_failedFunction;
     };
 
     using LongCapMap = BASIC_UNORDERED_MAPTYPE_<LONG,LONG>;
@@ -127,8 +114,8 @@ namespace dynarithmic
         LONG StartupOCREngine() override;
 
     protected:
-        bool ProcessGetCapValues(LONG nOCRCap, LONG CapType, OCRLongArrayValues& vals) override;
-        bool ProcessGetCapValues(LONG nOCRCap, LONG CapType, OCRStringArrayValues& vals) override;
+        bool ProcessGetCapValues(LONG nOCRCap, LONG GetType, OCRLongArrayValues& vals) override;
+        bool ProcessGetCapValues(LONG nOCRCap, LONG GetType, OCRStringArrayValues& vals) override;
         bool ProcessSetCapValues(LONG, LONG, const OCRLongArrayValues&) override;
         bool ProcessSetCapValues(LONG nOCRCap, LONG CapType, const OCRStringArrayValues& vals) override;
 

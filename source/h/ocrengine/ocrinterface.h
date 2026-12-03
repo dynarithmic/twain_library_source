@@ -28,6 +28,7 @@
 #include <array>
 #include <dtwtype.h>
 #include "ctlstringdefs.h"
+#include "ctlstringutils.h"
 #include "mapdefs.h"
 
 #define OCROPTION_GETINFO         0
@@ -36,6 +37,11 @@
 #ifdef _MSC_VER
 #pragma warning (disable:4100)
 #endif
+
+#define OCR_ALLOPS_GET  (DTWAIN_CO_GET | DTWAIN_CO_GETDEFAULT |DTWAIN_CO_GETCURRENT )
+#define OCR_ALLOPS_SET  (DTWAIN_CO_SET | DTWAIN_CO_RESET)
+#define OCR_ALLOPS      (OCR_ALLOPS_GET | OCR_ALLOPS_SET)
+
 namespace dynarithmic
 {
     class CTL_TwainDLLHandle;
@@ -105,120 +111,129 @@ namespace dynarithmic
 
     struct OCRCapInfo
     {
-        LONG CapValue;
-        LONG CapDataType;
-        LONG CapOperations;
-        std::vector<LONG> CapContainerType;
+        enum {GETCONTAINER, GETCURRENTCONTAINER, GETDEFAULTCONTAINER, SETCONTAINER, LASTCONTAINER};
+
+        using DoubleDataContainer = std::array<std::vector<double>, LASTCONTAINER>;
+        using LongDataContainer = std::array<std::vector<LONG>, LASTCONTAINER>;
+        using StringDataContainer = std::array<std::vector<std::string>, LASTCONTAINER>;
+        using CapDataContainer = std::vector<LONG>;
+
+        struct ArrayConfigLong
+        {
+            LONG CapName;
+            LONG CapOps;
+            LongDataContainer dataContainer;
+            CapDataContainer CapContainers;
+            LONG RangeMin;
+            LONG RangeMax;
+        };
+
+        struct ArrayConfigString
+        {
+            LONG CapName;
+            LONG CapOps;
+            StringDataContainer dataContainer;
+            CapDataContainer CapContainers;
+        };
+
+        LONG m_CapValue;
+        LONG m_CapDataType;
+        LONG m_CapOperations;
+        CapDataContainer m_CapContainerType;
 
         OCRCapInfo(LONG capValue,
                    LONG capDataType,
                    LONG capOperations,
-                   bool isSingleValue) : CapValue(capValue),
-                                         CapDataType(capDataType),
-                                         CapOperations(capOperations),
-                                         CapContainerType(4,0),
-                                         doubleData{},
-                                         longData{},
-                                         m_bIsSingleValue(isSingleValue)
-                    { }
+                   const std::vector<LONG>& vCapContainerTypes) : m_CapValue(capValue),
+                                         m_CapDataType(capDataType),
+                                         m_CapOperations(capOperations),
+                                         m_CapContainerType(4,0),
+                                         m_doubleData{},
+                                         m_longData{}
+        { 
+            SetCapContainerTypes(vCapContainerTypes);
+        }
 
-        OCRCapInfo() : CapValue(0), CapDataType(-1), CapOperations(-1), doubleData{}, longData{}, m_bIsSingleValue(false) { }
+        OCRCapInfo() : m_CapValue(0), m_CapDataType(-1), m_CapOperations(-1), m_doubleData{}, m_longData{} { }
 
-        LONG GetCapDataType() const { return CapDataType; }
-        LONG GetCapOperations() const { return CapOperations; }
+        LONG GetCapDataType() const { return m_CapDataType; }
+        LONG GetCapOperations() const { return m_CapOperations; }
 
         struct DoubleData
         {
-            double defaultdata;
-            double currentdata;
+            DoubleDataContainer containerdata_array;
             double minvalue, maxvalue;
-            std::vector<double> defaultdata_array;
-            std::vector<double> currentdata_array;
         };
 
         struct LongData
         {
-            LONG defaultdata;
-            LONG currentdata;
+            LongDataContainer containerdata_array;
             LONG minvalue, maxvalue;
-            std::vector<LONG> defaultdata_array;
-            std::vector<LONG> currentdata_array;
         };
 
         struct StringData
         {
-            std::string defaultdata;
-            std::string currentdata;
-            std::vector<std::string> defaultdata_array;
-            std::vector<std::string> currentdata_array;
+            StringDataContainer containerdata_array;
         };
 
-        DoubleData doubleData;
-        LongData longData;
-        StringData stringData;
-        bool m_bIsSingleValue;
+        DoubleData m_doubleData;
+        LongData m_longData;
+        StringData m_stringData;
 
-        bool IsSingleValue() const { return m_bIsSingleValue; }
+        DoubleData& GetDoubleData() { return m_doubleData; }
+        LongData& GetLongData() { return m_longData; }
+        StringData& GetStringData() { return m_stringData; }
 
-        void SetCapInfo(LONG capValue, LONG capDataType, LONG capOps, bool bIsSingleValue=false)
+        void SetCapInfo(LONG capValue, LONG capDataType, LONG capOps)
         {
-            CapValue = capValue;
-            CapDataType = capDataType;
-            CapOperations = capOps;
-            m_bIsSingleValue = bIsSingleValue;
+            m_CapValue = capValue;
+            m_CapDataType = capDataType;
+            m_CapOperations = capOps;
         }
 
-        void SetCapContainerTypes(LONG GetType, LONG GetCurrentType, LONG GetDefaultType,
-                                 LONG SetType)
+        void SetCapContainerTypes(const std::vector<LONG>& vGetTypes)
         {
-            CapContainerType[0] = GetType;
-            CapContainerType[1] = GetCurrentType;
-            CapContainerType[2] = GetDefaultType;
-            CapContainerType[3] = SetType;
+            auto numVals = std::min(4U, vGetTypes.size());
+            std::copy_n(vGetTypes.begin(), numVals, m_CapContainerType.begin());
+            m_CapContainerType.resize(4);
         }
 
-        void SetCapDataInfo(double defaultval,
-                            double currentval,
-                            const std::vector<double>& defaultval_array,
-                            const std::vector<double>& currentval_array,
-                            double minvalue,
-                            double maxvalue)
+        void SetCapDataInfo(const DoubleDataContainer& aContainerData, double minvalue, double maxvalue)
         {
-            doubleData.defaultdata = defaultval;
-            doubleData.currentdata = currentval;
-            doubleData.currentdata_array = currentval_array;
-            doubleData.defaultdata_array = defaultval_array;
-            doubleData.minvalue = minvalue;
-            doubleData.maxvalue = maxvalue;
+            m_doubleData.containerdata_array = aContainerData;
+            m_doubleData.minvalue = minvalue;
+            m_doubleData.maxvalue = maxvalue;
         }
 
-        void SetCapDataInfo(LONG defaultval,
-                            LONG currentval,
-                            const std::vector<LONG>& defaultval_array,
-                            const std::vector<LONG>& currentval_array,
-                            LONG minvalue,
-                            LONG maxvalue)
+        void SetCapDataInfo(const LongDataContainer& aContainerData, LONG minvalue, LONG maxvalue)
         {
-            longData.defaultdata = defaultval;
-            longData.currentdata = currentval;
-            longData.currentdata_array = currentval_array;
-            longData.defaultdata_array = defaultval_array;
-            longData.minvalue = minvalue;
-            longData.maxvalue = maxvalue;
+            m_longData.containerdata_array = aContainerData;
+            m_longData.minvalue = minvalue;
+            m_longData.maxvalue = maxvalue;
         }
 
-        void SetCapDataInfo(const std::string& defaultval,
-                            const std::string& currentval,
-                            const std::vector<std::string>& defaultval_array,
-                            const std::vector<std::string>& currentval_array)
+        void SetCapDataInfo(const StringDataContainer& aContainerData)
         {
-            stringData.defaultdata = defaultval;
-            stringData.currentdata = currentval;
-            stringData.currentdata_array = currentval_array;
-            stringData.defaultdata_array = defaultval_array;
+            m_stringData.containerdata_array = aContainerData;
         }
 
-        enum {GETCONTAINER, GETCURRENTCONTAINER, GETDEFAULTCONTAINER, SETCONTAINER};
+        void SetStringData(const StringData& sData)
+        {
+            m_stringData = sData;
+        }
+
+        void RegisterCapability(LONG capNameIn,
+                                LONG capDataTypeIn,
+                                LONG capOperationsIn,
+                                const CapDataContainer& vContainerTypes,
+                                const LongDataContainer& dataContainer);
+
+        void RegisterCapability(LONG capNameIn,
+                                LONG capDataTypeIn,
+                                LONG capOperationsIn,
+                                const CapDataContainer& vContainerTypes,
+                                const StringDataContainer& dataContainer);
+
     };
 
     struct OCRCacheInfo
@@ -233,6 +248,12 @@ namespace dynarithmic
         std::array<LONG, 3> FileType = {};
         std::array<LONG, 3> PixelType = {};
         std::array<LONG, 3> BitDepth = {};
+    };
+
+    struct OCRLoadingInfo
+    {
+        DWORD m_lastError = ERROR_SUCCESS;
+        std::string m_failedFunction;
     };
 
     class OCREngine
@@ -250,6 +271,7 @@ namespace dynarithmic
         OCRCacheInfo m_OCRCache;
         OCRPDFInfo m_OCRPDFInfo;
         OCRCapInfo& GetOCRCapInfo(LONG nCap);
+        OCRLoadingInfo m_LoadingInfo;
 
         OCREngine(CTL_TwainDLLHandle* m_pHandle);
         virtual ~OCREngine();
@@ -296,8 +318,8 @@ namespace dynarithmic
         // OCR capability functions similar to TWAIN protocol
         bool GetCapValues(LONG nOCRCap, LONG CapType, OCRLongArrayValues& vals);
         bool GetCapValues(LONG nOCRCap, LONG CapType, OCRStringArrayValues& vals);
-        bool SetCapValues(LONG nOCRCap, LONG CapType, const OCRLongArrayValues& vals);
-        bool SetCapValues(LONG nOCRCap, LONG CapType, const OCRStringArrayValues& vals);
+        bool SetCapValues(LONG nOCRCap, LONG SetType, const OCRLongArrayValues& vals);
+        bool SetCapValues(LONG nOCRCap, LONG SetType, const OCRStringArrayValues& vals);
         bool IsCapSupported(LONG nOCRCap) const;
         bool GetSupportedCaps(OCRLongArrayValues& vals) const;
         bool SetPDFFileTypes(OCRPDFInfo::enumPDFColorType nWhich, LONG fileType, LONG pixelType, LONG bitDepth);
@@ -313,8 +335,21 @@ namespace dynarithmic
         OCREngineType GetOCREngineType() const { return m_EngineType; }
         void SetOCREngineType(OCREngineType eType) { m_EngineType = eType; }
         static int GetInternalOCRFileType(int fileType, OCREngineType engineType);
+        auto& GetLoadingInfo() { return m_LoadingInfo; }
 
     protected:
+        void RegisterCapability(LONG capNameIn,
+                                LONG capDataTypeIn,
+                                LONG capOperationsIn,
+                                const OCRCapInfo::CapDataContainer& vContainerTypes,
+                                const OCRCapInfo::LongDataContainer& dataContainer);
+
+        void RegisterCapability(LONG capNameIn,
+                                LONG capDataTypeIn,
+                                LONG capOperationsIn,
+                                const OCRCapInfo::CapDataContainer& vContainerTypes,
+                                const OCRCapInfo::StringDataContainer& dataContainer);
+
         virtual bool ProcessGetCapValues(LONG, LONG, OCRLongArrayValues&);
         virtual bool ProcessGetCapValues(LONG, LONG, OCRStringArrayValues&);
         virtual bool ProcessSetCapValues(LONG, LONG, const OCRLongArrayValues&);

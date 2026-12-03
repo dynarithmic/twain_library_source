@@ -577,6 +577,9 @@ extern "C"
             if ( !CTL_TwainAppMgr::Create(pHandle, hInstance, CTL_StaticData::GetDLLInstanceHandle(),
                                           lpszDLLName?sDLLName.c_str():nullptr) )
             {
+                if (pHandle->m_lLastError == DTWAIN_ERR_REGISTERWINDOWMESSAGE)
+                    DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [] { return 1; }, DTWAIN_ERR_REGISTERWINDOWMESSAGE, false, FUNC_MACRO);
+
                 if ( pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_LATESTVERSION ||
                      pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_VERSION2 )
                    DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [] { return 1;}, DTWAIN_ERR_TWAINOPENSOURCEDSMNOTFOUND, false, FUNC_MACRO);

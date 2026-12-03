@@ -86,6 +86,9 @@ namespace dynarithmic
                INI_AUTOCLOSEUI_KEY,
                INI_PARSEDELIMS_ITEM,
                INI_USEEXTERNALRC_ITEM,
+               INI_IMAGELIBRARY_KEY,
+               INI_JXLPATH_ITEM,
+               INI_TRANSYMPATH_ITEM,
                LASTINIENTRY };
 
         std::array<std::pair<int, std::string_view>, LASTINIENTRY> s_aINIKeys;
@@ -96,7 +99,7 @@ namespace dynarithmic
         bool                         s_bCheckHandles = true;
         bool                         s_multipleThreads = false;
         HFONT                        s_DialogFont = nullptr;
-        LONG                         s_nRegisteredDTWAINMsg = 0;
+        UINT                         s_nRegisteredDTWAINMsg = 0;
         bool                         s_bThrowExceptions = false;
         HINSTANCE                    s_DLLInstance = nullptr;
         uint32_t                     s_logFilterFlags = 0;
@@ -165,7 +168,7 @@ namespace dynarithmic
         static CTL_ThreadMap& GetThreadMap() { return Get().s_ThreadMap; }
         static HFONT& GetDialogFont() { return Get().s_DialogFont; }
         static CLogSystem& GetLogger() { return Get().s_appLog; }
-        static LONG& GetRegisteredMessage() { return Get().s_nRegisteredDTWAINMsg; }
+        static auto& GetRegisteredMessage() { return Get().s_nRegisteredDTWAINMsg; }
         static bool IsResamplingDone() { return Get().s_bDoResampling;  }
         static void SetResamplingDone(bool bSet) { Get().s_bDoResampling = bSet; }
         static CTL_StringType& GetVersionString() { return Get().s_VersionString; }

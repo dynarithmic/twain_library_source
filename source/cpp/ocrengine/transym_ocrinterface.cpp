@@ -49,6 +49,19 @@ namespace
             val = _T("TOCRDLL.DLL");
         return val;
     }
+
+    struct TransymErrorModeRAII
+    {
+        const TransymDynamicLoader::Functions* funcs;
+        LONG oldErrorMode;
+        int jobNumber;
+        TransymErrorModeRAII(const TransymDynamicLoader::Functions* theFuncs, LONG oldMode, int jobNum) : 
+                                funcs(theFuncs), oldErrorMode(oldMode), jobNumber(jobNum) {}
+        ~TransymErrorModeRAII()
+        {
+            funcs->SetErrorMode(jobNumber, oldErrorMode);
+        }
+    };
 }
 
 
@@ -122,14 +135,14 @@ DynamicLibraryLoader::FunctionTable TransymDynamicLoader::CreateFunctionTable(Fu
 }
 
 
-std::pair<bool, int> TransymDynamicLoader::Load(const std::wstring& directory)
+std::pair<bool, int> TransymDynamicLoader::Load(const std::wstring& directory, OCRLoadingInfo& loadingInfo)
 {
     std::vector<std::string> dllNames = { stringconversion::Convert_Native_To_Ansi(GetTOCRDLLName()) };
-    if (!m_loader.Load(dllNames, directory))
+    if (!m_loader.Load(dllNames, directory).first)
     {
-        m_lastError = m_loader.GetLastErrorCode();
-        m_failedFunction = m_loader.GetFailedName();
-        return { false, m_lastError };
+        loadingInfo.m_lastError = m_loader.GetLastErrorCode();
+        loadingInfo.m_failedFunction = m_loader.GetFailedName();
+        return { false, loadingInfo.m_lastError};
     }
 
     Functions funcs{};
@@ -137,11 +150,11 @@ std::pair<bool, int> TransymDynamicLoader::Load(const std::wstring& directory)
 
     if (!m_loader.ResolveFunctions(table))
     {
-        m_lastError = m_loader.GetLastErrorCode();
-        m_failedFunction = m_loader.GetFailedName();
+        loadingInfo.m_lastError = m_loader.GetLastErrorCode();
+        loadingInfo.m_failedFunction = m_loader.GetFailedName();
 
         m_loader.Unload();
-        return { false, m_lastError };
+        return { false, loadingInfo.m_lastError};
     }
 
     m_functions = funcs;
@@ -163,8 +176,6 @@ TransymDynamicLoader& TransymDynamicLoader::operator=(TransymDynamicLoader&& oth
         m_loader = std::exchange(other.m_loader, {});
         m_functions = std::exchange(other.m_functions, Functions{});
         m_loaded = std::exchange(other.m_loaded, false);
-        m_lastError = std::exchange(other.m_lastError, ERROR_SUCCESS);
-        m_failedFunction = std::move(other.m_failedFunction);
     }
     return *this;
 }
@@ -407,10 +418,10 @@ TransymOCR::TransymOCR(CTL_TwainDLLHandle* DLLHandle) : OCREngine(DLLHandle), m_
     INIT_TOCR_ERROR_CODE(TOCRERR_FAILSETTHREADPRIORITY)
     INIT_TOCR_ERROR_CODE(TOCRERR_FAILSETSRVERRORMODE)
 
-    // Set up available caps
-    SetAvailableCaps();
     SetPDFFileTypes(OCRPDFInfo::PDFINFO_BW, DTWAIN_TIFFNONE, DTWAIN_PT_BW, 1);
-    m_TransymSDK.Load(stringconversion::Convert_Native_To_Wide(CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_TRANSYMOCR))); 
+    m_TransymSDK.Load(
+        stringconversion::Convert_Native_To_Wide(CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_TRANSYMOCR)),
+                                                        m_LoadingInfo); 
     auto& funcs = m_TransymSDK.GetFunctions();
 
     if ( m_TransymSDK.IsLoaded() )
@@ -419,17 +430,14 @@ TransymOCR::TransymOCR(CTL_TwainDLLHandle* DLLHandle) : OCREngine(DLLHandle), m_
         if ( status != TOCR_OK )
         {
             m_TransymSDK.GetLibraryLoader().Unload();
+            DTWAIN_Check_Error_Condition_WithThrow_Ex(DLLHandle, [&] { return true; },
+                                                      DTWAIN_ERR_OCR_INITFAILURE, false, FUNC_MACRO);
         }
         else
         {
+            // Set up available caps
+            SetAvailableCaps();
             SetActivated(true);
-            FileTypeArray fArray;
-            fArray.push_back(DTWAIN_TIFFG4);
-            fArray.push_back(DTWAIN_TIFFPACKBITS);
-            fArray.push_back(DTWAIN_TIFFNONE);
-            fArray.push_back(DTWAIN_TIFFG3);
-            fArray.push_back(DTWAIN_TIFFLZW);
-            SetAllFileTypes(fArray);
         }
     }
     else
@@ -441,136 +449,124 @@ TransymOCR::TransymOCR(CTL_TwainDLLHandle* DLLHandle) : OCREngine(DLLHandle), m_
 
 void TransymOCR::SetAvailableCaps()
 {
-    #define ALLOPS_GET  (DTWAIN_CO_GET | DTWAIN_CO_GETDEFAULT |DTWAIN_CO_GETCURRENT )
-    #define ALLOPS_SET  (DTWAIN_CO_SET | DTWAIN_CO_RESET)
-    #define ALLOPS  (ALLOPS_GET | ALLOPS_SET)
-
     // Set LONG Array caps, along with mapping information
     {
-        struct ArrayCapsLong
-        {
-            LONG CapName;
-            LONG CapOps;
-            LONG CurValue;
-            LONG DefValue;
-            LONG CapContainers[4];
-            LONG RangeMin;
-            LONG RangeMax;
-            std::string CommaDelValues;
-            LongCapMap* pMappedValues;
-            bool isSingleValue;
-        };
-
-        const ArrayCapsLong capsLongInfo[] = {
-            { DTWAIN_OCRCV_IMAGEFILEFORMAT,ALLOPS, DTWAIN_TIFFG4, DTWAIN_TIFFG4,
+        const OCRCapInfo::ArrayConfigLong capsLongInfo[] = {
+            
+            {DTWAIN_OCRCV_IMAGEFILEFORMAT, 
+                 OCR_ALLOPS, 
+                {{{DTWAIN_TIFFG3, DTWAIN_TIFFG4, DTWAIN_TIFFPACKBITS, DTWAIN_TIFFLZW, DTWAIN_TIFFNONE},
+                {DTWAIN_TIFFG4},  {DTWAIN_TIFFG4},  {}}},
                 {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },
-                0,0, "800:0,801:0,600:0,700:0,500:0,100:0", nullptr, false },
+                0,0},
 
-            { DTWAIN_OCRCV_NATIVEFILEFORMAT,ALLOPS, DTWAIN_TIFFG4, DTWAIN_TIFFG4,
-                {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,
-                "800:0,801:0,600:0,700:0,500:0,100:0,"
-                "900:0,901:0,902:0,903:0,906:0,7000:0",
-                nullptr, false },
+            { DTWAIN_OCRCV_NATIVEFILEFORMAT,OCR_ALLOPS_GET, 
+                {{{DTWAIN_TIFFG3, DTWAIN_TIFFG4, DTWAIN_TIFFPACKBITS,
+                             DTWAIN_TIFFLZW, DTWAIN_TIFFNONE},
+                {DTWAIN_TIFFG4},
+                {DTWAIN_TIFFG4},{}}},
+                {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0},
 
-            { DTWAIN_OCRCV_MPNATIVEFILEFORMAT,ALLOPS_GET, DTWAIN_TIFFG4MULTI, DTWAIN_TIFFG4MULTI,
-                {DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, DTWAIN_CONTARRAY},0,0,
-                "900:0,901:0,902:0,903:0,906:0,7000:0", nullptr, false },
+            { DTWAIN_OCRCV_MPNATIVEFILEFORMAT,OCR_ALLOPS_GET, {{{DTWAIN_TIFFG4MULTI},
+                {DTWAIN_TIFFG4MULTI},{DTWAIN_TIFFG4MULTI}, {}}},
+                {DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, 0},0,0},
 
-            { DTWAIN_OCRCV_ORIENTATION,ALLOPS, DTWAIN_OCRORIENT_OFF, DTWAIN_OCRORIENT_OFF,
-                {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,
-                "0:-1,1:0,2:1,3:2,4:3",&m_OrientationMap, false},
+            { DTWAIN_OCRCV_ORIENTATION,OCR_ALLOPS, 
+                {{{DTWAIN_OCRORIENT_OFF, DTWAIN_OCRORIENT_90, DTWAIN_OCRORIENT_180, DTWAIN_OCRORIENT_270},
+                {DTWAIN_OCRORIENT_OFF}, {DTWAIN_OCRORIENT_OFF}, {}}},
+                {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0},
 
-            { DTWAIN_OCRCV_ERRORREPORTMODE, ALLOPS, DTWAIN_OCRERROR_MODENONE,
-                DTWAIN_OCRERROR_MODENONE,
-                {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,
-                "0:0,1:0", nullptr, false},
+            { DTWAIN_OCRCV_ERRORREPORTMODE, OCR_ALLOPS, 
+                {{{DTWAIN_OCRERROR_MODENONE, DTWAIN_OCRERROR_SHOWMSGBOX},
+                {DTWAIN_OCRERROR_MODENONE},
+                {DTWAIN_OCRERROR_MODENONE},{}}},
+                {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0},
 
-            { DTWAIN_OCRCV_SUPPORTEDCAPS, ALLOPS_GET, 0, 0,
-                {DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, DTWAIN_CONTARRAY},0,0,
-                "0x1000:0,"
-                "0x1001:0,"
-                "0x1002:0,"
-                "0x1003:0,"
-                "0x1004:0,"
-                "0x1005:0,"
-                "0x1006:0,"
-                "0x1007:0,"
-                "0x1008:0,"
-                "0x1009:0,"
-                "0x1010:0,"
-                "0x1011:0,"
-                "0x1012:0,"
-                "0x1013:0,"
-                "0x1014:0,"
-                "0x1015:0,"
-                "0x1016:0,"
-                "0x1017:0,"
-                ,
-                nullptr, false },
+            { DTWAIN_OCRCV_SUPPORTEDCAPS, OCR_ALLOPS_GET, 
+                    {{{DTWAIN_OCRCV_IMAGEFILEFORMAT,
+                     DTWAIN_OCRCV_DESKEW,
+                     DTWAIN_OCRCV_DESHADE,
+                     DTWAIN_OCRCV_ORIENTATION,
+                     DTWAIN_OCRCV_NOISEREMOVE,
+                     DTWAIN_OCRCV_LINEREMOVE,
+                     DTWAIN_OCRCV_INVERTPAGE,
+                     DTWAIN_OCRCV_INVERTZONES,
+                     DTWAIN_OCRCV_LINEREJECT,
+                     DTWAIN_OCRCV_CHARACTERREJECT,
+                     DTWAIN_OCRCV_ERRORREPORTMODE,
+                     DTWAIN_OCRCV_ERRORREPORTFILE,
+                     DTWAIN_OCRCV_PIXELTYPE,
+                     DTWAIN_OCRCV_BITDEPTH,
+                     DTWAIN_OCRCV_RETURNCHARINFO,
+                     DTWAIN_OCRCV_NATIVEFILEFORMAT,
+                     DTWAIN_OCRCV_MPNATIVEFILEFORMAT,
+                     DTWAIN_OCRCV_SUPPORTEDCAPS,
+                     DTWAIN_OCRCV_DISABLECHARACTERS,
+                     DTWAIN_OCRCV_REMOVECONTROLCHARS},
 
-            { DTWAIN_OCRCV_DESKEW, ALLOPS, false, false, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,"1:1,0:0", nullptr, false },
-            { DTWAIN_OCRCV_NOISEREMOVE, ALLOPS, false, false, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0, "1:1,0:0", nullptr, false },
-            { DTWAIN_OCRCV_LINEREMOVE, ALLOPS, false, false, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0,"1:1,0:0", nullptr, false },
-            { DTWAIN_OCRCV_DESHADE, ALLOPS, false, false,  {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,"1:1,0:0", nullptr, false },
-            { DTWAIN_OCRCV_LINEREJECT, ALLOPS, false, false,  {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,"1:1,0:0", nullptr, false },
-            { DTWAIN_OCRCV_CHARACTERREJECT, ALLOPS, false, false,  {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,"1:1,0:0", nullptr, false },
-            { DTWAIN_OCRCV_PIXELTYPE, ALLOPS, false, false,  {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,"0:0", nullptr, false },
-            { DTWAIN_OCRCV_BITDEPTH, ALLOPS, false, false,  {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,"1:1", nullptr, false },
-            { DTWAIN_OCRCV_RETURNCHARINFO, ALLOPS, TRUE, TRUE,  {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,"1:1,0:0", nullptr, false },
-            { DTWAIN_OCRCV_DISABLECHARACTERS, ALLOPS, 0,0,  {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,255,"0:0", nullptr, true },
-            { DTWAIN_OCRCV_REMOVECONTROLCHARS, ALLOPS, false, false,  {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE },0,0,"1:1,0:0", nullptr, false }
+                     {DTWAIN_OCRCV_IMAGEFILEFORMAT,
+                      DTWAIN_OCRCV_DESKEW,
+                      DTWAIN_OCRCV_DESHADE,
+                      DTWAIN_OCRCV_ORIENTATION,
+                      DTWAIN_OCRCV_NOISEREMOVE,
+                      DTWAIN_OCRCV_LINEREMOVE,
+                      DTWAIN_OCRCV_INVERTPAGE,
+                      DTWAIN_OCRCV_INVERTZONES,
+                      DTWAIN_OCRCV_LINEREJECT,
+                      DTWAIN_OCRCV_CHARACTERREJECT,
+                      DTWAIN_OCRCV_ERRORREPORTMODE,
+                      DTWAIN_OCRCV_ERRORREPORTFILE,
+                      DTWAIN_OCRCV_PIXELTYPE,
+                      DTWAIN_OCRCV_BITDEPTH,
+                      DTWAIN_OCRCV_RETURNCHARINFO,
+                      DTWAIN_OCRCV_NATIVEFILEFORMAT,
+                      DTWAIN_OCRCV_MPNATIVEFILEFORMAT,
+                      DTWAIN_OCRCV_SUPPORTEDCAPS,
+                      DTWAIN_OCRCV_DISABLECHARACTERS,
+                      DTWAIN_OCRCV_REMOVECONTROLCHARS},
+
+                      {DTWAIN_OCRCV_IMAGEFILEFORMAT,
+                       DTWAIN_OCRCV_DESKEW,
+                       DTWAIN_OCRCV_DESHADE,
+                       DTWAIN_OCRCV_ORIENTATION,
+                       DTWAIN_OCRCV_NOISEREMOVE,
+                       DTWAIN_OCRCV_LINEREMOVE,
+                       DTWAIN_OCRCV_INVERTPAGE,
+                       DTWAIN_OCRCV_INVERTZONES,
+                       DTWAIN_OCRCV_LINEREJECT,
+                       DTWAIN_OCRCV_CHARACTERREJECT,
+                       DTWAIN_OCRCV_ERRORREPORTMODE,
+                       DTWAIN_OCRCV_ERRORREPORTFILE,
+                       DTWAIN_OCRCV_PIXELTYPE,
+                       DTWAIN_OCRCV_BITDEPTH,
+                       DTWAIN_OCRCV_RETURNCHARINFO,
+                       DTWAIN_OCRCV_NATIVEFILEFORMAT,
+                       DTWAIN_OCRCV_MPNATIVEFILEFORMAT,
+                       DTWAIN_OCRCV_SUPPORTEDCAPS,
+                       DTWAIN_OCRCV_DISABLECHARACTERS,
+                       DTWAIN_OCRCV_REMOVECONTROLCHARS},
+                {}}},{DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, 0},
+                0, 0},
+
+            { DTWAIN_OCRCV_DESKEW, OCR_ALLOPS, {{{0,1}, {0}, {0}, {}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_NOISEREMOVE, OCR_ALLOPS, {{{0,1},{0},{0},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_LINEREMOVE, OCR_ALLOPS, {{{0,1},{0},{0},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_DESHADE, OCR_ALLOPS, {{{0,1},{0},{0},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_LINEREJECT, OCR_ALLOPS, {{{0,1},{0},{0},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_CHARACTERREJECT, OCR_ALLOPS, {{{0,1},{0},{0},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_PIXELTYPE,  OCR_ALLOPS, {{{0,1},{0},{0},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_BITDEPTH,  OCR_ALLOPS, {{{0,1},{0},{0},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_RETURNCHARINFO, OCR_ALLOPS, {{{0,1},{1},{1},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_DISABLECHARACTERS,  OCR_ALLOPS, {{{0,1},{0},{0},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
+            { DTWAIN_OCRCV_REMOVECONTROLCHARS,  OCR_ALLOPS, {{{0,1},{0},{0},{}}}, {DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }, 0,0 },
         };
 
         constexpr int numCaps = sizeof capsLongInfo / sizeof capsLongInfo[0];
 
-        std::vector<LONG> fArray;
         for (int i = 0; i < numCaps; ++i )
         {
-            fArray.clear();
-
-            // CV_IMAGEFILEFORMAT
-            OCRCapInfo CapInfo(capsLongInfo[i].CapName, DTWAIN_ARRAYLONG, ALLOPS, capsLongInfo[i].isSingleValue);
-            CapInfo.SetCapContainerTypes(capsLongInfo[i].CapContainers[0],
-                                         capsLongInfo[i].CapContainers[1],
-                                         capsLongInfo[i].CapContainers[2],
-                                         capsLongInfo[i].CapContainers[3]);
-            StringArray strVals;
-            StringArray strSplit;
-
-            // Tokenize the comma delimited string
-            basicstringutils::Tokenize(capsLongInfo[i].CommaDelValues, "," , strVals);
-
-            const size_t numVals = strVals.size();
-
-            // For each value in the string, split into two numbers
-            char *p;
-            for ( size_t j = 0; j < numVals; ++j )
-            {
-                // Get the split of the two values
-                basicstringutils::Tokenize(strVals[j],":", strSplit);
-                LONG val1, val2;
-                val1 = strtol(strSplit[0].c_str(), &p, 0);
-                val2 = strtol(strSplit[1].c_str(), &p, 0);
-
-                // First number is the DTWAIN cap value
-                // Second number is the OCR engine value
-                fArray.push_back(val1);
-
-                // If a mapping exists for this cap, add the key/data to map
-                if ( capsLongInfo[i].pMappedValues )
-                    capsLongInfo[i].pMappedValues->insert(std::make_pair(val1, val2));
-            }
-
-            // Set the cap data info
-            CapInfo.SetCapDataInfo(capsLongInfo[i].CurValue,
-                                   capsLongInfo[i].DefValue,
-                                   fArray,
-                                   fArray,
-                                   capsLongInfo[i].RangeMin,
-                                   capsLongInfo[i].RangeMax);
-
-            // Load the information
-            AddCapValue(capsLongInfo[i].CapName,CapInfo);
+            RegisterCapability(capsLongInfo[i].CapName, DTWAIN_ARRAYLONG, capsLongInfo[i].CapOps,
+                               capsLongInfo[i].CapContainers, capsLongInfo[i].dataContainer);
         }
 
         // Do the bit depth map
@@ -585,65 +581,20 @@ void TransymOCR::SetAvailableCaps()
 
     // Set String single cap values
     {
-        struct ArrayCapsString
-        {
-            LONG CapName;
-            LONG CapOps;
-            std::string CurValue;
-            std::string DefValue;
-            std::string CommaDelValues;
-            StringCapMap* pMappedValues;
-        };
-
-        const ArrayCapsString capsStringInfo[] = {
-            { DTWAIN_OCRCV_ERRORREPORTFILE, ALLOPS, "OCRERRORS.LOG", "OCRERRORS.LOG", "OCRERRORS.LOG:OCRERRORS.LOG", nullptr},
+        const OCRCapInfo::ArrayConfigString capsStringInfo[] = {
+            {
+                DTWAIN_OCRCV_ERRORREPORTFILE, OCR_ALLOPS, {{{"OCRERRORS.LOG"}, {"OCRERRORS.LOG"}, {"OCRERRORS"}, {}}}
+                ,{ DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }},
         };
 
         const int numCaps = sizeof capsStringInfo / sizeof capsStringInfo[0];
 
-        std::vector<std::string> fArray;
         for (int i = 0; i < numCaps; ++i )
         {
-            fArray.clear();
-
-            OCRCapInfo CapInfo(capsStringInfo[i].CapName, DTWAIN_ARRAYSTRING, ALLOPS, false);
-            CapInfo.SetCapContainerTypes(DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE,
-                                         DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE);
-
-            StringArray strVals;
-            StringArray strSplit;
-
-            // Tokenize the comma delimited string
-            basicstringutils::Tokenize(capsStringInfo[i].CommaDelValues,"," , strVals);
-
-            const size_t numVals = strVals.size();
-
-            // For each value in the string, split into two numbers
-            for ( size_t j = 0; j < numVals; ++j )
-            {
-                // Get the split of the two values
-                basicstringutils::Tokenize(strVals[j],":", strSplit);
-                std::string val1, val2;
-                val1 = strSplit[0];
-                val2 = strSplit[1];
-
-                // First number is the DTWAIN cap value
-                // Second number is the OCR engine value
-                fArray.push_back(val1);
-
-                // If a mapping exists for this cap, add the key/data to map
-                if ( capsStringInfo[i].pMappedValues )
-                    capsStringInfo[i].pMappedValues->insert(std::make_pair(val1, val2));
-            }
-
-            // Set the cap data info
-            CapInfo.SetCapDataInfo(capsStringInfo[i].CurValue,
-                                    capsStringInfo[i].DefValue,
-                                    fArray,
-                                    fArray);
-
-            // Load the information
-            AddCapValue(capsStringInfo[i].CapName,CapInfo);
+            RegisterCapability(capsStringInfo[i].CapName, 
+                        DTWAIN_ARRAYANSISTRING, 
+                        capsStringInfo[i].CapOps,
+                        capsStringInfo[i].CapContainers, capsStringInfo[i].dataContainer);
         }
     }
 }
@@ -763,6 +714,10 @@ LONG TransymOCR::StartOCR(CTL_StringType filename)
     ocrOptions.pOtherOptions = &JobInfo;
     SetOptions(ocrOptions);
 
+
+    // Test for the number of pages
+/*   int testStatus = 0;
+    int nPages = GetNumPagesInFile(filename, testStatus);*/
     LONG status = funcs.DoJob(m_JobHandle, &m_JobInfo);
     if ( status == TOCR_OK )
     {
@@ -923,7 +878,7 @@ std::string TransymOCR::GetOCRVersionInfo()
     return "TranSym OCR Initialization error!";
 }
 
-bool TransymOCR::ProcessGetCapValues(LONG nOCRCap, LONG CapType, OCRLongArrayValues& vals)
+bool TransymOCR::ProcessGetCapValues(LONG nOCRCap, LONG GetType, OCRLongArrayValues& vals)
 {
     const OCRCapInfo& CapInfo = m_AllCapValues[nOCRCap];
     vals.resize(0);
@@ -944,28 +899,27 @@ bool TransymOCR::ProcessGetCapValues(LONG nOCRCap, LONG CapType, OCRLongArrayVal
         case DTWAIN_OCRCV_DISABLECHARACTERS:
         case DTWAIN_OCRCV_REMOVECONTROLCHARS:
         {
-            switch(CapType)
+            switch(GetType)
             {
                 case DTWAIN_CAPGET:
-                    vals = CapInfo.longData.defaultdata_array;
+                    vals = CapInfo.m_longData.containerdata_array[OCRCapInfo::GETCONTAINER];
                 break;
 
                 case DTWAIN_CAPGETCURRENT:
-                    vals.push_back(CapInfo.longData.currentdata);
+                    vals = CapInfo.m_longData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER];
                 break;
 
                 case DTWAIN_CAPGETDEFAULT:
-                    vals.push_back(CapInfo.longData.defaultdata);
+                    vals = CapInfo.m_longData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER];
                 break;
             }
         }
         break;
 
-        case DTWAIN_OCRCV_MPNATIVEFILEFORMAT:
         case DTWAIN_OCRCV_SUPPORTEDCAPS:
         {
             // Always return the entire list of values
-            vals = CapInfo.longData.defaultdata_array;
+            vals = CapInfo.m_longData.containerdata_array[OCRCapInfo::GETCONTAINER];
         }
         break;
 
@@ -973,7 +927,7 @@ bool TransymOCR::ProcessGetCapValues(LONG nOCRCap, LONG CapType, OCRLongArrayVal
         {
             OCRLongArrayValues pt;
             // Get the current pixel type
-            switch (CapType)
+            switch (GetType)
             {
                 case DTWAIN_CAPGET:
                     if ( ProcessGetCapValues(DTWAIN_OCRCV_PIXELTYPE, DTWAIN_CAPGETCURRENT, pt) )
@@ -996,7 +950,7 @@ bool TransymOCR::ProcessGetCapValues(LONG nOCRCap, LONG CapType, OCRLongArrayVal
 }
 
 
-bool TransymOCR::ProcessGetCapValues(LONG nOCRCap, LONG CapType, OCRStringArrayValues& vals)
+bool TransymOCR::ProcessGetCapValues(LONG nOCRCap, LONG GetType, OCRStringArrayValues& vals)
 {
     const OCRCapInfo& CapInfo = m_AllCapValues[nOCRCap];
     vals.resize(0);
@@ -1004,18 +958,18 @@ bool TransymOCR::ProcessGetCapValues(LONG nOCRCap, LONG CapType, OCRStringArrayV
     {
         case DTWAIN_OCRCV_ERRORREPORTFILE:
         {
-            switch(CapType)
+            switch(GetType)
             {
                 case DTWAIN_CAPGET:
-                    vals = CapInfo.stringData.defaultdata_array;
+                    vals = CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETCONTAINER];
                 break;
 
                 case DTWAIN_CAPGETCURRENT:
-                    vals.push_back(CapInfo.stringData.currentdata);
+                    vals = CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER];
                 break;
 
                 case DTWAIN_CAPGETDEFAULT:
-                    vals.push_back(CapInfo.stringData.defaultdata);
+                    vals = CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETDEFAULTCONTAINER];
                 break;
             }
         }
@@ -1045,18 +999,19 @@ bool TransymOCR::ProcessSetCapValues(LONG nOCRCap, LONG CapType, const OCRLongAr
         case DTWAIN_OCRCV_DISABLECHARACTERS:
         case DTWAIN_OCRCV_REMOVECONTROLCHARS:
         {
-            if ( CapType == DTWAIN_CAPSET )
+            if (CapType == DTWAIN_CAPSET)
             {
-                if ( !vals.empty() )
+                if (!vals.empty())
                 {
-                    if ( CapInfo.IsSingleValue() )
-                        CapInfo.longData.currentdata = vals[0];
-                    else
+                    auto& supportedVals = CapInfo.m_longData.containerdata_array[OCRCapInfo::GETCONTAINER];
+                    auto& currentVals = CapInfo.m_longData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER];
                     // check if type is supported
-                    if ( std::find(CapInfo.longData.currentdata_array.begin(),
-                                   CapInfo.longData.currentdata_array.end(),vals[0]) !=
-                                            CapInfo.longData.currentdata_array.end())
-                        CapInfo.longData.currentdata = vals[0];
+                    if (std::find(supportedVals.begin(), supportedVals.end(), vals[0]) !=
+                        supportedVals.end())
+                    {
+                        currentVals.resize(1);
+                        currentVals[0] = vals[0];
+                    }
                     else
                         return false;
                 }
@@ -1065,7 +1020,8 @@ bool TransymOCR::ProcessSetCapValues(LONG nOCRCap, LONG CapType, const OCRLongAr
             }
             else
             if (CapType == DTWAIN_CAPRESET)
-                CapInfo.longData.currentdata = CapInfo.longData.defaultdata;
+                CapInfo.m_longData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER] =
+                    CapInfo.m_longData.containerdata_array[OCRCapInfo::GETDEFAULTCONTAINER];
         }
         break;
 
@@ -1133,14 +1089,19 @@ bool TransymOCR::ProcessSetCapValues(LONG nOCRCap, LONG CapType,
             {
                 if (!vals.empty())
                 {
-                    CapInfo.stringData.currentdata = vals[0];
+                    auto& curContainer = CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER];
+                    curContainer.resize(1);
+                    curContainer[0] = vals[0];
                     return true;
                 }
                 return false;
             }
             else
             if (CapType == DTWAIN_CAPRESET)
-                CapInfo.stringData.currentdata = CapInfo.stringData.defaultdata;
+            {
+                CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER] = 
+                    CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETDEFAULTCONTAINER];
+            }
         }
         break;
     }
@@ -1165,15 +1126,25 @@ int TransymOCR::GetNumPagesInFile(CTL_StringType szFileName, int& errCode)
     LONG nPages = -1;
     LONG oldErrorMode;
     LONG bRet = funcs.GetErrorMode(m_JobHandle, &oldErrorMode);
-    if ( bRet != TOCR_OK)
+    if (bRet != TOCR_OK)
     {
         errCode = bRet;
         return 0;
     }
+    TransymErrorModeRAII raii(&funcs, oldErrorMode, m_JobHandle);
 
     // Set the mode to not show the message box
     funcs.SetErrorMode(m_JobHandle, TOCRERRORMODE_NONE);
     const int fExists = fileutils::file_exists(szFileName.c_str());
+    if (!fExists)
+    {
+        errCode = TOCRERR_FAILOPENFILE1;
+        return 0;
+    }
+    errCode = TOCR_OK;
+    return 1;
+}
+#if 0
     bRet = funcs.GetNumPages(m_JobHandle, (char *)szFileName.c_str(), TOCRJOBTYPE_TIFFFILE, &nPages);
 
     // Set the old error mode back
@@ -1202,13 +1173,17 @@ int TransymOCR::GetNumPagesInFile(CTL_StringType szFileName, int& errCode)
     errCode = bRet;
     return nPages;
 }
-
+#endif
 LONG TransymOCR::StartupOCREngine()
 {
-    const LONG status = m_TransymSDK.GetFunctions().Initialise(&m_JobHandle);
-    if ( status == TOCR_OK ) 
-        SetActivated(true);
-    return status;
+    if (!IsActivated())
+    {
+        const LONG status = m_TransymSDK.GetFunctions().Initialise(&m_JobHandle);
+        if (status == TOCR_OK)
+            SetActivated(true);
+        return (status == TOCR_OK) ? DTWAIN_NO_ERROR : DTWAIN_ERR_OCR_STARTUPFAILURE;
+    }
+    return DTWAIN_NO_ERROR;
 }
 
 bool TransymOCR::ShutdownOCR(int& status)

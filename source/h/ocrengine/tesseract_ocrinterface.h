@@ -56,7 +56,7 @@ namespace dynarithmic
         TesseractDynamicLoader(const TesseractDynamicLoader&) = delete;
         TesseractDynamicLoader& operator=(const TesseractDynamicLoader&) = delete;
 
-        std::pair<bool, int> Load(const std::wstring& directory);
+        std::pair<bool, int> Load(const std::wstring& directory, OCRLoadingInfo& loadingInfo);
 
         bool IsLoaded() const noexcept
         {
@@ -68,19 +68,14 @@ namespace dynarithmic
             return m_functions;
         }
 
-        DWORD GetLastErrorCode() const noexcept
-        {
-            return m_lastError;
-        }
-
-        const std::string& GetFailedFunction() const noexcept
-        {
-            return m_failedFunction;
-        }
-
         static DynamicLibraryLoader::FunctionTable CreateFunctionTable(Functions& funcs);
 
-        DynamicLibraryLoader& GetLibraryLoader()
+        const DynamicLibraryLoader& GetLibraryLoader() const noexcept
+        {
+            return m_loader;
+        }
+
+        DynamicLibraryLoader& GetLibraryLoaderRef() 
         {
             return m_loader;
         }
@@ -90,9 +85,6 @@ namespace dynarithmic
 
         Functions m_functions{};
         bool m_loaded = false;
-
-        DWORD m_lastError = ERROR_SUCCESS;
-        std::string m_failedFunction;
     };
 
     class TesseractOCR : public OCREngine
@@ -113,14 +105,24 @@ namespace dynarithmic
         bool ShutdownOCR(int& status) override;
         OCRInputType GetInputType() const override { return OCRInputType::DIB; }
         std::string GetOCRText(LONG nPage = 0) override;
+        const TesseractDynamicLoader& GetDynamicLoader() { return m_TesseractSDK; }
+        void SetAvailableCaps();
+
+    protected:
+        bool ProcessSetCapValues(LONG nOCRCap, LONG CapType, const OCRStringArrayValues& vals) override;
+        bool ProcessGetCapValues(LONG nOCRCap, LONG GetType, OCRStringArrayValues& vals) override;
 
     private:
 
         void DestroyOCRSession() noexcept;
         void UnloadTesseract() noexcept;
+        int CallBaseAPIInit();
         bool m_bInitialized = false;
         TesseractDynamicLoader m_TesseractSDK;
         TessBaseAPI* m_pTessAPI = nullptr;
+        CTL_StringType m_sTesseractLoadDir;
+        CTL_StringType m_sTesseractDataDir;
+        std::string m_sTesseractLang = "eng";
     };
 }
 #endif

@@ -28,6 +28,8 @@
 #include <utility>
 #include <filesystem>
 
+#include "ctlstringdefs.h"
+
 namespace dynarithmic
 {
     template <typename FuncPtr>
@@ -43,7 +45,7 @@ namespace dynarithmic
     namespace fs = std::filesystem;
 
     template <typename ErrorCodeType = std::error_code>
-    int LoadSharedLibrary(boost::dll::shared_library& libloader, const std::wstring& fNameTotal)
+    std::pair<int, CTL_StringType> LoadSharedLibrary(boost::dll::shared_library& libloader, const std::wstring& fNameTotal)
     {
         boost::dll::load_mode::type loadingtype = boost::dll::load_mode::search_system_folders;
         fs::path dllPath(fNameTotal);
@@ -55,7 +57,8 @@ namespace dynarithmic
         dllPath.make_preferred();
         ErrorCodeType ec;
         libloader.load(dllPath.wstring(), ec, loadingtype);
-        return ec.value();
+        auto s = libloader.location().parent_path().native();
+        return { ec.value(), s };
     }
 
     class DynamicLibraryLoader
@@ -133,7 +136,7 @@ namespace dynarithmic
                 return *this;
             }
 
-            bool Load(const std::vector<std::string>& dllNames, const std::wstring& directory = L"");
+            std::pair<bool, CTL_StringType> Load(const std::vector<std::string>& dllNames, const std::wstring& directory = L"");
 
             template<typename FunctionPointer>
             bool GetFunction(const std::string& dllName,const std::string& functionName, FunctionPointer& output)
@@ -194,6 +197,11 @@ namespace dynarithmic
                 return m_failedName;
             }
 
+            const CTL_StringType& GetLoadDirectory() const noexcept
+            {
+                return m_loadDirectory;
+            }
+
         private:
             using LibraryEntry = std::pair<std::string, boost::dll::shared_library>;
 
@@ -202,6 +210,7 @@ namespace dynarithmic
             bool m_loaded = false;
             DWORD m_lastError = ERROR_SUCCESS;
             std::string m_failedName;
+            CTL_StringType m_loadDirectory;
     };
 }
 #endif

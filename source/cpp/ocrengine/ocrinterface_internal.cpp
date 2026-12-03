@@ -24,6 +24,8 @@
 #include "ctlstringconversion.h"
 #include <tchar.h>
 
+#include "capconst.h"
+
 namespace dynarithmic
 {
     LONG GetOCRInfo(OCREngine* pEngine, OCRINFOFUNC pFunc, LPTSTR szInfo, LONG nMaxLen)
@@ -107,6 +109,11 @@ bool OCREngine::GetCapValues(LONG nOCRCap, LONG CapType, OCRLongArrayValues& val
     if ( it != m_AllCapValues.end())
     {
         const OCRCapInfo &CapInfo = it->second;
+        if (nOCRCap == DTWAIN_OCRCV_SUPPORTEDCAPS)
+        {
+            vals = CapInfo.m_longData.containerdata_array[OCRCapInfo::GETCONTAINER];
+            return true;
+        }
         if ( CapInfo.GetCapDataType() == DTWAIN_ARRAYLONG )
         {
             // Check if operation exists
@@ -132,7 +139,7 @@ bool OCREngine::GetCapValues(LONG nOCRCap, LONG CapType, OCRStringArrayValues& v
     if ( it != m_AllCapValues.end())
     {
         const OCRCapInfo &CapInfo = it->second;
-        if ( CapInfo.GetCapDataType() == DTWAIN_ARRAYSTRING )
+        if ( CapInfo.GetCapDataType() == DTWAIN_ARRAYANSISTRING )
         {
             // Check if operation exists
             const auto itOp = m_mapOperations.find(CapType);
@@ -152,7 +159,7 @@ bool OCREngine::GetCapValues(LONG nOCRCap, LONG CapType, OCRStringArrayValues& v
 }
 
 
-bool OCREngine::SetCapValues(LONG nOCRCap, LONG CapType, const OCRLongArrayValues& vals)
+bool OCREngine::SetCapValues(LONG nOCRCap, LONG SetType, const OCRLongArrayValues& vals)
 {
     const auto it = m_AllCapValues.find(nOCRCap);
     if ( it != m_AllCapValues.end())
@@ -161,7 +168,7 @@ bool OCREngine::SetCapValues(LONG nOCRCap, LONG CapType, const OCRLongArrayValue
         if ( CapInfo.GetCapDataType() == DTWAIN_ARRAYLONG )
         {
             // Check if operation exists
-            const auto itOp = m_mapOperations.find(CapType);
+            const auto itOp = m_mapOperations.find(SetType);
             if ( itOp != m_mapOperations.end())
             {
                 // Now check if cap supports these operations
@@ -169,7 +176,7 @@ bool OCREngine::SetCapValues(LONG nOCRCap, LONG CapType, const OCRLongArrayValue
                 {
                     // Cap is supported, and supports the operation
                     // so now call the process function
-                    return ProcessSetCapValues(nOCRCap, CapType, vals);
+                    return ProcessSetCapValues(nOCRCap, SetType, vals);
                 }
             }
         }
@@ -177,16 +184,16 @@ bool OCREngine::SetCapValues(LONG nOCRCap, LONG CapType, const OCRLongArrayValue
     return false;
 }
 
-bool OCREngine::SetCapValues(LONG nOCRCap, LONG CapType, const OCRStringArrayValues& vals)
+bool OCREngine::SetCapValues(LONG nOCRCap, LONG SetType, const OCRStringArrayValues& vals)
 {
     const auto it = m_AllCapValues.find(nOCRCap);
     if ( it != m_AllCapValues.end())
     {
         const OCRCapInfo &CapInfo = it->second;
-        if ( CapInfo.GetCapDataType() == DTWAIN_ARRAYSTRING )
+        if ( CapInfo.GetCapDataType() == DTWAIN_ARRAYANSISTRING )
         {
             // Check if operation exists
-            const auto itOp = m_mapOperations.find(CapType);
+            const auto itOp = m_mapOperations.find(SetType);
             if ( itOp != m_mapOperations.end())
             {
                 // Now check if cap supports these operations
@@ -194,7 +201,7 @@ bool OCREngine::SetCapValues(LONG nOCRCap, LONG CapType, const OCRStringArrayVal
                 {
                     // Cap is supported, and supports the operation
                     // so now call the process function
-                    return ProcessSetCapValues(nOCRCap, CapType, vals);
+                    return ProcessSetCapValues(nOCRCap, SetType, vals);
                 }
             }
         }
@@ -245,6 +252,24 @@ bool OCREngine::GetSupportedCaps(OCRLongArrayValues& vals) const
 bool OCREngine::GetBaseOption(int nWhichOption) const
 {
     return m_baseOptions.test(nWhichOption);
+}
+
+void OCREngine::RegisterCapability(LONG capNameIn, LONG capDataTypeIn, LONG capOperationsIn,
+                                   const OCRCapInfo::CapDataContainer& vContainerTypes, 
+                                   const OCRCapInfo::LongDataContainer& dataContainer)
+{
+    OCRCapInfo capInfo;
+    capInfo.RegisterCapability(capNameIn, capDataTypeIn, capOperationsIn, vContainerTypes, dataContainer);
+    AddCapValue(capNameIn, capInfo);
+}
+
+void OCREngine::RegisterCapability(LONG capNameIn, LONG capDataTypeIn, LONG capOperationsIn,
+                                   const OCRCapInfo::CapDataContainer& vContainerTypes, 
+                                   const OCRCapInfo::StringDataContainer& dataContainer)
+{
+    OCRCapInfo capInfo;
+    capInfo.RegisterCapability(capNameIn, capDataTypeIn, capOperationsIn, vContainerTypes, dataContainer);
+    AddCapValue(capNameIn, capInfo);
 }
 
 bool OCREngine::ProcessGetCapValues(LONG, LONG, OCRLongArrayValues&) { return false; }

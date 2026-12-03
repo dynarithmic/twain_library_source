@@ -85,6 +85,16 @@ namespace
         return nullptr;
     }
 
+    std::pair<OCREngine*, int> StartupSelectedOCREngine(OCREngine* pEngine)
+    {
+        int retValue = DTWAIN_NO_ERROR;
+        if ( !pEngine->IsActivated() )
+        {
+            retValue = pEngine->StartupOCREngine();
+            return { retValue == DTWAIN_NO_ERROR ? pEngine : nullptr, retValue };
+        }
+        return { pEngine, DTWAIN_NO_ERROR};
+    }
 }
 
 extern "C"
@@ -100,8 +110,10 @@ extern "C"
 
         const auto SelectedEngine = reinterpret_cast<DTWAIN_OCRENGINE>(pHandle->m_pOCRDefaultEngine);
         const auto pEngine = reinterpret_cast<OCREngine*>(SelectedEngine);
-        if (!pEngine->IsActivated())
-            pEngine->StartupOCREngine();
+
+        auto startupResults = StartupSelectedOCREngine(pEngine);
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return startupResults.second != DTWAIN_NO_ERROR; }, 
+            startupResults.second, nullptr, FUNC_MACRO);
 
         LOG_FUNC_EXIT_NONAME_PARAMS(SelectedEngine)
         CATCH_BLOCK(nullptr)
@@ -127,8 +139,9 @@ extern "C"
             {
                 pHandle->m_pOCRDefaultEngine = SelectedEngine;
 
-                if (!SelectedEngine->IsActivated())
-                    SelectedEngine->StartupOCREngine();
+                auto startupResults = StartupSelectedOCREngine(SelectedEngine);
+                DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return startupResults.second != DTWAIN_NO_ERROR; }, 
+                                                          startupResults.second, nullptr, FUNC_MACRO);
                 ocrEngine_ = reinterpret_cast<DTWAIN_OCRENGINE>(SelectedEngine);
             }
         }

@@ -256,23 +256,22 @@ DynamicLibraryLoader::FunctionTable TesseractDynamicLoader::CreateFunctionTable(
     };
 }
 
-std::pair<bool, int> TesseractDynamicLoader::Load(const std::wstring& directory)
+std::pair<bool, int> TesseractDynamicLoader::Load(const std::wstring& directory, OCRLoadingInfo& loadingInfo)
 {
     m_loader.Unload();
 
     m_functions = {};
     m_loaded = false;
-    m_lastError = ERROR_SUCCESS;
-    m_failedFunction.clear();
 
     std::vector<std::string> dllNames = { stringconversion::Convert_Native_To_Ansi(GetTesseractDLLName()) };    
 
-    if (!m_loader.Load(dllNames, directory))
+    auto retValue = m_loader.Load(dllNames, directory);
+    if (!retValue.first)
     {
-        m_lastError = m_loader.GetLastErrorCode();
-        m_failedFunction = m_loader.GetFailedName();
+        loadingInfo.m_lastError = m_loader.GetLastErrorCode();
+        loadingInfo.m_failedFunction = m_loader.GetFailedName();
 
-        return { false, static_cast<int>(m_lastError) };
+        return { false, static_cast<int>(loadingInfo.m_lastError) };
     }
 
     Functions funcs{};
@@ -280,12 +279,12 @@ std::pair<bool, int> TesseractDynamicLoader::Load(const std::wstring& directory)
 
     if (!m_loader.ResolveFunctions(table))
     {
-        m_lastError = m_loader.GetLastErrorCode();
-        m_failedFunction = m_loader.GetFailedName();
+        loadingInfo.m_lastError = m_loader.GetLastErrorCode();
+        loadingInfo.m_failedFunction = m_loader.GetFailedName();
 
         m_loader.Unload();
 
-        return { false, static_cast<int>(m_lastError) };
+        return { false, static_cast<int>(loadingInfo.m_lastError) };
     }
 
     m_functions = funcs;
@@ -303,54 +302,120 @@ TesseractOCR::TesseractOCR(CTL_TwainDLLHandle* pHandle) : OCREngine(pHandle)
 {
     SetOCREngineType(OCREngineType::Tesseract);
 
+    m_sTesseractLoadDir = CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_TESSERACTOCR);
     // Load the Tesseract DLL
-    auto bRet = m_TesseractSDK.Load(
-        stringconversion::Convert_Native_To_Wide(CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_TESSERACTOCR)));
-    m_bInitialized = bRet.first;
-#if 0
-    // Get the configured path
-    auto strPath = CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_TESSERACTOCR);
-    std::wstring sDLLPath = stringconversion::Convert_Native_To_Wide(strPath);
-    sDLLPath = WindowsAPIImplDef::AddBackslashToDirectory(sDLLPath);
-
-    // Get the Tesseract DLL name to load
-    auto sTotalPath = sDLLPath + GetTesseractDLLName();
-
-    m_hTessDLL = LoadLibraryExW(sTotalPath.c_str(), nullptr, 
-        LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
-    if (!m_hTessDLL)
-        return;
-
-    // Resolve a Tesseract C API function.
-    auto resolve = [this](auto& func, const char* name) -> bool
+    auto bRet = m_TesseractSDK.Load(stringconversion::Convert_Native_To_Wide(m_sTesseractLoadDir), m_LoadingInfo);
+    if ( bRet.first )
     {
-        func = reinterpret_cast<std::remove_reference_t<decltype(func)>>(GetProcAddress(m_hTessDLL, name));
-        return func != nullptr;
-    };
-
-    bool success = true;
-
-    success &= resolve(m_TessFunctions.TessVersion,"TessVersion");
-    success &= resolve(m_TessFunctions.TessBaseAPICreate,"TessBaseAPICreate");
-    success &= resolve(m_TessFunctions.TessBaseAPIDelete,"TessBaseAPIDelete");
-    success &= resolve(m_TessFunctions.TessBaseAPIInit3,"TessBaseAPIInit3");
-    success &= resolve(m_TessFunctions.TessBaseAPIEnd,"TessBaseAPIEnd");
-    success &= resolve(m_TessFunctions.TessBaseAPISetImage,"TessBaseAPISetImage");
-    success &= resolve(m_TessFunctions.TessBaseAPISetSourceResolution,"TessBaseAPISetSourceResolution");
-    success &= resolve(m_TessFunctions.TessBaseAPIRecognize,"TessBaseAPIRecognize");
-    success &= resolve(m_TessFunctions.TessBaseAPIGetUTF8Text,"TessBaseAPIGetUTF8Text");
-    success &= resolve(m_TessFunctions.TessDeleteText,"TessDeleteText");
-
-    if (!success)
-    {
-        FreeLibrary(m_hTessDLL);
-        m_hTessDLL = nullptr;
-        m_TessFunctions = {};
-        return;
+        // Figure out the tessdata directory 
+        if (m_sTesseractDataDir.empty() || basicstringutils::IsAllSpace(m_sTesseractDataDir.c_str()))
+        {
+            // Base DLL was found via Windows search
+            auto& dllLoader = GetDynamicLoader();
+            const auto loadDir = dllLoader.GetLibraryLoader().GetLoadDirectory();
+            m_sTesseractDataDir = WindowsAPIImplDef::AddBackslashToDirectory(loadDir) + _T("tessdata");
+        }
     }
-#endif
+    if (bRet.first)
+        SetAvailableCaps();
+    m_bInitialized = bRet.first;
 }
 
+void TesseractOCR::SetAvailableCaps()
+{
+    const OCRCapInfo::ArrayConfigLong capsLongInfo[] = {
+        { DTWAIN_OCRCV_SUPPORTEDCAPS, OCR_ALLOPS_GET, 
+                {{{DTWAIN_OCRCV_LANGUAGE},
+            {}}},{DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, DTWAIN_CONTARRAY, 0},
+            0, 0},
+    };
+
+    int numCaps = sizeof capsLongInfo / sizeof capsLongInfo[0];
+
+    for (int i = 0; i < numCaps; ++i )
+    {
+        RegisterCapability(capsLongInfo[i].CapName, DTWAIN_ARRAYLONG, capsLongInfo[i].CapOps,
+                           capsLongInfo[i].CapContainers, capsLongInfo[i].dataContainer);
+    }
+
+    const OCRCapInfo::ArrayConfigString capsStringInfo[] = {
+    {
+       DTWAIN_OCRCV_LANGUAGE, OCR_ALLOPS, {{{"eng"}, {"eng"}, {"eng"}, {}}},
+               { DTWAIN_CONTARRAY, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE, DTWAIN_CONTONEVALUE }},
+    };
+
+    numCaps = sizeof capsStringInfo / sizeof capsStringInfo[0];
+
+    for (int i = 0; i < numCaps; ++i)
+    {
+        RegisterCapability(capsStringInfo[i].CapName,
+            DTWAIN_ARRAYANSISTRING,
+            capsStringInfo[i].CapOps,
+            capsStringInfo[i].CapContainers, capsStringInfo[i].dataContainer);
+    }
+}
+
+bool TesseractOCR::ProcessGetCapValues(LONG nOCRCap, LONG GetType, OCRStringArrayValues& vals)
+{
+    const OCRCapInfo& CapInfo = m_AllCapValues[nOCRCap];
+    vals.resize(0);
+    switch(nOCRCap)
+    {
+        case DTWAIN_OCRCV_LANGUAGE:
+        {
+            switch(GetType)
+            {
+                case DTWAIN_CAPGET:
+                    vals = CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETCONTAINER];
+                break;
+
+                case DTWAIN_CAPGETCURRENT:
+                    vals = CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER];
+                break;
+
+                case DTWAIN_CAPGETDEFAULT:
+                    vals = CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETDEFAULTCONTAINER];
+                break;
+            }
+        }
+        break;
+    }
+    return true;
+}
+
+bool TesseractOCR::ProcessSetCapValues(LONG nOCRCap, LONG CapType, const OCRStringArrayValues& vals)
+{
+    OCRCapInfo& CapInfo = m_AllCapValues[nOCRCap];
+    switch(nOCRCap)
+    {
+        case DTWAIN_OCRCV_LANGUAGE:
+        {
+            if ( CapType == DTWAIN_CAPSET )
+            {
+                if (!vals.empty())
+                {
+                    auto& curContainer = CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER];
+                    curContainer.resize(1);
+                    curContainer[0] = vals[0];
+                    if (m_bInitialized)
+                    {
+                        CallBaseAPIInit();
+                    }
+                    return true;
+                }
+                return false;
+            }
+            else
+            if (CapType == DTWAIN_CAPRESET)
+            {
+                CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER] = 
+                    CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETDEFAULTCONTAINER];
+            }
+        }
+        break;
+    }
+    return true;
+}
 
 bool TesseractOCR::SetOCRVersionIdentity()
 {
@@ -391,7 +456,7 @@ void TesseractOCR::UnloadTesseract() noexcept
 {
     // Release the OCR session first.
     DestroyOCRSession();
-    m_TesseractSDK.GetLibraryLoader().Unload();
+    m_TesseractSDK.GetLibraryLoaderRef().Unload();
     m_bInitialized = false;
 }
 
@@ -405,7 +470,7 @@ bool TesseractOCR::ShutdownOCR(int& status)
 
 void TesseractOCR::DestroyOCRSession() noexcept
 {
-    if (m_TesseractSDK.IsLoaded())
+    if (m_pTessAPI && m_TesseractSDK.IsLoaded())
     {
         auto& funcs = m_TesseractSDK.GetFunctions();
         funcs.TessBaseAPIEnd(m_pTessAPI);
@@ -438,25 +503,45 @@ LONG TesseractOCR::StartupOCREngine()
     if (!pAPI)
         return -1;
 
-    // Initialize Tesseract for English OCR.
-    //
-    // nullptr: Use Tesseract's default tessdata
-    //           lookup mechanism.
-    // "eng":   English language.
-    const int result = funcs.TessBaseAPIInit3(pAPI,"d:/dtwain_bin/tessdata","eng");
-
-    if (result != 0)
+    m_pTessAPI = pAPI;
+    int result = CallBaseAPIInit();
+    if (result != DTWAIN_NO_ERROR)
     {
+        m_pTessAPI = nullptr;
         // Initialization failed.
-        funcs.TessBaseAPIEnd(pAPI);
-        funcs.TessBaseAPIDelete(pAPI);
-        return -1;
+        SetActivated(false);
+        return DTWAIN_ERR_OCR_STARTUPFAILURE;
     }
 
     // Initialization succeeded.
     m_pTessAPI = pAPI;
+    SetActivated(true);
+    return DTWAIN_NO_ERROR;
+}
 
-    return 0;
+int TesseractOCR::CallBaseAPIInit()
+{
+    // Initialize Tesseract
+    auto& funcs = m_TesseractSDK.GetFunctions();
+    auto dataDir = stringconversion::Convert_Native_To_Ansi(m_sTesseractDataDir);
+
+    // Get the language from the capability setting
+    const OCRCapInfo& CapInfo = m_AllCapValues[DTWAIN_OCRCV_LANGUAGE];
+    std::string sLanguage = "eng";
+    auto vals = CapInfo.m_stringData.containerdata_array[OCRCapInfo::GETCURRENTCONTAINER];
+    if (!vals.empty())
+        sLanguage = vals[0];
+
+    const int result = funcs.TessBaseAPIInit3(m_pTessAPI, dataDir.c_str(), sLanguage.c_str());
+
+    if (result != 0)
+    {
+        // Initialization failed.
+        funcs.TessBaseAPIEnd(m_pTessAPI);
+        funcs.TessBaseAPIDelete(m_pTessAPI);
+        return DTWAIN_ERR_OCR_STARTUPFAILURE;
+    }
+    return DTWAIN_NO_ERROR;
 }
 
 std::string TesseractOCR::GetOCRVersionInfo()
