@@ -526,6 +526,7 @@ namespace Dynarithmic
         public const int DTWAIN_TN_QUERYUPDATEDIBORIG = 1308;
         public const int DTWAIN_TN_QUERYUPDATEDIBRESAMPLED = 1309;
         public const int DTWAIN_TN_PENDINGXFERSRETRIEVED = 1310;
+        public const int DTWAIN_TN_STRIPALIGNMENTFAILURE = 1311;
         public const int DTWAIN_PDFOCR_CLEANTEXT1 = 1;
         public const int DTWAIN_PDFOCR_CLEANTEXT2 = 2;
         public const int DTWAIN_MODAL = 0;
@@ -891,6 +892,7 @@ namespace Dynarithmic
         public const int DTWAIN_ERR_JXL_NOTAVAILABLE = (-1094);
         public const int DTWAIN_ERR_JXL_ALREADYLOADED = (-1095);
         public const int DTWAIN_ERR_INVALID_PATH = (-1096);
+        public const int DTWAIN_ERR_REGISTERWINDOWMESSAGE = (-1097);
         public const int TWAIN_ERR_LOW_MEMORY = (-1100);
         public const int TWAIN_ERR_FALSE_ALARM = (-1101);
         public const int TWAIN_ERR_BUMMER = (-1102);
@@ -1020,7 +1022,9 @@ namespace Dynarithmic
         public const int DTWAIN_ERR_OCR_INVALIDPIXELTYPE = (-2105);
         public const int DTWAIN_ERR_OCR_INVALIDBITDEPTH = (-2106);
         public const int DTWAIN_ERR_OCR_RECOGNITIONERROR = (-2107);
-        public const int DTWAIN_ERR_OCR_LAST = (-2108);
+        public const int DTWAIN_ERR_OCR_SHUTDOWNFAILURE = (-2108);
+        public const int DTWAIN_ERR_OCR_INITFAILURE = (-2109);
+        public const int DTWAIN_ERR_OCR_LAST = (-2110);
         public const int DTWAIN_ERR_LAST = DTWAIN_ERR_OCR_LAST;
         public const int DTWAIN_ERR_SOURCE_COULD_NOT_OPEN = (-2500);
         public const int DTWAIN_ERR_SOURCE_COULD_NOT_CLOSE = (-2501);
@@ -1832,6 +1836,8 @@ namespace Dynarithmic
         public const int DTWAIN_CHECKDLLVERGREATEREQ = 4;
         public const int DTWAIN_RESOURCE_COPYRIGHT = 9700;
         public const int DTWAIN_COMPONENT_JPEGXL = 1;
+        public const int DTWAIN_COMPONENT_RESOURCES = 2;
+        public const int DTWAIN_COMPONENT_TRANSYMOCR = 3;
 
         public const string DTWAIN_LIBRARY = "dtwain64ud.dll";
 
@@ -2262,6 +2268,9 @@ namespace Dynarithmic
         public static extern int DTWAIN_ClearPage(DTWAIN_SOURCE Source);
 
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
+        public static extern int DTWAIN_CloseOCRInterface();
+
+        [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
         public static extern int DTWAIN_CloseSource(DTWAIN_SOURCE Source);
 
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
@@ -2365,6 +2374,9 @@ namespace Dynarithmic
 
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
         public static extern int DTWAIN_EnableTripletsNotify(int bSet);
+
+        [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
+        public static extern int DTWAIN_EnableWindowMsgNotify(int bSet);
 
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
         public static extern int DTWAIN_EndThread(DTWAIN_HANDLE DLLHandle);
@@ -2575,6 +2587,12 @@ namespace Dynarithmic
 
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
         public static extern DTWAIN_ARRAY DTWAIN_EnumNoiseFiltersEx(DTWAIN_SOURCE Source);
+
+        [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
+        public static extern int DTWAIN_EnumOCREngines(ref DTWAIN_ARRAY OCRInterfaces);
+
+        [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
+        public static extern DTWAIN_ARRAY DTWAIN_EnumOCREnginesEx();
 
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
         public static extern int DTWAIN_EnumOCRInterfaces(ref DTWAIN_ARRAY OCRInterfaces);
@@ -3885,6 +3903,9 @@ namespace Dynarithmic
         public static extern int DTWAIN_IsOCREngineActivated(DTWAIN_OCRENGINE OCREngine);
 
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
+        public static extern int DTWAIN_IsOCRInterfaceInitialized();
+
+        [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
         public static extern int DTWAIN_IsOpenSourcesOnSelect();
 
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
@@ -3973,6 +3994,9 @@ namespace Dynarithmic
 
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
         public static extern int DTWAIN_IsUIOnlySupported(DTWAIN_SOURCE Source);
+
+        [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
+        public static extern int DTWAIN_IsWindowMsgNotifyEnabled();
 
         [DllImport(DTWAIN_LIBRARY, CharSet = CharSet.Unicode, ExactSpelling = true)]
         public static extern int DTWAIN_LoadCustomStringResources([MarshalAs(UnmanagedType.LPTStr)] string sLangDLL);

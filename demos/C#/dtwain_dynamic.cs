@@ -543,6 +543,7 @@
         public const int DTWAIN_TN_QUERYUPDATEDIBORIG = 1308;
         public const int DTWAIN_TN_QUERYUPDATEDIBRESAMPLED = 1309;
         public const int DTWAIN_TN_PENDINGXFERSRETRIEVED = 1310;
+        public const int DTWAIN_TN_STRIPALIGNMENTFAILURE = 1311;
         public const int DTWAIN_PDFOCR_CLEANTEXT1 = 1;
         public const int DTWAIN_PDFOCR_CLEANTEXT2 = 2;
         public const int DTWAIN_MODAL = 0;
@@ -908,6 +909,7 @@
         public const int DTWAIN_ERR_JXL_NOTAVAILABLE = (-1094);
         public const int DTWAIN_ERR_JXL_ALREADYLOADED = (-1095);
         public const int DTWAIN_ERR_INVALID_PATH = (-1096);
+        public const int DTWAIN_ERR_REGISTERWINDOWMESSAGE = (-1097);
         public const int TWAIN_ERR_LOW_MEMORY = (-1100);
         public const int TWAIN_ERR_FALSE_ALARM = (-1101);
         public const int TWAIN_ERR_BUMMER = (-1102);
@@ -1037,7 +1039,9 @@
         public const int DTWAIN_ERR_OCR_INVALIDPIXELTYPE = (-2105);
         public const int DTWAIN_ERR_OCR_INVALIDBITDEPTH = (-2106);
         public const int DTWAIN_ERR_OCR_RECOGNITIONERROR = (-2107);
-        public const int DTWAIN_ERR_OCR_LAST = (-2108);
+        public const int DTWAIN_ERR_OCR_SHUTDOWNFAILURE = (-2108);
+        public const int DTWAIN_ERR_OCR_INITFAILURE = (-2109);
+        public const int DTWAIN_ERR_OCR_LAST = (-2110);
         public const int DTWAIN_ERR_LAST = DTWAIN_ERR_OCR_LAST;
         public const int DTWAIN_ERR_SOURCE_COULD_NOT_OPEN = (-2500);
         public const int DTWAIN_ERR_SOURCE_COULD_NOT_CLOSE = (-2501);
@@ -1849,6 +1853,8 @@
         public const int DTWAIN_CHECKDLLVERGREATEREQ = 4;
         public const int DTWAIN_RESOURCE_COPYRIGHT = 9700;
         public const int DTWAIN_COMPONENT_JPEGXL = 1;
+        public const int DTWAIN_COMPONENT_RESOURCES = 2;
+        public const int DTWAIN_COMPONENT_TRANSYMOCR = 3;
         // string type constants
         // these include room for the strings and a null char
         public enum TWSTR : int
@@ -2088,6 +2094,7 @@
         public delegate int DTWAIN_ClearErrorBufferDelegate();
         public delegate int DTWAIN_ClearPDFTextElementsDelegate(DTWAIN_SOURCE Source);
         public delegate int DTWAIN_ClearPageDelegate(DTWAIN_SOURCE Source);
+        public delegate int DTWAIN_CloseOCRInterfaceDelegate();
         public delegate int DTWAIN_CloseSourceDelegate(DTWAIN_SOURCE Source);
         public delegate int DTWAIN_CloseSourceUIDelegate(DTWAIN_SOURCE Source);
         public delegate HANDLE DTWAIN_ConvertDIBToBitmapDelegate(HANDLE hDib, HANDLE hPalette);
@@ -2123,6 +2130,7 @@
         public delegate int DTWAIN_EnablePrinterDelegate(DTWAIN_SOURCE Source, int bEnable);
         public delegate int DTWAIN_EnableThumbnailDelegate(DTWAIN_SOURCE Source, int bEnable);
         public delegate int DTWAIN_EnableTripletsNotifyDelegate(int bSet);
+        public delegate int DTWAIN_EnableWindowMsgNotifyDelegate(int bSet);
         public delegate int DTWAIN_EndThreadDelegate(DTWAIN_HANDLE DLLHandle);
         public delegate int DTWAIN_EndTwainSessionDelegate();
         public delegate int DTWAIN_EnumAlarmVolumesDelegate(DTWAIN_SOURCE Source, ref DTWAIN_ARRAY pArray, int expandIfRange);
@@ -2193,6 +2201,8 @@
         public delegate DTWAIN_ARRAY DTWAIN_EnumMaxBuffersExDelegate(DTWAIN_SOURCE Source, int bExpandRange);
         public delegate int DTWAIN_EnumNoiseFiltersDelegate(DTWAIN_SOURCE Source, ref DTWAIN_ARRAY pArray);
         public delegate DTWAIN_ARRAY DTWAIN_EnumNoiseFiltersExDelegate(DTWAIN_SOURCE Source);
+        public delegate int DTWAIN_EnumOCREnginesDelegate(ref DTWAIN_ARRAY OCRInterfaces);
+        public delegate DTWAIN_ARRAY DTWAIN_EnumOCREnginesExDelegate();
         public delegate int DTWAIN_EnumOCRInterfacesDelegate(ref DTWAIN_ARRAY OCRInterfaces);
         public delegate DTWAIN_ARRAY DTWAIN_EnumOCRInterfacesExDelegate();
         public delegate int DTWAIN_EnumOCRSupportedCapsDelegate(DTWAIN_OCRENGINE Engine, ref DTWAIN_ARRAY SupportedCaps);
@@ -2629,6 +2639,7 @@
         public delegate int DTWAIN_IsMsgNotifyEnabledDelegate();
         public delegate int DTWAIN_IsNotifyTripletsEnabledDelegate();
         public delegate int DTWAIN_IsOCREngineActivatedDelegate(DTWAIN_OCRENGINE OCREngine);
+        public delegate int DTWAIN_IsOCRInterfaceInitializedDelegate();
         public delegate int DTWAIN_IsOpenSourcesOnSelectDelegate();
         public delegate int DTWAIN_IsOrientationSupportedDelegate(DTWAIN_SOURCE Source, int Orientation);
         public delegate int DTWAIN_IsOverscanSupportedDelegate(DTWAIN_SOURCE Source, int SupportValue);
@@ -2659,6 +2670,7 @@
         public delegate int DTWAIN_IsUIControllableDelegate(DTWAIN_SOURCE Source);
         public delegate int DTWAIN_IsUIEnabledDelegate(DTWAIN_SOURCE Source);
         public delegate int DTWAIN_IsUIOnlySupportedDelegate(DTWAIN_SOURCE Source);
+        public delegate int DTWAIN_IsWindowMsgNotifyEnabledDelegate();
         public delegate int DTWAIN_LoadCustomStringResourcesDelegate([MarshalAs(UnmanagedType.LPTStr)] string sLangDLL);
         public delegate int DTWAIN_LoadCustomStringResourcesExDelegate([MarshalAs(UnmanagedType.LPTStr)] string sLangDLL, int bClear);
         public delegate int DTWAIN_LoadLanguageResourceDelegate(int nLanguage);
@@ -3330,6 +3342,9 @@
         [DTWAINNativeFunction("DTWAIN_ClearPage")]
         private readonly DTWAIN_ClearPageDelegate  _DTWAIN_ClearPage;
 
+        [DTWAINNativeFunction("DTWAIN_CloseOCRInterface")]
+        private readonly DTWAIN_CloseOCRInterfaceDelegate  _DTWAIN_CloseOCRInterface;
+
         [DTWAINNativeFunction("DTWAIN_CloseSource")]
         private readonly DTWAIN_CloseSourceDelegate  _DTWAIN_CloseSource;
 
@@ -3434,6 +3449,9 @@
 
         [DTWAINNativeFunction("DTWAIN_EnableTripletsNotify")]
         private readonly DTWAIN_EnableTripletsNotifyDelegate  _DTWAIN_EnableTripletsNotify;
+
+        [DTWAINNativeFunction("DTWAIN_EnableWindowMsgNotify")]
+        private readonly DTWAIN_EnableWindowMsgNotifyDelegate  _DTWAIN_EnableWindowMsgNotify;
 
         [DTWAINNativeFunction("DTWAIN_EndThread")]
         private readonly DTWAIN_EndThreadDelegate  _DTWAIN_EndThread;
@@ -3644,6 +3662,12 @@
 
         [DTWAINNativeFunction("DTWAIN_EnumNoiseFiltersEx")]
         private readonly DTWAIN_EnumNoiseFiltersExDelegate  _DTWAIN_EnumNoiseFiltersEx;
+
+        [DTWAINNativeFunction("DTWAIN_EnumOCREngines")]
+        private readonly DTWAIN_EnumOCREnginesDelegate  _DTWAIN_EnumOCREngines;
+
+        [DTWAINNativeFunction("DTWAIN_EnumOCREnginesEx")]
+        private readonly DTWAIN_EnumOCREnginesExDelegate  _DTWAIN_EnumOCREnginesEx;
 
         [DTWAINNativeFunction("DTWAIN_EnumOCRInterfaces")]
         private readonly DTWAIN_EnumOCRInterfacesDelegate  _DTWAIN_EnumOCRInterfaces;
@@ -4953,6 +4977,9 @@
         [DTWAINNativeFunction("DTWAIN_IsOCREngineActivated")]
         private readonly DTWAIN_IsOCREngineActivatedDelegate  _DTWAIN_IsOCREngineActivated;
 
+        [DTWAINNativeFunction("DTWAIN_IsOCRInterfaceInitialized")]
+        private readonly DTWAIN_IsOCRInterfaceInitializedDelegate  _DTWAIN_IsOCRInterfaceInitialized;
+
         [DTWAINNativeFunction("DTWAIN_IsOpenSourcesOnSelect")]
         private readonly DTWAIN_IsOpenSourcesOnSelectDelegate  _DTWAIN_IsOpenSourcesOnSelect;
 
@@ -5042,6 +5069,9 @@
 
         [DTWAINNativeFunction("DTWAIN_IsUIOnlySupported")]
         private readonly DTWAIN_IsUIOnlySupportedDelegate  _DTWAIN_IsUIOnlySupported;
+
+        [DTWAINNativeFunction("DTWAIN_IsWindowMsgNotifyEnabled")]
+        private readonly DTWAIN_IsWindowMsgNotifyEnabledDelegate  _DTWAIN_IsWindowMsgNotifyEnabled;
 
         [DTWAINNativeFunction("DTWAIN_LoadCustomStringResources")]
         private readonly DTWAIN_LoadCustomStringResourcesDelegate  _DTWAIN_LoadCustomStringResources;
@@ -6161,6 +6191,9 @@
         public  int DTWAIN_ClearPage(DTWAIN_SOURCE Source)
         { return _DTWAIN_ClearPage(Source); }
 
+        public  int DTWAIN_CloseOCRInterface()
+        { return _DTWAIN_CloseOCRInterface(); }
+
         public  int DTWAIN_CloseSource(DTWAIN_SOURCE Source)
         { return _DTWAIN_CloseSource(Source); }
 
@@ -6265,6 +6298,9 @@
 
         public  int DTWAIN_EnableTripletsNotify(int bSet)
         { return _DTWAIN_EnableTripletsNotify(bSet); }
+
+        public  int DTWAIN_EnableWindowMsgNotify(int bSet)
+        { return _DTWAIN_EnableWindowMsgNotify(bSet); }
 
         public  int DTWAIN_EndThread(DTWAIN_HANDLE DLLHandle)
         { return _DTWAIN_EndThread(DLLHandle); }
@@ -6475,6 +6511,12 @@
 
         public  DTWAIN_ARRAY DTWAIN_EnumNoiseFiltersEx(DTWAIN_SOURCE Source)
         { return _DTWAIN_EnumNoiseFiltersEx(Source); }
+
+        public  int DTWAIN_EnumOCREngines(ref DTWAIN_ARRAY OCRInterfaces)
+        { return _DTWAIN_EnumOCREngines(ref OCRInterfaces); }
+
+        public  DTWAIN_ARRAY DTWAIN_EnumOCREnginesEx()
+        { return _DTWAIN_EnumOCREnginesEx(); }
 
         public  int DTWAIN_EnumOCRInterfaces(ref DTWAIN_ARRAY OCRInterfaces)
         { return _DTWAIN_EnumOCRInterfaces(ref OCRInterfaces); }
@@ -7784,6 +7826,9 @@
         public  int DTWAIN_IsOCREngineActivated(DTWAIN_OCRENGINE OCREngine)
         { return _DTWAIN_IsOCREngineActivated(OCREngine); }
 
+        public  int DTWAIN_IsOCRInterfaceInitialized()
+        { return _DTWAIN_IsOCRInterfaceInitialized(); }
+
         public  int DTWAIN_IsOpenSourcesOnSelect()
         { return _DTWAIN_IsOpenSourcesOnSelect(); }
 
@@ -7873,6 +7918,9 @@
 
         public  int DTWAIN_IsUIOnlySupported(DTWAIN_SOURCE Source)
         { return _DTWAIN_IsUIOnlySupported(Source); }
+
+        public  int DTWAIN_IsWindowMsgNotifyEnabled()
+        { return _DTWAIN_IsWindowMsgNotifyEnabled(); }
 
         public  int DTWAIN_LoadCustomStringResources([MarshalAs(UnmanagedType.LPTStr)] string sLangDLL)
         { return _DTWAIN_LoadCustomStringResources(sLangDLL); }

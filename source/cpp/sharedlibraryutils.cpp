@@ -24,13 +24,14 @@
 
 namespace dynarithmic
 {
-    bool DynamicLibraryLoader::Load(const std::vector<std::string>& dllNames, const std::wstring& directory)
+    std::pair<bool, CTL_StringType> DynamicLibraryLoader::Load(const std::vector<std::string>& dllNames, const std::wstring& directory)
     {
         Unload();
 
         m_lastError = ERROR_SUCCESS;
         m_failedName.clear();
 
+        std::pair<int, CTL_StringType> ec = {};
         for (const auto& name : dllNames)
         {
             boost::dll::shared_library library;
@@ -42,19 +43,20 @@ namespace dynarithmic
             else
                 path = fs::path(directory) / fs::path(name);
 
-            auto ec = LoadSharedLibrary(library, path.wstring());
-            if (ec)
+            ec = LoadSharedLibrary(library, path.wstring());
+            if (ec.first)
             {
-                m_lastError = ec;
+                m_lastError = ec.first;
                 m_failedName = name;
                 Unload();
-                return false;
+                return { false, {} };
             }
 
             m_libraries.emplace_back(name, std::move(library));
         }
 
         m_loaded = !m_libraries.empty();
-        return m_loaded;
+        m_loadDirectory = ec.second;
+        return { m_loaded, ec.second };
     }
 }
