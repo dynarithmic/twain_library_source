@@ -45,6 +45,8 @@ namespace
             case COMPRESSION_NONE: return TiffCompression::None;
             case COMPRESSION_CCITTFAX3: return TiffCompression::Group3;
             case COMPRESSION_CCITTFAX4: return TiffCompression::Group4;
+            case COMPRESSION_CCITTRLE: return TiffCompression::Rle;
+            case COMPRESSION_CCITTRLEW: return TiffCompression::Rlew;
             case COMPRESSION_LZW: return TiffCompression::Lzw;
             case COMPRESSION_ADOBE_DEFLATE: return TiffCompression::Flate;
             case COMPRESSION_PACKBITS: return TiffCompression::PackBits;
@@ -81,6 +83,18 @@ namespace
             case CTL_TwainDib::BigTiffFormatGROUP4MULTI:
                 return { true, COMPRESSION_CCITTFAX4 };
 
+            case CTL_TwainDib::TiffFormatCCITTRLE:
+            case CTL_TwainDib::TiffFormatCCITTRLEMULTI:
+            case CTL_TwainDib::BigTiffFormatCCITTRLE:
+            case CTL_TwainDib::BigTiffFormatCCITTRLEMULTI:
+                return { true, COMPRESSION_CCITTRLE };
+
+            case CTL_TwainDib::TiffFormatCCITTRLEW:
+            case CTL_TwainDib::TiffFormatCCITTRLEWMULTI:
+            case CTL_TwainDib::BigTiffFormatCCITTRLEW:
+            case CTL_TwainDib::BigTiffFormatCCITTRLEWMULTI:
+                return { true, COMPRESSION_CCITTRLEW };
+
             case CTL_TwainDib::TiffFormatPACKBITS:
             case CTL_TwainDib::TiffFormatPACKBITSMULTI:
             case CTL_TwainDib::BigTiffFormatPACKBITS:
@@ -106,7 +120,6 @@ namespace
         return { false, DTWAIN_ERR_INVALID_BITDEPTH };
     }
 }
-
 
 int CTL_TiffIOHandler::WriteOneTiffPage(LPCTSTR path, HANDLE bitmap, const DibMultiPageStruct* multiPageStruct)
 {
