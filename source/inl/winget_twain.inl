@@ -174,18 +174,7 @@ namespace
             boost::dll::shared_library libloader;
             libLoadRAII raii(&libloader, &bLeaveLoaded);
 
-            std::pair<int, int> loadReturnCode;
-
-            if constexpr (boost_version_major == 1 && boost_version_minor >= 88)
-            {
-                // Boost has changed return code status for version 1.88 and higher
-                loadReturnCode = LoadTwainDLL<std::error_code>(libloader, fNameTotal);
-            }
-            else
-            {
-                // Use boost 1.87 and below compatible code
-                loadReturnCode = LoadTwainDLL<boost::system::error_code>(libloader, fNameTotal);
-            }
+            auto loadReturnCode = LoadSharedLibrary(libloader, fNameTotal);
 
             if (loadReturnCode.second != boost::system::errc::success)
             {
