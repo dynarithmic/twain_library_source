@@ -43,9 +43,9 @@ namespace dynarithmic
                 path = fs::path(directory) / fs::path(name);
 
             auto ec = LoadSharedLibrary(library, path.wstring());
-            if (ec)
+            if (ec.second)
             {
-                m_lastError = ec;
+                m_lastError = ec.second;
                 m_failedName = name;
                 Unload();
                 return false;
