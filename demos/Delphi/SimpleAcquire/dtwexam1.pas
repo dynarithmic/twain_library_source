@@ -39,6 +39,7 @@ function TwainCallbackProc(wParam: WPARAM;
                            UserData: LongInt): LRESULT; stdcall;
 var
   Buffer: array[0..255] of WideChar;
+  NotificationName: string;
 begin
   FillChar(Buffer, SizeOf(Buffer), 0);
 
@@ -49,7 +50,12 @@ begin
     Length(Buffer)
   );
 
-  WriteLn(PWideChar(@Buffer[0]));
+  NotificationName := string(PWideChar(@Buffer[0]));
+
+  if NotificationName = '' then
+    NotificationName := 'DTWAIN internal notification';
+
+  WriteLn(NotificationName, ' (', wParam, ')');
   Flush(Output);
 
   Result := 1;
