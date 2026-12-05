@@ -189,11 +189,7 @@ Namespace Dynarithmic
                 End If
                 Throw New ArgumentOutOfRangeException(NameOf(dllPath), errMsg)
             End If
-            Try
-                MyBase.Bind(api)
-            Catch ex As Exception
-                Throw ex
-            End Try
+            MyBase.Bind(api)
         End Sub
 
         Structure DTWAIN_POINTAPI

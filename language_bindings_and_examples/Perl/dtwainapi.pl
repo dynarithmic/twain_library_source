@@ -1710,10 +1710,31 @@ use constant DTWAIN_RESOURCE_COPYRIGHT => 9700;
 use constant DTWAIN_COMPONENT_JPEGXL => 1;
 use constant DTWAIN_COMPONENT_RESOURCES => 2;
 use constant DTWAIN_COMPONENT_TRANSYMOCR => 3;
-
 # DTWAIN function definitions. 
 my $dtwain_dllName = 'DTWAIN64.DLL';  # This is the placeholder for the DLL Name that will be loaded.
 
+# Notification callbacks
+my $DTWAIN_SetCallback = new Win32::API($dtwain_dllName, 'DTWAIN_SetCallback', 'Ki', 'N');
+my $DTWAIN_SetCallback64 = new Win32::API($dtwain_dllName, 'DTWAIN_SetCallback64', 'Kq', 'N');
+my $DTWAIN_GetCallback = new Win32::API($dtwain_dllName, 'DTWAIN_GetCallback', '', 'N');
+my $DTWAIN_GetCallback64 = new Win32::API($dtwain_dllName, 'DTWAIN_GetCallback64', '', 'N');
+
+# Error callbacks
+my $DTWAIN_SetErrorCallback = new Win32::API($dtwain_dllName, 'DTWAIN_SetErrorCallback', 'Ki', 'i');
+my $DTWAIN_SetErrorCallback64 = new Win32::API($dtwain_dllName, 'DTWAIN_SetErrorCallback64', 'Kq', 'i');
+my $DTWAIN_GetErrorCallback = new Win32::API($dtwain_dllName, 'DTWAIN_GetErrorCallback', '', 'N');
+my $DTWAIN_GetErrorCallback64 = new Win32::API($dtwain_dllName, 'DTWAIN_GetErrorCallback64', '', 'N');
+
+# Logger callbacks
+my $DTWAIN_SetLoggerCallback = new Win32::API($dtwain_dllName, 'DTWAIN_SetLoggerCallback', 'Kq', 'i');
+my $DTWAIN_SetLoggerCallbackA = new Win32::API($dtwain_dllName, 'DTWAIN_SetLoggerCallbackA', 'Kq', 'i');
+my $DTWAIN_SetLoggerCallbackW = new Win32::API($dtwain_dllName, 'DTWAIN_SetLoggerCallbackW', 'Kq', 'i');
+my $DTWAIN_GetLoggerCallback = new Win32::API($dtwain_dllName, 'DTWAIN_GetLoggerCallback', '', 'N');
+my $DTWAIN_GetLoggerCallbackA = new Win32::API($dtwain_dllName, 'DTWAIN_GetLoggerCallbackA', '', 'N');
+my $DTWAIN_GetLoggerCallbackW = new Win32::API($dtwain_dllName, 'DTWAIN_GetLoggerCallbackW', '', 'N');
+
+# DIB update callback
+my $DTWAIN_SetUpdateDibProc = new Win32::API($dtwain_dllName, 'DTWAIN_SetUpdateDibProc', 'K', 'N');
 
 my $DTWAIN_AcquireAudioFile = new Win32::API($dtwain_dllName, 'DTWAIN_AcquireAudioFile', 'NPiiiiP', 'i');
 my $DTWAIN_AcquireAudioFileA = new Win32::API($dtwain_dllName, 'DTWAIN_AcquireAudioFileA', 'NPiiiiP', 'i');
@@ -2141,8 +2162,6 @@ my $DTWAIN_GetBrightnessString = new Win32::API($dtwain_dllName, 'DTWAIN_GetBrig
 my $DTWAIN_GetBrightnessStringA = new Win32::API($dtwain_dllName, 'DTWAIN_GetBrightnessStringA', 'NP', 'i');
 my $DTWAIN_GetBrightnessStringW = new Win32::API($dtwain_dllName, 'DTWAIN_GetBrightnessStringW', 'NP', 'i');
 my $DTWAIN_GetBufferedTransferInfo = new Win32::API($dtwain_dllName, 'DTWAIN_GetBufferedTransferInfo', 'NPPPPPPPPP', 'N');
-my $DTWAIN_GetCallback = new Win32::API($dtwain_dllName, 'DTWAIN_GetCallback', '', '');
-my $DTWAIN_GetCallback64 = new Win32::API($dtwain_dllName, 'DTWAIN_GetCallback64', '', '');
 my $DTWAIN_GetCapArrayType = new Win32::API($dtwain_dllName, 'DTWAIN_GetCapArrayType', 'Ni', 'i');
 my $DTWAIN_GetCapContainer = new Win32::API($dtwain_dllName, 'DTWAIN_GetCapContainer', 'Nii', 'i');
 my $DTWAIN_GetCapContainerEx = new Win32::API($dtwain_dllName, 'DTWAIN_GetCapContainerEx', 'iiP', 'i');
@@ -2216,8 +2235,6 @@ my $DTWAIN_GetDuplexType = new Win32::API($dtwain_dllName, 'DTWAIN_GetDuplexType
 my $DTWAIN_GetDuplexTypeEx = new Win32::API($dtwain_dllName, 'DTWAIN_GetDuplexTypeEx', 'N', 'i');
 my $DTWAIN_GetErrorBuffer = new Win32::API($dtwain_dllName, 'DTWAIN_GetErrorBuffer', 'P', 'i');
 my $DTWAIN_GetErrorBufferThreshold = new Win32::API($dtwain_dllName, 'DTWAIN_GetErrorBufferThreshold', '', 'I');
-my $DTWAIN_GetErrorCallback = new Win32::API($dtwain_dllName, 'DTWAIN_GetErrorCallback', '', '');
-my $DTWAIN_GetErrorCallback64 = new Win32::API($dtwain_dllName, 'DTWAIN_GetErrorCallback64', '', '');
 my $DTWAIN_GetErrorString = new Win32::API($dtwain_dllName, 'DTWAIN_GetErrorString', 'iPi', 'i');
 my $DTWAIN_GetErrorStringA = new Win32::API($dtwain_dllName, 'DTWAIN_GetErrorStringA', 'iPi', 'i');
 my $DTWAIN_GetErrorStringW = new Win32::API($dtwain_dllName, 'DTWAIN_GetErrorStringW', 'iPi', 'i');
@@ -2273,9 +2290,6 @@ my $DTWAIN_GetLightPathEx = new Win32::API($dtwain_dllName, 'DTWAIN_GetLightPath
 my $DTWAIN_GetLightSource = new Win32::API($dtwain_dllName, 'DTWAIN_GetLightSource', 'NP', 'i');
 my $DTWAIN_GetLightSources = new Win32::API($dtwain_dllName, 'DTWAIN_GetLightSources', 'NP', 'i');
 my $DTWAIN_GetLightSourcesEx = new Win32::API($dtwain_dllName, 'DTWAIN_GetLightSourcesEx', 'N', 'N');
-my $DTWAIN_GetLoggerCallback = new Win32::API($dtwain_dllName, 'DTWAIN_GetLoggerCallback', '', '');
-my $DTWAIN_GetLoggerCallbackA = new Win32::API($dtwain_dllName, 'DTWAIN_GetLoggerCallbackA', '', '');
-my $DTWAIN_GetLoggerCallbackW = new Win32::API($dtwain_dllName, 'DTWAIN_GetLoggerCallbackW', '', '');
 my $DTWAIN_GetMajorMinorVersion = new Win32::API($dtwain_dllName, 'DTWAIN_GetMajorMinorVersion', 'PP', 'i');
 my $DTWAIN_GetManualDuplexCount = new Win32::API($dtwain_dllName, 'DTWAIN_GetManualDuplexCount', 'NPP', 'i');
 my $DTWAIN_GetMaxAcquisitions = new Win32::API($dtwain_dllName, 'DTWAIN_GetMaxAcquisitions', 'N', 'i');
@@ -2697,8 +2711,6 @@ my $DTWAIN_SetBrightnessString = new Win32::API($dtwain_dllName, 'DTWAIN_SetBrig
 my $DTWAIN_SetBrightnessStringA = new Win32::API($dtwain_dllName, 'DTWAIN_SetBrightnessStringA', 'NP', 'i');
 my $DTWAIN_SetBrightnessStringW = new Win32::API($dtwain_dllName, 'DTWAIN_SetBrightnessStringW', 'NP', 'i');
 my $DTWAIN_SetBufferedTileMode = new Win32::API($dtwain_dllName, 'DTWAIN_SetBufferedTileMode', 'Ni', 'i');
-my $DTWAIN_SetCallback = new Win32::API($dtwain_dllName, 'DTWAIN_SetCallback', 'i', '');
-my $DTWAIN_SetCallback64 = new Win32::API($dtwain_dllName, 'DTWAIN_SetCallback64', 'q', '');
 my $DTWAIN_SetCamera = new Win32::API($dtwain_dllName, 'DTWAIN_SetCamera', 'NP', 'i');
 my $DTWAIN_SetCameraA = new Win32::API($dtwain_dllName, 'DTWAIN_SetCameraA', 'NP', 'i');
 my $DTWAIN_SetCameraW = new Win32::API($dtwain_dllName, 'DTWAIN_SetCameraW', 'NP', 'i');
@@ -2736,8 +2748,6 @@ my $DTWAIN_SetDoubleFeedDetectValues = new Win32::API($dtwain_dllName, 'DTWAIN_S
 my $DTWAIN_SetDoublePageCountOnDuplex = new Win32::API($dtwain_dllName, 'DTWAIN_SetDoublePageCountOnDuplex', 'Ni', 'i');
 my $DTWAIN_SetEOJDetectValue = new Win32::API($dtwain_dllName, 'DTWAIN_SetEOJDetectValue', 'Ni', 'i');
 my $DTWAIN_SetErrorBufferThreshold = new Win32::API($dtwain_dllName, 'DTWAIN_SetErrorBufferThreshold', 'I', 'i');
-my $DTWAIN_SetErrorCallback = new Win32::API($dtwain_dllName, 'DTWAIN_SetErrorCallback', 'i', 'i');
-my $DTWAIN_SetErrorCallback64 = new Win32::API($dtwain_dllName, 'DTWAIN_SetErrorCallback64', 'q', 'i');
 my $DTWAIN_SetFeederAlignment = new Win32::API($dtwain_dllName, 'DTWAIN_SetFeederAlignment', 'Ni', 'i');
 my $DTWAIN_SetFeederOrder = new Win32::API($dtwain_dllName, 'DTWAIN_SetFeederOrder', 'Ni', 'i');
 my $DTWAIN_SetFeederWaitTime = new Win32::API($dtwain_dllName, 'DTWAIN_SetFeederWaitTime', 'Nii', 'i');
@@ -2766,9 +2776,6 @@ my $DTWAIN_SetLightPathEx = new Win32::API($dtwain_dllName, 'DTWAIN_SetLightPath
 my $DTWAIN_SetLightSource = new Win32::API($dtwain_dllName, 'DTWAIN_SetLightSource', 'Ni', 'i');
 my $DTWAIN_SetLightSources = new Win32::API($dtwain_dllName, 'DTWAIN_SetLightSources', 'NN', 'i');
 my $DTWAIN_SetLogSaveThreshold = new Win32::API($dtwain_dllName, 'DTWAIN_SetLogSaveThreshold', 'q', 'i');
-my $DTWAIN_SetLoggerCallback = new Win32::API($dtwain_dllName, 'DTWAIN_SetLoggerCallback', 'q', 'i');
-my $DTWAIN_SetLoggerCallbackA = new Win32::API($dtwain_dllName, 'DTWAIN_SetLoggerCallbackA', 'q', 'i');
-my $DTWAIN_SetLoggerCallbackW = new Win32::API($dtwain_dllName, 'DTWAIN_SetLoggerCallbackW', 'q', 'i');
 my $DTWAIN_SetMajorMinorVersion = new Win32::API($dtwain_dllName, 'DTWAIN_SetMajorMinorVersion', 'II', 'i');
 my $DTWAIN_SetManualDuplexMode = new Win32::API($dtwain_dllName, 'DTWAIN_SetManualDuplexMode', 'Nii', 'i');
 my $DTWAIN_SetMaxAcquisitions = new Win32::API($dtwain_dllName, 'DTWAIN_SetMaxAcquisitions', 'Ni', 'i');
@@ -2881,7 +2888,6 @@ my $DTWAIN_SetTwainLog = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainLog', '
 my $DTWAIN_SetTwainLogA = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainLogA', 'IP', 'i');
 my $DTWAIN_SetTwainLogW = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainLogW', 'IP', 'i');
 my $DTWAIN_SetTwainMode = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainMode', 'i', 'i');
-my $DTWAIN_SetUpdateDibProc = new Win32::API($dtwain_dllName, 'DTWAIN_SetUpdateDibProc', '', '');
 my $DTWAIN_SetXResolution = new Win32::API($dtwain_dllName, 'DTWAIN_SetXResolution', 'ND', 'i');
 my $DTWAIN_SetXResolutionString = new Win32::API($dtwain_dllName, 'DTWAIN_SetXResolutionString', 'NP', 'i');
 my $DTWAIN_SetXResolutionStringA = new Win32::API($dtwain_dllName, 'DTWAIN_SetXResolutionStringA', 'NP', 'i');

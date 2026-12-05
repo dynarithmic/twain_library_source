@@ -92,7 +92,7 @@ void main() {
         final notificationName = length > 0
             ? notificationBuffer.toDartString()
             : 'Internal DTWAIN notification ($wParam)';
-        print('Notification=$notificationName, lParam=$lParam');
+        print(notificationName);
       } finally {
         calloc.free(notificationBuffer);
       }
