@@ -48,7 +48,7 @@ namespace dynarithmic
     template <typename ErrorCodeType = std::error_code>
     std::pair<int, int> LoadSharedLibrary(boost::dll::shared_library& libloader, const std::wstring& fNameTotal)
     {
-        HMODULE hMod = ::GetModuleHandle(fNameTotal.data());
+        HMODULE hMod = ::GetModuleHandleW(fNameTotal.data());
         if (hMod)
         {
             libloader = boost::dll::shared_library(hMod);

@@ -174,7 +174,8 @@ namespace
             boost::dll::shared_library libloader;
             libLoadRAII raii(&libloader, &bLeaveLoaded);
 
-            auto loadReturnCode = LoadSharedLibrary(libloader, fNameTotal);
+            auto loadReturnCode = LoadSharedLibrary(libloader, 
+                stringconversion::Convert_Native_To_Wide(fNameTotal));
 
             if (loadReturnCode.second != boost::system::errc::success)
             {
