@@ -48,6 +48,8 @@ namespace
             case TiffCompression::None:     return COMPRESSION_NONE;
             case TiffCompression::Group3:   return COMPRESSION_CCITTFAX3;
             case TiffCompression::Group4:   return COMPRESSION_CCITTFAX4;
+            case TiffCompression::Rle:      return COMPRESSION_CCITTRLE;
+            case TiffCompression::Rlew:     return COMPRESSION_CCITTRLEW;
             case TiffCompression::Lzw:      return COMPRESSION_LZW;
             case TiffCompression::Flate:    return COMPRESSION_ADOBE_DEFLATE;
             case TiffCompression::PackBits: return COMPRESSION_PACKBITS;
@@ -442,68 +444,68 @@ bool TiffSessionWriter::SetCompressionTags(const PageTagInfo& tagInfo) const
 
     switch (currentPageSettings_.compression)
     {
-    case TiffCompression::Group3:
-        TIFFSetField(tif_, TIFFTAG_GROUP3OPTIONS, currentPageSettings_.group3Options);
-        break;
+        case TiffCompression::Group3:
+            TIFFSetField(tif_, TIFFTAG_GROUP3OPTIONS, currentPageSettings_.group3Options);
+            break;
 
-    case TiffCompression::Group4:
-        TIFFSetField(tif_, TIFFTAG_GROUP4OPTIONS, currentPageSettings_.group4Options);
-        break;
+        case TiffCompression::Group4:
+            TIFFSetField(tif_, TIFFTAG_GROUP4OPTIONS, currentPageSettings_.group4Options);
+            break;
 
-    case TiffCompression::Lzw:
-    {
-        if (tagInfo.bitsPerSample == 1)
+        case TiffCompression::Lzw:
         {
-            TIFFSetField(tif_, TIFFTAG_PREDICTOR, 1);
+            if (tagInfo.bitsPerSample == 1)
+            {
+                TIFFSetField(tif_, TIFFTAG_PREDICTOR, 1);
+            }
+            else if (!tagInfo.writeColorMap &&
+                (tagInfo.photometric == PHOTOMETRIC_MINISBLACK ||
+                    tagInfo.photometric == PHOTOMETRIC_RGB) &&
+                tagInfo.bitsPerSample >= 8)
+            {
+                TIFFSetField(tif_, TIFFTAG_PREDICTOR, 2);
+            }
+            else
+            {
+                TIFFSetField(tif_, TIFFTAG_PREDICTOR, 1);
+            }
+            break;
         }
-        else if (!tagInfo.writeColorMap &&
-            (tagInfo.photometric == PHOTOMETRIC_MINISBLACK ||
-                tagInfo.photometric == PHOTOMETRIC_RGB) &&
-            tagInfo.bitsPerSample >= 8)
+
+        case TiffCompression::Flate:
         {
-            TIFFSetField(tif_, TIFFTAG_PREDICTOR, 2);
+            if (!tagInfo.writeColorMap &&
+                (tagInfo.photometric == PHOTOMETRIC_MINISBLACK ||
+                    tagInfo.photometric == PHOTOMETRIC_RGB) &&
+                tagInfo.bitsPerSample >= 8)
+            {
+                TIFFSetField(tif_, TIFFTAG_PREDICTOR, 2);
+            }
+            else
+            {
+                TIFFSetField(tif_, TIFFTAG_PREDICTOR, 1);
+            }
+            break;
         }
-        else
+
+        case TiffCompression::Jpeg:
         {
-            TIFFSetField(tif_, TIFFTAG_PREDICTOR, 1);
+            TIFFSetField(tif_, TIFFTAG_JPEGQUALITY, currentPageSettings_.jpegQuality);
+
+            auto rowsperstrip = static_cast<uint32_t>(-1);
+            rowsperstrip = TIFFDefaultStripSize(tif_, rowsperstrip);
+
+            const uint32_t rem = rowsperstrip % 8;
+            if (rem != 0)
+                rowsperstrip += (8 - rem);
+
+            TIFFSetField(tif_, TIFFTAG_ROWSPERSTRIP, rowsperstrip);
+            break;
         }
-        break;
-    }
 
-    case TiffCompression::Flate:
-    {
-        if (!tagInfo.writeColorMap &&
-            (tagInfo.photometric == PHOTOMETRIC_MINISBLACK ||
-                tagInfo.photometric == PHOTOMETRIC_RGB) &&
-            tagInfo.bitsPerSample >= 8)
-        {
-            TIFFSetField(tif_, TIFFTAG_PREDICTOR, 2);
-        }
-        else
-        {
-            TIFFSetField(tif_, TIFFTAG_PREDICTOR, 1);
-        }
-        break;
-    }
-
-    case TiffCompression::Jpeg:
-    {
-        TIFFSetField(tif_, TIFFTAG_JPEGQUALITY, currentPageSettings_.jpegQuality);
-
-        auto rowsperstrip = static_cast<uint32_t>(-1);
-        rowsperstrip = TIFFDefaultStripSize(tif_, rowsperstrip);
-
-        const uint32_t rem = rowsperstrip % 8;
-        if (rem != 0)
-            rowsperstrip += (8 - rem);
-
-        TIFFSetField(tif_, TIFFTAG_ROWSPERSTRIP, rowsperstrip);
-        break;
-    }
-
-    case TiffCompression::None:
-    case TiffCompression::PackBits:
-        break;
+        case TiffCompression::None: 
+        case TiffCompression::PackBits:
+            break;
     }
 
     return true;

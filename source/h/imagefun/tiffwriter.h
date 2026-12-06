@@ -42,6 +42,8 @@ namespace dynarithmic
         None,
         Group3,
         Group4,
+        Rle,
+        Rlew,
         Lzw,
         Flate,
         PackBits,

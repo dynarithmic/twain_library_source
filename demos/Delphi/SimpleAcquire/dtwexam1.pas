@@ -24,6 +24,43 @@ var
 
 implementation
 
+procedure InitializeConsole;
+begin
+  if AllocConsole then
+  begin
+    AssignFile(Output, 'CONOUT$');
+    Rewrite(Output);
+    SetConsoleTitle('DTWAIN Notifications');
+  end;
+end;
+
+function TwainCallbackProc(wParam: WPARAM;
+                           lParam: LPARAM;
+                           UserData: LongInt): LRESULT; stdcall;
+var
+  Buffer: array[0..255] of WideChar;
+  NotificationName: string;
+begin
+  FillChar(Buffer, SizeOf(Buffer), 0);
+
+  DTWAIN_GetTwainNameFromConstant(
+    DTWAIN_CONSTANT_DTWAIN_TN,
+    LongInt(wParam),
+    @Buffer[0],
+    Length(Buffer)
+  );
+
+  NotificationName := string(PWideChar(@Buffer[0]));
+
+  if NotificationName = '' then
+    NotificationName := 'DTWAIN internal notification';
+
+  WriteLn(NotificationName, ' (', wParam, ')');
+  Flush(Output);
+
+  Result := 1;
+end;
+
 {$R *.DFM}
 procedure TForm1.RetrieveDib(Sender: TObject);
 
@@ -42,9 +79,12 @@ begin
       { Initialize DTWAIN }
       if (DTWAIN_SysInitialize <> 0) then
       begin
-           SelectedSource := DTWAIN_SelectSource2(0, 'Select Source',0,0, DTWAIN_DLG_CENTER_CURRENT_MONITOR);
+           InitializeConsole;
+           SelectedSource := DTWAIN_SelectSource2(0, 'Select Source',0,0, DTWAIN_DLG_CENTER_CURRENT_MONITOR Or DTWAIN_DLG_SORTNAMES Or DTWAIN_DLG_HIGHLIGHTFIRST);
            if SelectedSource <> 0 then
            begin
+              DTWAIN_EnableMsgNotify(1);
+              DTWAIN_SetCallback(@TwainCallbackProc, 0);
               { Open the source }
               DTWAIN_OpenSource(SelectedSource);
               { Acquire a BMP image }
@@ -83,7 +123,9 @@ begin
               end;
            end;
            { close all sources, sessions, and DTWAIN itself }
-           DTWAIN_SysDestroy
+           DTWAIN_SysDestroy();
+           CloseFile(Output);
+           FreeConsole;
       end
    end
 end;

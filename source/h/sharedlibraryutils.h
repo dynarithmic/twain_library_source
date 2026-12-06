@@ -30,6 +30,8 @@
 
 namespace dynarithmic
 {
+    enum { dll_already_loaded, dll_loaded, dll_notfound };
+
     template <typename FuncPtr>
     std::pair<bool, FuncPtr> GetSharedLibraryFunction(const boost::dll::shared_library& library, const char* name, 
                                                       FuncPtr& function)
@@ -40,11 +42,19 @@ namespace dynarithmic
         function = std::addressof(library.get<FuncType>(name));
         return { function != nullptr, function };
     }
+
     namespace fs = std::filesystem;
 
     template <typename ErrorCodeType = std::error_code>
-    int LoadSharedLibrary(boost::dll::shared_library& libloader, const std::wstring& fNameTotal)
+    std::pair<int, int> LoadSharedLibrary(boost::dll::shared_library& libloader, const std::wstring& fNameTotal)
     {
+        HMODULE hMod = ::GetModuleHandleW(fNameTotal.data());
+        if (hMod)
+        {
+            libloader = boost::dll::shared_library(hMod);
+            return { dll_already_loaded, boost::system::errc::success };
+        }
+
         boost::dll::load_mode::type loadingtype = boost::dll::load_mode::search_system_folders;
         fs::path dllPath(fNameTotal);
         if (dllPath.has_parent_path())
@@ -55,7 +65,10 @@ namespace dynarithmic
         dllPath.make_preferred();
         ErrorCodeType ec;
         libloader.load(dllPath.wstring(), ec, loadingtype);
-        return ec.value();
+        int val = ec.value();
+        if (val != boost::system::errc::success)
+            return { dll_notfound, val };
+        return { dll_loaded, val };
     }
 
     class DynamicLibraryLoader

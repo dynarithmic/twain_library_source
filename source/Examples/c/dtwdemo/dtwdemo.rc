@@ -42,6 +42,8 @@ BEGIN
                 MENUITEM "No compression",              IDM_ACQUIREFILE_BIGTIFF_NOCOMPRESSION
                 MENUITEM "Group 3",                     IDM_ACQUIREFILE_BIGTIFF_GROUP3
                 MENUITEM "Group 4",                     IDM_ACQUIREFILE_BIGTIFF_GROUP4
+                MENUITEM "CCITT RLE",                   IDM_ACQUIREFILE_BIGTIFF_CCITTRLE
+                MENUITEM "CCITT RLEW",                  IDM_ACQUIREFILE_BIGTIFF_CCITTRLEW
                 MENUITEM "Flate",                       IDM_ACQUIREFILE_BIGTIFF_FLATE
                 MENUITEM "JPEG",                        IDM_ACQUIREFILE_BIGTIFF_JPEG
                 MENUITEM "LZW",                         IDM_ACQUIREFILE_BIGTIFF_LZW
@@ -83,6 +85,8 @@ BEGIN
                 MENUITEM "No compression",              IDM_ACQUIREFILE_TIFF_NOCOMPRESSION
                 MENUITEM "Group 3",                     IDM_ACQUIREFILE_TIFF_GROUP3
                 MENUITEM "Group 4",                     IDM_ACQUIREFILE_TIFF_GROUP4
+                MENUITEM "CCITT RLE",                   IDM_ACQUIREFILE_TIFF_CCITTRLE
+                MENUITEM "CCITT RLEW",                  IDM_ACQUIREFILE_TIFF_CCITTRLEW
                 MENUITEM "Flate",                       IDM_ACQUIREFILE_TIFF_FLATE
                 MENUITEM "JPEG",                        IDM_ACQUIREFILE_TIFF_JPEG
                 MENUITEM "LZW",                         IDM_ACQUIREFILE_TIFF_LZW

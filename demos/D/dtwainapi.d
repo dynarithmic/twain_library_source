@@ -420,6 +420,14 @@ class DTWAIN_DynamicDLL
     public static const int DTWAIN_BIGTIFFG4MULTI = 11014;
     public static const int DTWAIN_BIGTIFFJPEG = 11015;
     public static const int DTWAIN_BIGTIFFJPEGMULTI = 11016;
+    public static const int DTWAIN_TIFFCCITTRLE = 806;
+    public static const int DTWAIN_TIFFCCITTRLEW = 807;
+    public static const int DTWAIN_TIFFCCITTRLEMULTI = 909;
+    public static const int DTWAIN_TIFFCCITTRLEWMULTI = 910;
+    public static const int DTWAIN_BIGTIFFCCITTRLE = 11017;
+    public static const int DTWAIN_BIGTIFFCCITTRLEMULTI = 11018;
+    public static const int DTWAIN_BIGTIFFCCITTRLEW = 11019;
+    public static const int DTWAIN_BIGTIFFCCITTRLEWMULTI = 11020;
     public static const int DTWAIN_JPEGXR = 12000;
     public static const int DTWAIN_SVG = 13000;
     public static const int DTWAIN_SVGZ = 13001;

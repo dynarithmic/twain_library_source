@@ -48,9 +48,14 @@ namespace
         {}
     };
 
-    void SetNotification(bool& notification, DTWAIN_BOOL bSet)
+    int SetNotification(bool& notification, DTWAIN_BOOL bSet)
     {
-        notification = (bSet?true:false);
+        if (bSet == 0 || bSet == 1)
+        {
+            notification = (bSet ? true : false);
+            return DTWAIN_NO_ERROR;
+        }
+        return DTWAIN_ERR_INVALID_PARAM;
     }
 
     template <typename CallbackType, typename UserType>
