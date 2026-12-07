@@ -26,6 +26,7 @@
 #include "ctltwainmanager.h"
 #include "errorcheck.h"
 #include "ctldtwainhandle.h"
+#include "ctlsourceselect.h"
 
 #ifdef _MSC_VER
 #pragma warning (disable:4702)
@@ -47,6 +48,7 @@ static constexpr std::array<std::pair<int, SourceFn>, 4> SourcefnMap = { {{SELEC
 
 namespace
 {
+    DTWAIN_SOURCE SelectAndOpenSource(CTL_TwainDLLHandle* pHandle, SourceSelectionOptions opts);
     struct openSourceSaver
     {
         bool m_bSaved;
@@ -216,6 +218,19 @@ namespace
 
 namespace dynarithmic
 {
+    DTWAIN_SOURCE SelectSource2Internal(CTL_TwainDLLHandle* pHandle, int resourceID, HWND hWndParent,
+                                        LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
+    {
+        const DTWAIN_SOURCE Source = SelectAndOpenSource(pHandle, SourceSelectionOptions(SELECTSOURCE2, resourceID, 
+                                                                            nullptr, hWndParent,
+                                                                                szTitle, 
+                                                                                xPos, yPos, 
+                                                                                nullptr, 
+                                                                                nullptr, 
+                                                                                nullptr, 
+                                                                                nOptions));
+        return Source;
+    }
     DTWAIN_SOURCE DTWAIN_LLSelectSource(CTL_TwainDLLHandle* pHandle, SourceSelectionOptions& /*opt*/)
     {
         LOG_FUNC_ENTRY_PARAMS(())
@@ -396,13 +411,11 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((hWndParent, szTitle, xPos, yPos, nOptions))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        const DTWAIN_SOURCE Source = SelectAndOpenSource(pHandle, SourceSelectionOptions(SELECTSOURCE2, IDS_SELECT_SOURCE_TEXT, nullptr, hWndParent,
-                                                                                szTitle, 
-                                                                                xPos, yPos, 
-                                                                                nullptr, 
-                                                                                nullptr, 
-                                                                                nullptr, 
-                                                                                nOptions));
+    #ifdef _UNICODE
+        const DTWAIN_SOURCE Source = DTWAIN_SelectSource2W(hWndParent, szTitle, xPos, yPos, nOptions);
+    #else
+        const DTWAIN_SOURCE Source = DTWAIN_SelectSource2A(hWndParent, szTitle, xPos, yPos, nOptions);
+    #endif
         LOG_FUNC_EXIT_NONAME_PARAMS(Source)
         CATCH_BLOCK(nullptr)
     }
@@ -417,6 +430,7 @@ extern "C"
                                                       LONG nOptions)
     {
         LOG_FUNC_ENTRY_PARAMS((hWndParent, szTitle, xPos, yPos, szIncludeFilter, szExcludeFilter, szNameMapping, nOptions))
+#if 0
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
         const CTL_StringType sInclude = szIncludeFilter? szIncludeFilter : _T("");
         const CTL_StringType sExclude = szExcludeFilter ? szExcludeFilter : _T("");
@@ -428,6 +442,8 @@ extern "C"
                                                                                 sExclude.c_str(),
                                                                                 sMapping.c_str(), nOptions));
         LOG_FUNC_EXIT_NONAME_PARAMS(Source)
+#endif
+        LOG_FUNC_EXIT_NONAME_PARAMS(nullptr)
         CATCH_BLOCK(nullptr)
     }
 

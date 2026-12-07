@@ -193,7 +193,7 @@ namespace dynarithmic
         selectStruct.nItems = 0;
         selectStruct.pHandle = pHandle;
         if ( opts.szTitle )
-            selectStruct.CS.sTitle = stringconversion::Convert_Native_To_Wide(opts.szTitle);
+            selectStruct.CS.sTitle = opts.szTitle;
         else
         {
             if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
@@ -223,7 +223,7 @@ namespace dynarithmic
         }
         if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
             LogWriterUtils::WriteLogInfoIndentedA("Displaying TWAIN Dialog...");
-        const INT_PTR bRet = DialogBoxIndirectParam(dllHandle, lpTemplate, opts.hWndParent,
+        const INT_PTR bRet = DialogBoxIndirectParamW(dllHandle, lpTemplate, opts.hWndParent,
                                                     reinterpret_cast<DLGPROC>(DisplayTwainDlgProc), reinterpret_cast<LPARAM>(&selectStruct));
         if (bRet == -1)
         {

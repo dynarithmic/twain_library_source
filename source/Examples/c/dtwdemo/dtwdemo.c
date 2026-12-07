@@ -699,7 +699,15 @@ void SelectTheSource(int nWhich)
             DTWAIN_EnablePeekMessageLoop(tempSource, !GetToggleMenuState(IDM_ACQUIRETEST_USEGETMESSAGE));
         }
         else
-            MessageBox(g_hWnd, _T("Error Opening Source"), _T("TWAIN Error"), MB_ICONSTOP);
+        {
+            LONG lastError = DTWAIN_GetLastError();
+            wchar_t sMsg[1024];
+            LONG len = DTWAIN_GetErrorStringW(lastError, sMsg, 1024);
+            if ( len == 0 )
+                MessageBoxW(g_hWnd, L"Error Opening Source",L"Information", MB_ICONSTOP);
+            else
+                MessageBoxW(g_hWnd, sMsg,L"Information", MB_ICONINFORMATION);
+        }
     }
     else
     {
@@ -710,12 +718,12 @@ void SelectTheSource(int nWhich)
         if ( lastError == DTWAIN_ERR_SOURCESELECTION_CANCELED || customSelectionRetCode == IDCANCEL)
         {
             lastError = DTWAIN_ERR_SOURCESELECTION_CANCELED;
-            TCHAR sMsg[1024];
-            LONG len = DTWAIN_GetErrorString(lastError, sMsg, 1024);
+            wchar_t sMsg[1024];
+            LONG len = DTWAIN_GetErrorStringW(lastError, sMsg, 1024);
             if ( len == 0 )
-                MessageBox(g_hWnd, _T("Source selection cancelled"),_T("Information"), MB_ICONINFORMATION);
+                MessageBoxW(g_hWnd, L"Source selection cancelled",L"Information", MB_ICONINFORMATION);
             else
-                MessageBox(g_hWnd, sMsg,_T("Information"), MB_ICONINFORMATION);
+                MessageBoxW(g_hWnd, sMsg,L"Information", MB_ICONINFORMATION);
         }
         else
         {

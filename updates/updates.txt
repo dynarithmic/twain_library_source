@@ -4,6 +4,7 @@ DTWAIN Version changes
 
 Overview:
 - New: TIFF CCITT RLE and TIFF RLE formats
+- Improved Unicode Resource String Support in ANSI Builds
 - Miscellaneous additions and bug fixes:
   - DTWAIN_SetDSMSearchOrder() and DTWAIN_SetDSMSearchOrderEx() directory adjustments
 
@@ -88,6 +89,35 @@ Details:
   Users intending to use CCITT RLEW compression should verify that their target applications can correctly read and display the generated TIFF files.
 
   The existing CCITT Group 3 and Group 4 TIFF formats supported by DTWAIN remain unchanged.
+
+------------------------------------------------------------------------------------------------------------- 
+
+- Improved Unicode Resource String Support in ANSI Builds
+
+  - Select Source Dialog
+
+      The TWAIN Select Source dialog displayed when calling any of the following functions now correctly displays Unicode resource text when using the 
+      ANSI version of the DTWAIN DLL:
+
+	DTWAIN_SelectSource2()
+	DTWAIN_SelectSource2A()
+	DTWAIN_SelectSource2W()
+
+      This improvement allows the dialog's localized captions, labels, and buttons to be displayed correctly in languages such as Japanese, Chinese, 
+      and Korean, regardless of the Windows active ANSI code page.
+
+      No application code changes are required to take advantage of this dialog improvement.
+
+  - Retrieving Unicode Resource Strings
+
+      The following functions now correctly retrieve Unicode resource strings when using the ANSI version of the DTWAIN DLL:
+	DTWAIN_GetErrorStringW()
+	DTWAIN_GetResourceStringW()
+
+    Applications using the ANSI DTWAIN DLL should explicitly call the W versions of these functions when retrieving foreign language resource strings for 
+    Unicode display. The returned strings are encoded in UTF-16 and require no additional character encoding conversion.
+
+    These improvements allow applications to take advantage of DTWAIN's foreign language resources without requiring the Unicode version of the DTWAIN DLL.
 
 
 ------------------------------------------------------------------------------------------------------------- 

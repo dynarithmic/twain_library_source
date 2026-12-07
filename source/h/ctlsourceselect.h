@@ -58,5 +58,7 @@ namespace dynarithmic
     };
 
     DTWAIN_SOURCE SourceSelect(CTL_TwainDLLHandle* pHandle, SourceSelectionOptions& options);
+    DTWAIN_SOURCE SelectSource2Internal(CTL_TwainDLLHandle* pHandle, int resourceID, HWND hWndParent, 
+                                        LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions);
 }
 #endif
