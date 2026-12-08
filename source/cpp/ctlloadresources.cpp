@@ -147,7 +147,7 @@ namespace
         return;
     }
 
-    bool LoadLanguageResourceFromFileA(const char* szLangName, std::string_view sPath, bool clearEntry, bool bIsCustom)
+    std::pair<bool, int> LoadLanguageResourceFromFileA(const char* szLangName, std::string_view sPath, bool clearEntry, bool bIsCustom)
     {
         auto& allLanguages = CTL_StaticData::GetAllLanguagesResourceMap();
 
@@ -161,8 +161,8 @@ namespace
             if (clearEntry)
                 ClearMapEntries(iterLang->second, DTWAIN_USERRES_START, !bIsCustom);
             else
-                if (!bIsCustom)
-                    return true;
+            if (!bIsCustom)
+                return { true, DTWAIN_NO_ERROR };
         }
 
         // Create an empty map
@@ -190,6 +190,7 @@ namespace
                 std::istringstream strm(line);
                 while (strm >> resourceID)
                 {
+                    descr.clear();
                     getline(strm, descr);
                     if (resourceID == IDS_DTWAIN_APPTITLE || resourceID == IDS_DTWAIN_APPTITLE_HTML)
                         descr = stringconversion::Convert_Native_To_Ansi(
@@ -211,7 +212,9 @@ namespace
             info.sResourceName = stringconversion::Convert_AnsiPtr_To_Native(szLangName);
             info.bIsFromRC = false;
         }
-        return open;
+        else
+            return { false, DTWAIN_ERR_FILEOPEN };
+        return { true, DTWAIN_NO_ERROR };
     }
 
     bool ReadResources(std::istream& ifs, const std::string& strResources, ResourceLoadingInfo& retValue)
@@ -870,17 +873,16 @@ namespace dynarithmic
         return sPathA + lpszName + static_cast<std::string>(".txt");
     }
 
-    bool LoadLanguageResourceA(const char* lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)
+    std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)
     {
-        LOG_FUNC_ENTRY_PARAMS((lpszName))
         const auto iter = registryMap.find(lpszName);
         if (iter != registryMap.end())
         {
             if ( !iter->second )
-                LOG_FUNC_EXIT_NONAME_PARAMS(false)
+                return { false, DTWAIN_ERR_LANGRESOURCENOTLOADED };
         }
-        const bool retVal = LoadLanguageResourceA(lpszName, bClear);
-        if (!retVal)
+        auto retVal = LoadLanguageResourceA(lpszName, bClear);
+        if (!retVal.first)
         {
             auto& info = CTL_StaticData::GetGeneralResourceInfo();
             info.sResourceName = {};
@@ -888,28 +890,27 @@ namespace dynarithmic
         }
 
         // Regenerate the cached version information, since the language has changed
+        if (retVal.first)
+        {
         CTL_StaticData::GetVersionString().clear();
         GetVersionString();
-
-        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
-        CATCH_BLOCK(false)
+        }
+        return retVal;
     }
 
-    bool LoadLanguageResourceA(const char* lpszName, bool bClear)
+    std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, bool bClear)
     {
-        LOG_FUNC_ENTRY_PARAMS((lpszName))
-        bool bReturn = LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINLANGRESOURCEFILE), bClear, false);
+        auto bReturn = LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINLANGRESOURCEFILE), bClear, false);
         LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINCUSTOMRESOURCESFILE), bClear, true);
-        LOG_FUNC_EXIT_NONAME_PARAMS(bReturn)
-        CATCH_BLOCK(false)
+        return bReturn;
     }
 
-    bool LoadLanguageResourceA(std::string_view lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)
+    std::pair<bool, int> LoadLanguageResourceA(std::string_view lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)
     {
         return LoadLanguageResourceA(lpszName.data(), registryMap, bClear);
     }
 
-    bool LoadLanguageResourceA(std::string_view lpszName, bool bClear)
+    std::pair<bool, int> LoadLanguageResourceA(std::string_view lpszName, bool bClear)
     {
         return LoadLanguageResourceA(lpszName.data(), bClear);
     }

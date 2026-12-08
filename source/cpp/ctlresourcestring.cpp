@@ -32,14 +32,21 @@ namespace stringutils = basicstringutils;
 
 namespace
 {
-    bool GenericResourceLoader(CTL_TwainDLLHandle* pHandle, LPCTSTR sLangDLL, bool bClear)
+    std::pair<bool, int> GenericResourceLoader(CTL_TwainDLLHandle* pHandle, LPCTSTR sLangDLL, bool bClear)
     {
         const std::string sLangDLLString = stringconversion::Convert_NativePtr_To_Ansi(sLangDLL);
         // Add the resource to the registry.
-        const auto exists = pHandle->AddResourceToRegistry(sLangDLLString.c_str(), bClear).second;
-        bool bRet = false;
-        if (exists)
-            bRet = LoadLanguageResourceA(sLangDLLString.c_str(), pHandle->GetResourceRegistry(), bClear);
+        auto exists = pHandle->AddResourceToRegistry(sLangDLLString.c_str(), bClear);
+        if (!exists.first->second)
+        {
+            pHandle->RemoveResourceFromRegistry(sLangDLLString.c_str());
+            return { false, DTWAIN_ERR_FILEOPEN };
+        }
+        std::pair<bool, int> bRet = LoadLanguageResourceA(sLangDLLString.c_str(), pHandle->GetResourceRegistry(), bClear);
+        if (!bRet.first)
+        {
+            pHandle->RemoveResourceFromRegistry(sLangDLLString.c_str());
+        }
         return bRet;
     }
 
@@ -131,6 +138,32 @@ namespace
         return DTWAIN_NO_ERROR;
     }
 
+    std::pair<bool, int> ReloadLanguageResource(CTL_TwainDLLHandle* pHandle, LPCTSTR language)
+    {
+        auto& resourceCache = CTL_StaticData::GetAllLanguagesResourceMap();
+
+        // Preserve the existing cached resources, if any.
+        auto oldResources = resourceCache.extract(language);
+
+        // Load the resource file.
+        std::pair<bool, int> bRet = { false, DTWAIN_ERR_LANGRESOURCENOTLOADED };
+        try
+        {
+            bRet = GenericResourceLoader(pHandle, language, true);
+        }
+        catch (...)
+        {}
+
+        if (!bRet.first)
+        {
+            // Remove any partially loaded resources.
+            resourceCache.erase(language);
+
+            // Restore the previous resources, if any.
+            resourceCache.insert(std::move(oldResources));
+        }
+        return bRet;
+    }
 }
 
 namespace dynarithmic
@@ -176,10 +209,58 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((sLangDLL, bClear))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return !sLangDLL; }, DTWAIN_ERR_BLANKNAMEDETECTED, false, FUNC_MACRO);
-        bool bRet = GenericResourceLoader(pHandle, sLangDLL, bClear);
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return !bRet; }, DTWAIN_ERR_FILEOPEN, false, FUNC_MACRO);
-        LOG_FUNC_EXIT_NONAME_PARAMS(bRet)
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] 
+                { return (!sLangDLL || basicstringutils::IsAllSpace(sLangDLL)); }, 
+                DTWAIN_ERR_BLANKNAMEDETECTED, false, FUNC_MACRO);
+
+        // Make sure resource name is lower case
+        CTL_StringType sLangNameNormalized = sLangDLL;
+        sLangNameNormalized = basicstringutils::LowerCase(sLangNameNormalized);
+
+        std::pair<bool, int> bRet = { false, DTWAIN_ERR_LANGRESOURCENOTLOADED };
+        if ( bClear )
+        {
+            // Reload resource or add new resource if not loaded
+            bRet = ReloadLanguageResource(pHandle, sLangNameNormalized.c_str());
+        }
+        else
+        {
+            // Add new resource if already loaded.  If resource already loaded, do nothing
+            bRet = GenericResourceLoader(pHandle, sLangNameNormalized.c_str(), false);
+        }
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return !bRet.first; }, bRet.second, false, FUNC_MACRO);
+        LOG_FUNC_EXIT_NONAME_PARAMS(bRet.first)
+        CATCH_BLOCK(false)
+    }
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResources(LPCTSTR sLangDLL)
+    {
+        LOG_FUNC_ENTRY_PARAMS((sLangDLL))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] 
+                { return (!sLangDLL || basicstringutils::IsAllSpace(sLangDLL)); }, 
+                DTWAIN_ERR_BLANKNAMEDETECTED, false, FUNC_MACRO);
+
+        // Make sure resource name is lower case
+        CTL_StringType sLangNameNormalized = sLangDLL;
+        sLangNameNormalized = basicstringutils::LowerCase(sLangNameNormalized);
+
+        // Do not unload the current resource
+        auto& currentinfo = CTL_StaticData::GetGeneralResourceInfo();
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] 
+                { return (currentinfo.sResourceName == sLangNameNormalized) || currentinfo.bIsFromRC; }, 
+                    DTWAIN_ERR_LANGRESOURCEINUSE, false, FUNC_MACRO);
+
+        // See if resource exists
+        auto& resourceCache = CTL_StaticData::GetAllLanguagesResourceMap();
+        auto iter = resourceCache.find(sLangNameNormalized);
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] 
+                { return iter == resourceCache.end(); }, 
+                    DTWAIN_ERR_LANGRESOURCENOTLOADED, false, FUNC_MACRO);
+
+        // Unload the resource
+        resourceCache.extract(sLangNameNormalized);
+        LOG_FUNC_EXIT_NONAME_PARAMS(TRUE)
         CATCH_BLOCK(false)
     }
 
@@ -249,11 +330,15 @@ extern "C"
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetResourcePath(LPCTSTR ResourcePath)
     {
         LOG_FUNC_ENTRY_PARAMS((ResourcePath))
-        if ( ResourcePath )
-            CTL_StaticData::GetResourcePath() = ResourcePath;
+        auto& resourcePath = CTL_StaticData::GetResourcePath();
+        if (ResourcePath)
+            resourcePath = ResourcePath;
         else
-            CTL_StaticData::GetResourcePath() = _T("");
-        CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_RESOURCES) = CTL_StaticData::GetResourcePath();
+            resourcePath = {};
+        if ( !DTWAIN_IsInitialized() ) 
+            CTL_StaticData::GetPersistentResourcePath() = resourcePath;
+        else
+            CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_RESOURCES) = resourcePath;
         LOG_FUNC_EXIT_NONAME_PARAMS(TRUE)
         CATCH_BLOCK(false)
     }
