@@ -143,7 +143,8 @@ namespace
         auto& resourceCache = CTL_StaticData::GetAllLanguagesResourceMap();
 
         // Preserve the existing cached resources, if any.
-        auto oldResources = resourceCache.extract(language);
+        std::string sLanguage = stringconversion::Convert_NativePtr_To_Ansi(language);
+        auto oldResources = resourceCache.extract(sLanguage);
 
         // Load the resource file.
         std::pair<bool, int> bRet = { false, DTWAIN_ERR_LANGRESOURCENOTLOADED };
@@ -157,7 +158,7 @@ namespace
         if (!bRet.first)
         {
             // Remove any partially loaded resources.
-            resourceCache.erase(language);
+            resourceCache.erase(sLanguage);
 
             // Restore the previous resources, if any.
             resourceCache.insert(std::move(oldResources));
@@ -242,7 +243,7 @@ extern "C"
                 DTWAIN_ERR_BLANKNAMEDETECTED, false, FUNC_MACRO);
 
         // Make sure resource name is lower case
-        CTL_StringType sLangNameNormalized = sLangDLL;
+        std::string sLangNameNormalized = stringconversion::Convert_NativePtr_To_Ansi(sLangDLL);
         sLangNameNormalized = basicstringutils::LowerCase(sLangNameNormalized);
 
         // Do not unload the current resource

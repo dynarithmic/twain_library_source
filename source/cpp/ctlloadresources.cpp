@@ -209,7 +209,7 @@ namespace
             allLanguages[szLangName].insert(resourceMap.begin(), resourceMap.end());
             CTL_StaticData::SetCurrentLanguageResourceKey(szLangName);
             auto& info = CTL_StaticData::GetGeneralResourceInfo();
-            info.sResourceName = stringconversion::Convert_AnsiPtr_To_Native(szLangName);
+            info.sResourceName = szLangName;
             info.bIsFromRC = false;
         }
         else
@@ -857,7 +857,7 @@ namespace dynarithmic
         allLanguages.insert({ lang, resourceMap});
         CTL_StaticData::SetCurrentLanguageResourceKey(lang);
         auto& info = CTL_StaticData::GetGeneralResourceInfo();
-        info.sResourceName = _T("english");
+        info.sResourceName = "english";
         info.bIsFromRC = true;
 
         // Regenerate version information

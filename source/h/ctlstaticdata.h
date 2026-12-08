@@ -44,7 +44,7 @@ namespace dynarithmic
 {
     struct CTL_GeneralResourceInfo
     {
-        CTL_StringType sResourceName;
+        std::string sResourceName;
         bool bIsFromRC = false;
     };
 

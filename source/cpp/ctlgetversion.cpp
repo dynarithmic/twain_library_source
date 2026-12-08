@@ -105,7 +105,9 @@ namespace dynarithmic
         {
             sOut += _T("\nUsing embedded TWAIN constants and information");
         }
-        sOut += _T("\nText Resource Language: ") + CTL_StaticData::GetGeneralResourceInfo().sResourceName;
+        auto strResourceName = 
+            stringconversion::Convert_Ansi_To_Native(CTL_StaticData::GetGeneralResourceInfo().sResourceName);
+        sOut += _T("\nText Resource Language: ") + strResourceName;
         if (CTL_StaticData::GetGeneralResourceInfo().bIsFromRC)
             sOut += _T(" (Text resources are directly from DTWAIN DLL and not from a text resource file)");
         sOut += _T("\nApplication Name: ") + appName;
