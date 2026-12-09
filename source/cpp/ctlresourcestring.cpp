@@ -35,12 +35,14 @@ namespace
     std::pair<bool, int> GenericResourceLoader(CTL_TwainDLLHandle* pHandle, LPCTSTR sLangDLL, bool bClear)
     {
         const std::string sLangDLLString = stringconversion::Convert_NativePtr_To_Ansi(sLangDLL);
-        // Add the resource to the registry.
+        // Add the resource to the registry.  This also tests to ensure resource file exists
         auto exists = pHandle->AddResourceToRegistry(sLangDLLString.c_str(), bClear);
+
+        // Check if resource file exists
         if (!exists.first->second)
         {
             pHandle->RemoveResourceFromRegistry(sLangDLLString.c_str());
-            return { false, DTWAIN_ERR_FILEOPEN };
+            return { false, DTWAIN_ERR_LANGRESOURCE_FILEOPEN };
         }
         std::pair<bool, int> bRet = LoadLanguageResourceA(sLangDLLString.c_str(), pHandle->GetResourceRegistry(), bClear);
         if (!bRet.first)
@@ -198,24 +200,24 @@ namespace dynarithmic
 
 extern "C"
 {
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResources(LPCTSTR sLangDLL)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResources(LPCTSTR sLanguage)
     {
-        LOG_FUNC_ENTRY_PARAMS((sLangDLL))
-        auto bRet = DTWAIN_LoadCustomStringResourcesEx(sLangDLL, false);
+        LOG_FUNC_ENTRY_PARAMS((sLanguage))
+        auto bRet = DTWAIN_LoadCustomStringResourcesEx(sLanguage, false);
         LOG_FUNC_EXIT_NONAME_PARAMS(bRet)
         CATCH_BLOCK(false)
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesEx(LPCTSTR sLangDLL, DTWAIN_BOOL bClear)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesEx(LPCTSTR sLanguage, DTWAIN_BOOL bClear)
     {
-        LOG_FUNC_ENTRY_PARAMS((sLangDLL, bClear))
+        LOG_FUNC_ENTRY_PARAMS((sLanguage, bClear))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] 
-                { return (!sLangDLL || basicstringutils::IsAllSpace(sLangDLL)); }, 
+                { return (!sLanguage || basicstringutils::IsAllSpace(sLanguage)); }, 
                 DTWAIN_ERR_BLANKNAMEDETECTED, false, FUNC_MACRO);
 
         // Make sure resource name is lower case
-        CTL_StringType sLangNameNormalized = sLangDLL;
+        CTL_StringType sLangNameNormalized = sLanguage;
         sLangNameNormalized = basicstringutils::LowerCase(sLangNameNormalized);
 
         std::pair<bool, int> bRet = { false, DTWAIN_ERR_LANGRESOURCENOTLOADED };
@@ -234,16 +236,16 @@ extern "C"
         CATCH_BLOCK(false)
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResources(LPCTSTR sLangDLL)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResources(LPCTSTR sLanguage)
     {
-        LOG_FUNC_ENTRY_PARAMS((sLangDLL))
+        LOG_FUNC_ENTRY_PARAMS((sLanguage))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] 
-                { return (!sLangDLL || basicstringutils::IsAllSpace(sLangDLL)); }, 
+                { return (!sLanguage || basicstringutils::IsAllSpace(sLanguage)); }, 
                 DTWAIN_ERR_BLANKNAMEDETECTED, false, FUNC_MACRO);
 
         // Make sure resource name is lower case
-        std::string sLangNameNormalized = stringconversion::Convert_NativePtr_To_Ansi(sLangDLL);
+        std::string sLangNameNormalized = stringconversion::Convert_NativePtr_To_Ansi(sLanguage);
         sLangNameNormalized = basicstringutils::LowerCase(sLangNameNormalized);
 
         // Do not unload the current resource
@@ -268,34 +270,34 @@ extern "C"
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadLanguageResource(LONG nLanguage)
     {
         LOG_FUNC_ENTRY_PARAMS((nLanguage))
-        LPCTSTR pLangDLL;
+        LPCTSTR pLanguage;
         VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
         switch(nLanguage)
         {
             case DTWAIN_RES_ENGLISH:
-                pLangDLL = _T("english");
+                pLanguage = _T("english");
                 break;
             case DTWAIN_RES_FRENCH:
-                pLangDLL = _T("french");
+                pLanguage = _T("french");
                 break;
             case DTWAIN_RES_SPANISH:
-                pLangDLL = _T("spanish");
+                pLanguage = _T("spanish");
                 break;
             case DTWAIN_RES_GERMAN:
-                pLangDLL = _T("german");
+                pLanguage = _T("german");
                 break;
             case DTWAIN_RES_DUTCH:
-                pLangDLL = _T("dutch");
+                pLanguage = _T("dutch");
                 break;
             case DTWAIN_RES_ITALIAN:
-                pLangDLL = _T("italian");
+                pLanguage = _T("italian");
                 break;
             default:
                 LOG_FUNC_EXIT_NONAME_PARAMS(false)
         }
 
         // Add the resource to the registry.
-        const DTWAIN_BOOL bRet = DTWAIN_LoadCustomStringResources(pLangDLL);
+        const DTWAIN_BOOL bRet = DTWAIN_LoadCustomStringResources(pLanguage);
         LOG_FUNC_EXIT_NONAME_PARAMS(bRet)
         CATCH_BLOCK(false)
     }

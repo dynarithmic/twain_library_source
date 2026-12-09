@@ -588,7 +588,9 @@ void LoadLanguage(int message)
 
 void LoadLanguageStrings(LPCTSTR szLang)
 {
-    const char* szPath[] = { "", ALTERNATE_RESOURCE_PATH };
+    wchar_t szErrorString[1024];
+    DTWAIN_GetResourceStringW(RESOURCE_ERROR_TEXT, szErrorString, 1024);
+    const char* szPath[] = { "", "" }; // ALTERNATE_RESOURCE_PATH
     int i;
     for (i = 0; i < 2; ++i)
     {
@@ -596,13 +598,15 @@ void LoadLanguageStrings(LPCTSTR szLang)
         BOOL bRet = DTWAIN_LoadCustomStringResources(szLang);
         if (bRet)
         {
-            MessageBox(g_hWnd, _T("Custom resource loaded.  Select a Source or choose Logging to see the new language being used"), _T("Success"), MB_OK);
+            MessageBoxW(g_hWnd, L"Custom resource loaded.  Select a Source or choose Logging to see the new language being used", L"Success", MB_OK);
             break;
         }
         else
         if (i == 1)
         {
-            MessageBox(NULL, _T("Could not load language resource"), _T("Language Resource Error"), MB_ICONSTOP);
+            wchar_t szLastError[1024];
+            DTWAIN_GetErrorStringW(DTWAIN_GetLastError(), szLastError, 1024);
+            MessageBoxW(NULL, szLastError, szErrorString, MB_ICONSTOP);
             break;
         }
     }

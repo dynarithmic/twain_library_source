@@ -1241,34 +1241,34 @@ extern "C"
         return DTWAIN_IsDIBBlankString(hDib, dtwain_aw_detail::native_input(threshold).c_str());
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesW(LPCWSTR sLangDLL)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesW(LPCWSTR sLanguage)
     {
-        return DTWAIN_LoadCustomStringResources(dtwain_aw_detail::native_input(sLangDLL).c_str());
+        return DTWAIN_LoadCustomStringResources(dtwain_aw_detail::native_input(sLanguage).c_str());
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesA(LPCSTR sLangDLL)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesA(LPCSTR sLanguage)
     {
-        return DTWAIN_LoadCustomStringResources(dtwain_aw_detail::native_input(sLangDLL).c_str());
+        return DTWAIN_LoadCustomStringResources(dtwain_aw_detail::native_input(sLanguage).c_str());
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesExW(LPCWSTR sLangDLL, DTWAIN_BOOL bClear)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesExW(LPCWSTR sLanguage, DTWAIN_BOOL bClear)
     {
-        return DTWAIN_LoadCustomStringResourcesEx(dtwain_aw_detail::native_input(sLangDLL).c_str(), bClear);
+        return DTWAIN_LoadCustomStringResourcesEx(dtwain_aw_detail::native_input(sLanguage).c_str(), bClear);
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesExA(LPCSTR sLangDLL, DTWAIN_BOOL bClear)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesExA(LPCSTR sLanguage, DTWAIN_BOOL bClear)
     {
-        return DTWAIN_LoadCustomStringResourcesEx(dtwain_aw_detail::native_input(sLangDLL).c_str(), bClear);
+        return DTWAIN_LoadCustomStringResourcesEx(dtwain_aw_detail::native_input(sLanguage).c_str(), bClear);
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResourcesA(LPCSTR sLangDLL)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResourcesA(LPCSTR sLanguage)
     {
-        return DTWAIN_UnloadCustomStringResources(dtwain_aw_detail::native_input(sLangDLL).c_str());
+        return DTWAIN_UnloadCustomStringResources(dtwain_aw_detail::native_input(sLanguage).c_str());
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResourcesW(LPCWSTR sLangDLL)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResourcesW(LPCWSTR sLanguage)
     {
-        return DTWAIN_UnloadCustomStringResources(dtwain_aw_detail::native_input(sLangDLL).c_str());
+        return DTWAIN_UnloadCustomStringResources(dtwain_aw_detail::native_input(sLanguage).c_str());
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LogMessageW(LPCWSTR message)
@@ -2162,14 +2162,14 @@ extern "C"
     }
 
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExW(LPCWSTR sLangDLL, DTWAIN_BOOL bClear)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExW(LPCWSTR sFileName, DTWAIN_BOOL bClear)
     {
-        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sLangDLL).c_str(), bClear);
+        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sFileName).c_str(), bClear);
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExA(LPCSTR sLangDLL, DTWAIN_BOOL bClear)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExA(LPCSTR sFileName, DTWAIN_BOOL bClear)
     {
-        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sLangDLL).c_str(), bClear);
+        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sFileName).c_str(), bClear);
     }
 
     LONG DLLENTRY_DEF DTWAIN_ConvertToAPIStringExA(LPCSTR lpOrigString, LPSTR lpOutString, LONG nSize)

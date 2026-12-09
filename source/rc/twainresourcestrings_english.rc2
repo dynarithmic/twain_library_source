@@ -249,6 +249,8 @@
 2505,"Invalid PDF Text Element"
 2506,"Capability was not set.  Invalid values were used."
 2507,"Capability cannot be negotiated in current state."
+2508,"Capability values could not be retrieved."
+2509,"Error opening custom language resource file."
 3000,"Select Source"
 3001,"&Select"
 3002,"&Cancel"
