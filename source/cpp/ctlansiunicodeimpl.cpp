@@ -599,8 +599,7 @@ extern "C"
         return output_with_length(lpszBuffer, nLength,
             [&](TCHAR* nativeOut, LONG nativeCap)
             {
-                return DTWAIN_GetErrorString(
-                    lError, nativeOut, nativeCap);
+                return DTWAIN_GetErrorString(lError, nativeOut, nativeCap);
             },CP_UTF8);
     }
 
@@ -616,8 +615,7 @@ extern "C"
             lpszBuffer, nLength,
             [&](TCHAR* nativeOut, LONG nativeCap)
             {
-                return DTWAIN_GetResourceString(
-                    ResourceID, nativeOut, nativeCap);
+                return DTWAIN_GetResourceString(ResourceID, nativeOut, nativeCap);
             },
             CP_UTF8);
     }   
