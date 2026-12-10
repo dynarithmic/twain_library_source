@@ -2,7 +2,8 @@ program delphidemo;
 
 { Define DTWAIN_DYNAMIC in project options for explicit loading.
   Otherwise use the architecture-specific implicit binding.
-  Define DTWAIN_ANSI in project options for ANSI; Unicode is the default. }
+  Define DTWAIN_ANSI in project options for ANSI; Unicode is the default.
+  Define DTWAIN_DEBUG in project options for debug DLLs; release is the default. }
 
 {$APPTYPE CONSOLE}
 
@@ -15,15 +16,31 @@ uses
 {$ELSE}
   {$IFDEF WIN64}
     {$IFDEF DTWAIN_ANSI}
-      dtwain64;
+      {$IFDEF DTWAIN_DEBUG}
+        dtwain64d;
+      {$ELSE}
+        dtwain64;
+      {$ENDIF}
     {$ELSE}
-      dtwain64u;
+      {$IFDEF DTWAIN_DEBUG}
+        dtwain64ud;
+      {$ELSE}
+        dtwain64u;
+      {$ENDIF}
     {$ENDIF}
   {$ELSE}
     {$IFDEF DTWAIN_ANSI}
-      dtwain32;
+      {$IFDEF DTWAIN_DEBUG}
+        dtwain32d;
+      {$ELSE}
+        dtwain32;
+      {$ENDIF}
     {$ELSE}
-      dtwain32u;
+      {$IFDEF DTWAIN_DEBUG}
+        dtwain32ud;
+      {$ELSE}
+        dtwain32u;
+      {$ENDIF}
     {$ENDIF}
   {$ENDIF}
 {$ENDIF}
@@ -89,7 +106,14 @@ begin
     {$IFNDEF DTWAIN_ANSI}
     DLLName := DLLName + 'u';
     {$ENDIF}
+    {$IFDEF DTWAIN_DEBUG}
+    DLLName := DLLName + 'd';
+    {$ENDIF}
     DLLName := DLLName + '.dll';
+
+    // Optional: Specify the directory containing the DTWAIN DLL.
+    // Example:
+    DLLName := IncludeTrailingPathDelimiter('C:\MyDTWAIN') + DLLName;
 
     WriteLn('Loading ', DLLName, '...');
 
@@ -122,7 +146,7 @@ begin
 
           RetCode := DTWAIN_AcquireFile(
                       SelectedSource,    { the Source }
-                      DTWAIN_TCHARPTR(DTWAIN_TSTRING('test.bmp')),        { File name to save }
+                      DTWAIN_TCHARPTR(DTWAIN_TSTRING('d:\saved_images\test.bmp')),        { File name to save }
                       DTWAIN_BMP,        { Image format }
                       DTWAIN_USELONGNAME, { File action constants }
                       DTWAIN_PT_DEFAULT, { default pixel type }
