@@ -855,6 +855,8 @@ const (
     DTWAIN_ERR_JXL_ALREADYLOADED = -1095
     DTWAIN_ERR_INVALID_PATH = -1096
     DTWAIN_ERR_REGISTERWINDOWMESSAGE = -1097
+    DTWAIN_ERR_LANGRESOURCEINUSE = -1098
+    DTWAIN_ERR_LANGRESOURCENOTLOADED = -1099
     TWAIN_ERR_LOW_MEMORY = -1100
     TWAIN_ERR_FALSE_ALARM = -1101
     TWAIN_ERR_BUMMER = -1102
@@ -997,6 +999,10 @@ const (
     DTWAIN_ERR_SETCAP_FAILED = -2506
     DTWAIN_ERR_CAP_INVALIDSTATE = -2507
     DTWAIN_ERR_GETCAP_FAILED = -2508
+    DTWAIN_ERR_LANGRESOURCE_FILEOPEN = -2509
+    DTWAIN_ERR_IMAGEPAGESAVE = -2510
+    DTWAIN_ERR_IMAGEFILESAVE = -2511
+    DTWAIN_ERR_NOBARCODESFOUND = -2512
     DTWAIN_DE_CHKAUTOCAPTURE = 1
     DTWAIN_DE_CHKBATTERY = 2
     DTWAIN_DE_CHKDEVICEONLINE = 4
@@ -1800,6 +1806,12 @@ const (
     DTWAIN_COMPONENT_JPEGXL = 1
     DTWAIN_COMPONENT_RESOURCES = 2
     DTWAIN_COMPONENT_TRANSYMOCR = 3
+    DTWAIN_RESOURCE_ERROR_TEXT = 3016
+    DTWAIN_RESOURCE_SUCCESS_TEXT = 10008
+    DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT = 10009
+    DTWAIN_RESOURCE_INFORMATION_TEXT = 10010
+    DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT = 10011
+    DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT = 10012
 )
 
 // DLL represents a runtime-loaded Windows DLL.
@@ -1816,7 +1828,7 @@ func Load_DTWAINDLL(path string) (*DTWAIN_DLL, error) {
         return nil, err
     }
 
-    var arr [1189] string
+    var arr [1192] string
     arr[0] = "DTWAIN_AcquireAudioFile"
     arr[1] = "DTWAIN_AcquireAudioFileA"
     arr[2] = "DTWAIN_AcquireAudioFileW"
@@ -3002,10 +3014,13 @@ func Load_DTWAINDLL(path string) (*DTWAIN_DLL, error) {
     arr[1182] = "DTWAIN_SysInitializeNoBlocking"
     arr[1183] = "DTWAIN_SysInitializeNoBlockingEx"
     arr[1184] = "DTWAIN_TestGetCap"
-    arr[1185] = "DTWAIN_UnlockMemory"
-    arr[1186] = "DTWAIN_UnlockMemoryEx"
-    arr[1187] = "DTWAIN_UpdateCurrentAcquiredImage"
-    arr[1188] = "DTWAIN_UseMultipleThreads"
+    arr[1185] = "DTWAIN_UnloadCustomStringResources"
+    arr[1186] = "DTWAIN_UnloadCustomStringResourcesA"
+    arr[1187] = "DTWAIN_UnloadCustomStringResourcesW"
+    arr[1188] = "DTWAIN_UnlockMemory"
+    arr[1189] = "DTWAIN_UnlockMemoryEx"
+    arr[1190] = "DTWAIN_UpdateCurrentAcquiredImage"
+    arr[1191] = "DTWAIN_UseMultipleThreads"
     for _, name := range arr {
         addr, err := syscall.GetProcAddress(d.Handle, name)
         if err != nil {
@@ -8145,41 +8160,41 @@ func (d *DTWAIN_DLL) DTWAIN_IsWindowMsgNotifyEnabled() int32 {
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResources(sLangDLL uintptr) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResources(sLanguage uintptr) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResources"]
-    v1, _, _ := syscall.SyscallN(theProc, sLangDLL)
+    v1, _, _ := syscall.SyscallN(theProc, sLanguage)
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesA(sLangDLL string) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesA(sLanguage string) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesA"]
-    arg_0 := []byte(sLangDLL)
+    arg_0 := []byte(sLanguage)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesEx(sLangDLL uintptr, bClear int32) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesEx(sLanguage uintptr, bClear int32) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesEx"]
-    v1, _, _ := syscall.SyscallN(theProc, sLangDLL, uintptr(bClear))
+    v1, _, _ := syscall.SyscallN(theProc, sLanguage, uintptr(bClear))
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesExA(sLangDLL string, bClear int32) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesExA(sLanguage string, bClear int32) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesExA"]
-    arg_0 := []byte(sLangDLL)
+    arg_0 := []byte(sLanguage)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(bClear))
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesExW(sLangDLL uintptr, bClear int32) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesExW(sLanguage uintptr, bClear int32) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesExW"]
-    v1, _, _ := syscall.SyscallN(theProc, sLangDLL, uintptr(bClear))
+    v1, _, _ := syscall.SyscallN(theProc, sLanguage, uintptr(bClear))
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesW(sLangDLL uintptr) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesW(sLanguage uintptr) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesW"]
-    v1, _, _ := syscall.SyscallN(theProc, sLangDLL)
+    v1, _, _ := syscall.SyscallN(theProc, sLanguage)
     return int32(v1)
 }
 
@@ -10292,6 +10307,25 @@ func (d *DTWAIN_DLL) DTWAIN_TestGetCap(Source DTWAIN_SOURCE, lCapability int32) 
     theProc := d.procs["DTWAIN_TestGetCap"]
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(lCapability))
     return DTWAIN_ARRAY(v1)
+}
+
+func (d *DTWAIN_DLL) DTWAIN_UnloadCustomStringResources(sLanguage uintptr) int32 {
+    theProc := d.procs["DTWAIN_UnloadCustomStringResources"]
+    v1, _, _ := syscall.SyscallN(theProc, sLanguage)
+    return int32(v1)
+}
+
+func (d *DTWAIN_DLL) DTWAIN_UnloadCustomStringResourcesA(sLanguage string) int32 {
+    theProc := d.procs["DTWAIN_UnloadCustomStringResourcesA"]
+    arg_0 := []byte(sLanguage)
+    v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
+    return int32(v1)
+}
+
+func (d *DTWAIN_DLL) DTWAIN_UnloadCustomStringResourcesW(sLanguage uintptr) int32 {
+    theProc := d.procs["DTWAIN_UnloadCustomStringResourcesW"]
+    v1, _, _ := syscall.SyscallN(theProc, sLanguage)
+    return int32(v1)
 }
 
 func (d *DTWAIN_DLL) DTWAIN_UnlockMemory(h HANDLE) int32 {

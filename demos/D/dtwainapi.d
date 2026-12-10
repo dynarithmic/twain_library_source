@@ -1020,6 +1020,8 @@ class DTWAIN_DynamicDLL
     public static const int DTWAIN_ERR_JXL_ALREADYLOADED = (-1095);
     public static const int DTWAIN_ERR_INVALID_PATH = (-1096);
     public static const int DTWAIN_ERR_REGISTERWINDOWMESSAGE = (-1097);
+    public static const int DTWAIN_ERR_LANGRESOURCEINUSE = (-1098);
+    public static const int DTWAIN_ERR_LANGRESOURCENOTLOADED = (-1099);
     public static const int TWAIN_ERR_LOW_MEMORY = (-1100);
     public static const int TWAIN_ERR_FALSE_ALARM = (-1101);
     public static const int TWAIN_ERR_BUMMER = (-1102);
@@ -1162,6 +1164,10 @@ class DTWAIN_DynamicDLL
     public static const int DTWAIN_ERR_SETCAP_FAILED = (-2506);
     public static const int DTWAIN_ERR_CAP_INVALIDSTATE = (-2507);
     public static const int DTWAIN_ERR_GETCAP_FAILED = (-2508);
+    public static const int DTWAIN_ERR_LANGRESOURCE_FILEOPEN = (-2509);
+    public static const int DTWAIN_ERR_IMAGEPAGESAVE = (-2510);
+    public static const int DTWAIN_ERR_IMAGEFILESAVE = (-2511);
+    public static const int DTWAIN_ERR_NOBARCODESFOUND = (-2512);
     public static const int DTWAIN_DE_CHKAUTOCAPTURE = 1;
     public static const int DTWAIN_DE_CHKBATTERY = 2;
     public static const int DTWAIN_DE_CHKDEVICEONLINE = 4;
@@ -1965,6 +1971,12 @@ class DTWAIN_DynamicDLL
     public static const int DTWAIN_COMPONENT_JPEGXL = 1;
     public static const int DTWAIN_COMPONENT_RESOURCES = 2;
     public static const int DTWAIN_COMPONENT_TRANSYMOCR = 3;
+    public static const int DTWAIN_RESOURCE_ERROR_TEXT = 3016;
+    public static const int DTWAIN_RESOURCE_SUCCESS_TEXT = 10008;
+    public static const int DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT = 10009;
+    public static const int DTWAIN_RESOURCE_INFORMATION_TEXT = 10010;
+    public static const int DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT = 10011;
+    public static const int DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT = 10012;
 
     /************ Core API ************/
     extern(Windows) DTWAIN_BOOL function(DTWAIN_SOURCE, DTWAIN_CCHARPTRTYPE, LONG, LONG, DTWAIN_BOOL, DTWAIN_BOOL, LPLONG) DTWAIN_AcquireAudioFile;
@@ -3142,6 +3154,9 @@ class DTWAIN_DynamicDLL
     extern(Windows) DTWAIN_HANDLE function() DTWAIN_SysInitializeNoBlocking;
     extern(Windows) DTWAIN_HANDLE function(DTWAIN_BOOL) DTWAIN_SysInitializeNoBlockingEx;
     extern(Windows) DTWAIN_ARRAY function(DTWAIN_SOURCE, LONG) DTWAIN_TestGetCap;
+    extern(Windows) DTWAIN_BOOL function(DTWAIN_CCHARPTRTYPE) DTWAIN_UnloadCustomStringResources;
+    extern(Windows) DTWAIN_BOOL function(LPCSTR) DTWAIN_UnloadCustomStringResourcesA;
+    extern(Windows) DTWAIN_BOOL function(LPCWSTR) DTWAIN_UnloadCustomStringResourcesW;
     extern(Windows) DTWAIN_BOOL function(HANDLE) DTWAIN_UnlockMemory;
     extern(Windows) DTWAIN_BOOL function(HANDLE) DTWAIN_UnlockMemoryEx;
     extern(Windows) DTWAIN_BOOL function(DTWAIN_SOURCE, HANDLE) DTWAIN_UpdateCurrentAcquiredImage;
@@ -4328,6 +4343,9 @@ class DTWAIN_DynamicDLL
         bindFunction(cast(void**)&DTWAIN_SysInitializeNoBlocking, "DTWAIN_SysInitializeNoBlocking");
         bindFunction(cast(void**)&DTWAIN_SysInitializeNoBlockingEx, "DTWAIN_SysInitializeNoBlockingEx");
         bindFunction(cast(void**)&DTWAIN_TestGetCap, "DTWAIN_TestGetCap");
+        bindFunction(cast(void**)&DTWAIN_UnloadCustomStringResources, "DTWAIN_UnloadCustomStringResources");
+        bindFunction(cast(void**)&DTWAIN_UnloadCustomStringResourcesA, "DTWAIN_UnloadCustomStringResourcesA");
+        bindFunction(cast(void**)&DTWAIN_UnloadCustomStringResourcesW, "DTWAIN_UnloadCustomStringResourcesW");
         bindFunction(cast(void**)&DTWAIN_UnlockMemory, "DTWAIN_UnlockMemory");
         bindFunction(cast(void**)&DTWAIN_UnlockMemoryEx, "DTWAIN_UnlockMemoryEx");
         bindFunction(cast(void**)&DTWAIN_UpdateCurrentAcquiredImage, "DTWAIN_UpdateCurrentAcquiredImage");

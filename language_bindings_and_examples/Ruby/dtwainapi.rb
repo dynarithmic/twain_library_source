@@ -1322,6 +1322,9 @@ class DTWAINAPI
    attr_reader :DTWAIN_SysInitializeNoBlocking
    attr_reader :DTWAIN_SysInitializeNoBlockingEx
    attr_reader :DTWAIN_TestGetCap
+   attr_reader :DTWAIN_UnloadCustomStringResources
+   attr_reader :DTWAIN_UnloadCustomStringResourcesA
+   attr_reader :DTWAIN_UnloadCustomStringResourcesW
    attr_reader :DTWAIN_UnlockMemory
    attr_reader :DTWAIN_UnlockMemoryEx
    attr_reader :DTWAIN_UpdateCurrentAcquiredImage
@@ -2080,6 +2083,8 @@ class DTWAINAPI
    DTWAIN_ERR_JXL_ALREADYLOADED = (-1095)
    DTWAIN_ERR_INVALID_PATH = (-1096)
    DTWAIN_ERR_REGISTERWINDOWMESSAGE = (-1097)
+   DTWAIN_ERR_LANGRESOURCEINUSE = (-1098)
+   DTWAIN_ERR_LANGRESOURCENOTLOADED = (-1099)
    TWAIN_ERR_LOW_MEMORY = (-1100)
    TWAIN_ERR_FALSE_ALARM = (-1101)
    TWAIN_ERR_BUMMER = (-1102)
@@ -2222,6 +2227,10 @@ class DTWAINAPI
    DTWAIN_ERR_SETCAP_FAILED = (-2506)
    DTWAIN_ERR_CAP_INVALIDSTATE = (-2507)
    DTWAIN_ERR_GETCAP_FAILED = (-2508)
+   DTWAIN_ERR_LANGRESOURCE_FILEOPEN = (-2509)
+   DTWAIN_ERR_IMAGEPAGESAVE = (-2510)
+   DTWAIN_ERR_IMAGEFILESAVE = (-2511)
+   DTWAIN_ERR_NOBARCODESFOUND = (-2512)
    DTWAIN_DE_CHKAUTOCAPTURE = 1
    DTWAIN_DE_CHKBATTERY = 2
    DTWAIN_DE_CHKDEVICEONLINE = 4
@@ -3025,6 +3034,12 @@ class DTWAINAPI
    DTWAIN_COMPONENT_JPEGXL = 1
    DTWAIN_COMPONENT_RESOURCES = 2
    DTWAIN_COMPONENT_TRANSYMOCR = 3
+   DTWAIN_RESOURCE_ERROR_TEXT = 3016
+   DTWAIN_RESOURCE_SUCCESS_TEXT = 10008
+   DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT = 10009
+   DTWAIN_RESOURCE_INFORMATION_TEXT = 10010
+   DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT = 10011
+   DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT = 10012
    @isinit = false
 
    def isInitialized()
@@ -4278,6 +4293,9 @@ class DTWAINAPI
        @DTWAIN_SysInitializeNoBlocking = Fiddle::Function::new(dtwain_dll['DTWAIN_SysInitializeNoBlocking'],[],Fiddle::TYPE_VOIDP)
        @DTWAIN_SysInitializeNoBlockingEx = Fiddle::Function::new(dtwain_dll['DTWAIN_SysInitializeNoBlockingEx'],[Fiddle::TYPE_INT],Fiddle::TYPE_VOIDP)
        @DTWAIN_TestGetCap = Fiddle::Function::new(dtwain_dll['DTWAIN_TestGetCap'],[Fiddle::TYPE_VOIDP, Fiddle::TYPE_LONG],Fiddle::TYPE_VOIDP)
+       @DTWAIN_UnloadCustomStringResources = Fiddle::Function::new(dtwain_dll['DTWAIN_UnloadCustomStringResources'],[Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)
+       @DTWAIN_UnloadCustomStringResourcesA = Fiddle::Function::new(dtwain_dll['DTWAIN_UnloadCustomStringResourcesA'],[Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)
+       @DTWAIN_UnloadCustomStringResourcesW = Fiddle::Function::new(dtwain_dll['DTWAIN_UnloadCustomStringResourcesW'],[Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)
        @DTWAIN_UnlockMemory = Fiddle::Function::new(dtwain_dll['DTWAIN_UnlockMemory'],[Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)
        @DTWAIN_UnlockMemoryEx = Fiddle::Function::new(dtwain_dll['DTWAIN_UnlockMemoryEx'],[Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)
        @DTWAIN_UpdateCurrentAcquiredImage = Fiddle::Function::new(dtwain_dll['DTWAIN_UpdateCurrentAcquiredImage'],[Fiddle::TYPE_VOIDP, Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)

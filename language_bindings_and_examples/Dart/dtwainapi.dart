@@ -777,6 +777,8 @@ const int DTWAIN_ERR_JXL_NOTAVAILABLE = (-1094);
 const int DTWAIN_ERR_JXL_ALREADYLOADED = (-1095);
 const int DTWAIN_ERR_INVALID_PATH = (-1096);
 const int DTWAIN_ERR_REGISTERWINDOWMESSAGE = (-1097);
+const int DTWAIN_ERR_LANGRESOURCEINUSE = (-1098);
+const int DTWAIN_ERR_LANGRESOURCENOTLOADED = (-1099);
 const int TWAIN_ERR_LOW_MEMORY = (-1100);
 const int TWAIN_ERR_FALSE_ALARM = (-1101);
 const int TWAIN_ERR_BUMMER = (-1102);
@@ -919,6 +921,10 @@ const int DTWAIN_ERR_INVALID_PDFTEXTELEMENT = (-2505);
 const int DTWAIN_ERR_SETCAP_FAILED = (-2506);
 const int DTWAIN_ERR_CAP_INVALIDSTATE = (-2507);
 const int DTWAIN_ERR_GETCAP_FAILED = (-2508);
+const int DTWAIN_ERR_LANGRESOURCE_FILEOPEN = (-2509);
+const int DTWAIN_ERR_IMAGEPAGESAVE = (-2510);
+const int DTWAIN_ERR_IMAGEFILESAVE = (-2511);
+const int DTWAIN_ERR_NOBARCODESFOUND = (-2512);
 const int DTWAIN_DE_CHKAUTOCAPTURE = 1;
 const int DTWAIN_DE_CHKBATTERY = 2;
 const int DTWAIN_DE_CHKDEVICEONLINE = 4;
@@ -1722,6 +1728,12 @@ const int DTWAIN_RESOURCE_COPYRIGHT = 9700;
 const int DTWAIN_COMPONENT_JPEGXL = 1;
 const int DTWAIN_COMPONENT_RESOURCES = 2;
 const int DTWAIN_COMPONENT_TRANSYMOCR = 3;
+const int DTWAIN_RESOURCE_ERROR_TEXT = 3016;
+const int DTWAIN_RESOURCE_SUCCESS_TEXT = 10008;
+const int DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT = 10009;
+const int DTWAIN_RESOURCE_INFORMATION_TEXT = 10010;
+const int DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT = 10011;
+const int DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT = 10012;
 typedef DTWAIN_SOURCE = Pointer<Void>;
 typedef DTWAIN_BOOL = Int32;
 typedef BOOL = Int32;
@@ -4330,6 +4342,9 @@ typedef _SysInitializeNoBlockingExDart = DTWAIN_HANDLE Function(int);
 typedef _TestGetCapNative = DTWAIN_ARRAY Function(DTWAIN_SOURCE,LONG);
 typedef _TestGetCapDart = DTWAIN_ARRAY Function(DTWAIN_SOURCE, int);
 
+typedef _UnloadCustomStringResourcesNative = DTWAIN_BOOL Function(DTWAIN_CCHARPTRTYPE);
+typedef _UnloadCustomStringResourcesDart = int Function(DTWAIN_CCHARPTRTYPE);
+
 typedef _UnlockMemoryNative = DTWAIN_BOOL Function(HANDLE);
 typedef _UnlockMemoryDart = int Function(HANDLE);
 
@@ -5194,6 +5209,7 @@ class DTWAIN {
   late final _SysInitializeNoBlockingDart _sysInitializeNoBlocking;
   late final _SysInitializeNoBlockingExDart _sysInitializeNoBlockingEx;
   late final _TestGetCapDart _testGetCap;
+  late final _UnloadCustomStringResourcesDart _unloadCustomStringResources;
   late final _UnlockMemoryDart _unlockMemory;
   late final _UnlockMemoryExDart _unlockMemoryEx;
   late final _UpdateCurrentAcquiredImageDart _updateCurrentAcquiredImage;
@@ -6074,6 +6090,7 @@ class DTWAIN {
   _sysInitializeNoBlocking = _dll.lookupFunction<_SysInitializeNoBlockingNative, _SysInitializeNoBlockingDart>('DTWAIN_SysInitializeNoBlocking');
   _sysInitializeNoBlockingEx = _dll.lookupFunction<_SysInitializeNoBlockingExNative, _SysInitializeNoBlockingExDart>('DTWAIN_SysInitializeNoBlockingEx');
   _testGetCap = _dll.lookupFunction<_TestGetCapNative, _TestGetCapDart>('DTWAIN_TestGetCap');
+  _unloadCustomStringResources = _dll.lookupFunction<_UnloadCustomStringResourcesNative, _UnloadCustomStringResourcesDart>('DTWAIN_UnloadCustomStringResources');
   _unlockMemory = _dll.lookupFunction<_UnlockMemoryNative, _UnlockMemoryDart>('DTWAIN_UnlockMemory');
   _unlockMemoryEx = _dll.lookupFunction<_UnlockMemoryExNative, _UnlockMemoryExDart>('DTWAIN_UnlockMemoryEx');
   _updateCurrentAcquiredImage = _dll.lookupFunction<_UpdateCurrentAcquiredImageNative, _UpdateCurrentAcquiredImageDart>('DTWAIN_UpdateCurrentAcquiredImage');
@@ -9495,26 +9512,26 @@ class DTWAIN {
     return _isWindowMsgNotifyEnabled();  
   }  
   
-  int loadCustomStringResources(String? sLangDLL)  
+  int loadCustomStringResources(String? sLanguage)  
   {  
-    final Pointer<Utf16> sLangDLLPtr = sLangDLL == null ? nullptr : sLangDLL.toNativeUtf16();  
+    final Pointer<Utf16> sLanguagePtr = sLanguage == null ? nullptr : sLanguage.toNativeUtf16();  
     try {  
-      return _loadCustomStringResources(sLangDLLPtr);  
+      return _loadCustomStringResources(sLanguagePtr);  
     } finally {  
-        if (sLangDLLPtr != nullptr) {  
-          calloc.free(sLangDLLPtr);  
+        if (sLanguagePtr != nullptr) {  
+          calloc.free(sLanguagePtr);  
         }  
     }  
   }  
   
-  int loadCustomStringResourcesEx(String? sLangDLL, int bClear)  
+  int loadCustomStringResourcesEx(String? sLanguage, int bClear)  
   {  
-    final Pointer<Utf16> sLangDLLPtr = sLangDLL == null ? nullptr : sLangDLL.toNativeUtf16();  
+    final Pointer<Utf16> sLanguagePtr = sLanguage == null ? nullptr : sLanguage.toNativeUtf16();  
     try {  
-      return _loadCustomStringResourcesEx(sLangDLLPtr, bClear);  
+      return _loadCustomStringResourcesEx(sLanguagePtr, bClear);  
     } finally {  
-        if (sLangDLLPtr != nullptr) {  
-          calloc.free(sLangDLLPtr);  
+        if (sLanguagePtr != nullptr) {  
+          calloc.free(sLanguagePtr);  
         }  
     }  
   }  
@@ -11070,6 +11087,18 @@ class DTWAIN {
   DTWAIN_ARRAY testGetCap(DTWAIN_SOURCE Source, int lCapability)  
   {  
     return _testGetCap(Source, lCapability);  
+  }  
+  
+  int unloadCustomStringResources(String? sLanguage)  
+  {  
+    final Pointer<Utf16> sLanguagePtr = sLanguage == null ? nullptr : sLanguage.toNativeUtf16();  
+    try {  
+      return _unloadCustomStringResources(sLanguagePtr);  
+    } finally {  
+        if (sLanguagePtr != nullptr) {  
+          calloc.free(sLanguagePtr);  
+        }  
+    }  
   }  
   
   int unlockMemory(HANDLE h)  
