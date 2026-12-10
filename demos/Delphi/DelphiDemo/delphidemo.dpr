@@ -54,6 +54,7 @@ var
   ErrStatus: LONG;
   PageCount : LONG;
   RetCode : BOOL;
+  Buffer: array[0..255] of WideChar;
 
   procedure InitializeConsole;
   begin
@@ -113,7 +114,7 @@ begin
 
     // Optional: Specify the directory containing the DTWAIN DLL.
     // Example:
-    DLLName := IncludeTrailingPathDelimiter('C:\MyDTWAIN') + DLLName;
+    // DLLName := IncludeTrailingPathDelimiter('C:\MyDTWAIN') + DLLName;
 
     WriteLn('Loading ', DLLName, '...');
 
@@ -133,7 +134,6 @@ begin
                            DTWAIN_TCHARPTR(DTWAIN_TSTRING('Select Source')), 0, 0,
                            DTWAIN_DLG_CENTER_CURRENT_MONITOR Or
                            DTWAIN_DLG_SORTNAMES Or DTWAIN_DLG_HIGHLIGHTFIRST);
-
         if SelectedSource <> 0 then
         begin
           {$IFDEF DTWAIN_DYNAMIC}
@@ -158,23 +158,30 @@ begin
            begin
               { didn't work }
             WriteLn('TWAIN Acquisition Failed!')
-          end
-          else
-          begin
+           end
+           else
+           begin
               PageCount := DTWAIN_GetFileSavePageCount(SelectedSource);
               if (PageCount = 0) then
               begin
                 { user canceled or no page acquired }
                 WriteLn('User canceled acquisition');
               end
-          end;
+           end;
           finally
             DTWAIN_EnableMsgNotify(0);
             DTWAIN_SetCallback64(nil, 0);
           end;
         end
         else
+        begin
           WriteLn('No source selected.');
+          ErrStatus := DTWAIN_GetLastError();
+          FillChar(Buffer, SizeOf(Buffer), 0);
+          DTWAIN_GetErrorStringW(ErrStatus, @Buffer[0], Length(Buffer));
+          WriteLn(Buffer);
+        end
+
       finally
         DTWAIN_SysDestroy();
         WriteLn('DTWAIN shut down.');
