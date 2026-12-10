@@ -50,12 +50,8 @@ namespace
 
     int SetNotification(bool& notification, DTWAIN_BOOL bSet)
     {
-        if (bSet == 0 || bSet == 1)
-        {
-            notification = (bSet ? true : false);
-            return DTWAIN_NO_ERROR;
-        }
-        return DTWAIN_ERR_INVALID_PARAM;
+        notification = (bSet ? true : false);
+        return DTWAIN_NO_ERROR;
     }
 
     template <typename CallbackType, typename UserType>
