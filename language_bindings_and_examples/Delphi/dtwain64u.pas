@@ -48,6 +48,7 @@ type
   LPTSTR = PWideChar;
   DTWAIN_TSTRING = WideString;
   DTWAIN_TCHARPTR = PWideChar;
+  DTWAIN_TCHAR = WideChar;
   
   LPVOID = Pointer;
   DTWAIN_CALLBACK_PROC = Pointer;

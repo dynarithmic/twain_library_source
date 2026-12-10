@@ -40,15 +40,27 @@ type
 
   PPAnsiChar = ^PAnsiChar;
   PPWideChar = ^PWideChar;
-  PPChar = ^PChar;
 
   LPSTR = PAnsiChar;
   LPCSTR = PAnsiChar;
   LPWSTR = PWideChar;
   LPCWSTR = PWideChar;
-  LPCTSTR = PChar;
-  LPTSTR = PChar;
   
+{$IFDEF DTWAIN_ANSI}
+  LPCTSTR = PAnsiChar;
+  LPTSTR = PAnsiChar;
+  DTWAIN_TSTRING = AnsiString;
+  DTWAIN_TCHARPTR = PAnsiChar;
+  DTWAIN_TCHAR = AnsiChar;
+{$ELSE}
+  LPCTSTR = PWideChar;
+  LPTSTR = PWideChar;
+  DTWAIN_TSTRING = WideString;
+  DTWAIN_TCHARPTR = PWideChar;
+  DTWAIN_TCHAR = WideChar;
+{$ENDIF}
+
+  PPChar = ^DTWAIN_TCHARPTR;
   LPVOID = Pointer;
   DTWAIN_CALLBACK_PROC = Pointer;
   DTWAIN_CALLBACK_PROC64 = Pointer;

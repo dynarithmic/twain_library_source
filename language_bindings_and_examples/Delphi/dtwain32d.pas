@@ -48,6 +48,7 @@ type
   LPTSTR = PAnsiChar;
   DTWAIN_TSTRING = AnsiString;
   DTWAIN_TCHARPTR = PAnsiChar;
+  DTWAIN_TCHAR = AnsiChar;
   
   LPVOID = Pointer;
   DTWAIN_CALLBACK_PROC = Pointer;

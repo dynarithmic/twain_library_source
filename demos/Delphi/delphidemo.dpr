@@ -1,7 +1,8 @@
 program delphidemo;
 
 { Define DTWAIN_DYNAMIC in project options for explicit loading.
-  Otherwise use the architecture-specific Unicode implicit binding. }
+  Otherwise use the architecture-specific implicit binding.
+  Define DTWAIN_ANSI in project options for ANSI; Unicode is the default. }
 
 {$APPTYPE CONSOLE}
 
@@ -13,9 +14,17 @@ uses
   dtwain_dynamic;
 {$ELSE}
   {$IFDEF WIN64}
-  dtwain64u;
+    {$IFDEF DTWAIN_ANSI}
+      dtwain64;
+    {$ELSE}
+      dtwain64u;
+    {$ENDIF}
   {$ELSE}
-  dtwain32u;
+    {$IFDEF DTWAIN_ANSI}
+      dtwain32;
+    {$ELSE}
+      dtwain32u;
+    {$ENDIF}
   {$ENDIF}
 {$ENDIF}
 
@@ -43,7 +52,7 @@ var
                              lParam: LPARAM;
                              UserData: Int64): LRESULT; stdcall;
   var
-    Buffer: array[0..255] of WideChar;
+    Buffer: array[0..255] of DTWAIN_TCHAR;
     NotificationName: string;
   begin
     FillChar(Buffer, SizeOf(Buffer), 0);
@@ -57,7 +66,7 @@ var
       @Buffer[0],
       Length(Buffer));
 
-    NotificationName := string(PWideChar(@Buffer[0]));
+    NotificationName := string(DTWAIN_TCHARPTR(@Buffer[0]));
 
     if NotificationName = '' then
       NotificationName := 'DTWAIN internal notification';
@@ -72,10 +81,15 @@ begin
   try
     {$IFDEF DTWAIN_DYNAMIC}
     {$IFDEF WIN64}
-    DLLName := 'dtwain64u.dll';
+    DLLName := 'dtwain64';
     {$ELSE}
-    DLLName := 'dtwain32u.dll';
+    DLLName := 'dtwain32';
     {$ENDIF}
+
+    {$IFNDEF DTWAIN_ANSI}
+    DLLName := DLLName + 'u';
+    {$ENDIF}
+    DLLName := DLLName + '.dll';
 
     WriteLn('Loading ', DLLName, '...');
 
@@ -91,7 +105,8 @@ begin
 
       try
         InitializeConsole;
-        SelectedSource := DTWAIN_SelectSource2(0, 'Select Source',0,0,
+        SelectedSource := DTWAIN_SelectSource2(0,
+                           DTWAIN_TCHARPTR(DTWAIN_TSTRING('Select Source')), 0, 0,
                            DTWAIN_DLG_CENTER_CURRENT_MONITOR Or
                            DTWAIN_DLG_SORTNAMES Or DTWAIN_DLG_HIGHLIGHTFIRST);
 
@@ -107,7 +122,7 @@ begin
 
           RetCode := DTWAIN_AcquireFile(
                       SelectedSource,    { the Source }
-                      'd:\saved_images\test.bmp',        { File name to save }
+                      DTWAIN_TCHARPTR(DTWAIN_TSTRING('test.bmp')),        { File name to save }
                       DTWAIN_BMP,        { Image format }
                       DTWAIN_USELONGNAME, { File action constants }
                       DTWAIN_PT_DEFAULT, { default pixel type }
