@@ -4,9 +4,11 @@ DTWAIN Version changes
 
 Overview:
 - New: TIFF CCITT RLE and TIFF RLE formats
-- Improved Unicode Resource String Support in ANSI Builds
+- Improved Unicode Resource String Support in ANSI Builds of the DTWAIN DLL.
+- Updated Delphi language bindings to handle dynamic loading of DTWAIN DLL's.
 - Miscellaneous additions and bug fixes:
   - DTWAIN_SetDSMSearchOrder() and DTWAIN_SetDSMSearchOrderEx() directory adjustments
+  - DTWDEMO32U and DTWDEMO64U demo programs displays additional language-specific text
 
 ------------------------------------------------------------------------------------------------------------- 
 ------------------------------------------------------------------------------------------------------------- 
@@ -93,35 +95,48 @@ Details:
 ------------------------------------------------------------------------------------------------------------- 
 
 - Improved Unicode Resource String Support in ANSI Builds
-
   - Select Source Dialog
-
       The TWAIN Select Source dialog displayed when calling any of the following functions now correctly displays Unicode resource text when using the 
       ANSI version of the DTWAIN DLL:
-
 	DTWAIN_SelectSource2()
 	DTWAIN_SelectSource2A()
 	DTWAIN_SelectSource2W()
 
       This improvement allows the dialog's localized captions, labels, and buttons to be displayed correctly in languages such as Japanese, Chinese, 
       and Korean, regardless of the Windows active ANSI code page.
-
       No application code changes are required to take advantage of this dialog improvement.
 
   - Retrieving Unicode Resource Strings
-
       The following functions now correctly retrieve Unicode resource strings when using the ANSI version of the DTWAIN DLL:
 	DTWAIN_GetErrorStringW()
 	DTWAIN_GetResourceStringW()
 
     Applications using the ANSI DTWAIN DLL should explicitly call the W versions of these functions when retrieving foreign language resource strings for 
     Unicode display. The returned strings are encoded in UTF-16 and require no additional character encoding conversion.
-
     These improvements allow applications to take advantage of DTWAIN's foreign language resources without requiring the Unicode version of the DTWAIN DLL.
 
 
 ------------------------------------------------------------------------------------------------------------- 
+
+- Updated Delphi language bindings to handle dynamic loading of DTWAIN DLL's.
+
+  The language binding, dtwain_dynamic.pas, has been added to the list of Delphi language bindings.  The dtwain_dynamic.pas binding allows
+  Delphi programs to dynamically load the DTWAIN DLL at runtime.  Previously, all of the existing interface only allowed implicit loading of the DTWAIN DLLs.
+
+  See the detailed information at the Github page https://github.com/dynarithmic/twain_library/blob/master/demos/Delphi/README.md for more information.
+
 ------------------------------------------------------------------------------------------------------------- 
+
+- Miscellaneous additions and bug fixes:
+
+  - DTWAIN_SetDSMSearchOrder() and DTWAIN_SetDSMSearchOrderEx() directory adjustments.
+      - If a directory is specified with a missing ending backslash, these functions will correctly add the missing backslash
+        when determining the file path.  
+     
+  - DTWDEMO32U and DTWDEMO64U demo programs displays additional language-specific text.
+      - For some dialog boxes with message information, the text within the dialog is now in the 
+        foreign language chosen by the user (see the "Language" menu selection in the demo program).
+
 
 
 5.10.1
