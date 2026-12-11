@@ -808,7 +808,7 @@ namespace dynarithmic
     // Only works for english language
     bool LoadLanguageResourceFromRC()
     {
-        const char* lang = "english";
+        const char* lang = "<english>";
         auto& allLanguages = CTL_StaticData::GetAllLanguagesResourceMap();
 
         // Search for language already loaded
