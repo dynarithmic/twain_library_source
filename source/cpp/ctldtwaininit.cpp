@@ -708,9 +708,6 @@ namespace dynarithmic
                     // Initialize the enumerator factory
                     pHandlePtr->m_ArrayFactory = std::make_shared<CTL_ArrayFactory>();
 
-                    // Initialize the resource registry
-                    pHandle->InitializeResourceRegistry();
-
                     // Load customized resources from INI
                     LoadCustomResourcesFromIni(pHandle, true);
 

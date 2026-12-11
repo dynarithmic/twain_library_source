@@ -127,20 +127,13 @@ void CTL_TwainDLLHandle::RemoveAllPDFTextElements()
     guidMap.Clear();
 }
 
-void CTL_TwainDLLHandle::InitializeResourceRegistry()
-{
-    auto default_values = GetLangResourceNames();
-    m_ResourceRegistry.clear();
-    for (size_t i = 0; i < default_values.size(); ++i)
-        m_ResourceRegistry.insert({ default_values[i], filesys::exists(GetResourceFileNameA(default_values[i].c_str(), DTWAINLANGRESOURCEFILE)) });
-    }
-
 std::pair<CTL_ResourceRegistryMap::iterator, bool> CTL_TwainDLLHandle::AddResourceToRegistry(LPCSTR pLangDLL, bool bClear)
 {
+    bool fileExists = filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE));
     if (bClear)
     {
         m_ResourceRegistry.erase(pLangDLL);
-        return m_ResourceRegistry.insert({ pLangDLL, filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE)) });
+        return m_ResourceRegistry.insert({ pLangDLL, fileExists });
     }
     auto iter = m_ResourceRegistry.find(pLangDLL);
     if (iter != m_ResourceRegistry.end())
@@ -148,12 +141,12 @@ std::pair<CTL_ResourceRegistryMap::iterator, bool> CTL_TwainDLLHandle::AddResour
         if (!iter->second)
         {
 		    // Check if resource file exists
-            iter->second = filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE));
+            iter->second = fileExists;
         }
         return { iter, true };
     }
     // This is a new resource that may not have shown up in the "official" list of resources
-    return m_ResourceRegistry.insert({ pLangDLL, filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE)) });
+    return m_ResourceRegistry.insert({ pLangDLL, fileExists });
 }
 
 bool CTL_TwainDLLHandle::RemoveResourceFromRegistry(LPCSTR pLanguage)

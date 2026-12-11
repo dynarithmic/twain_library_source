@@ -72,7 +72,6 @@ namespace dynarithmic
             void    RemoveAllSourceCapInfo();
             void    RemoveAllSourceMaps();
             void    RemoveAllPDFTextElements();
-            void    InitializeResourceRegistry();
             std::pair<CTL_ResourceRegistryMap::iterator, bool> AddResourceToRegistry(LPCSTR pLangDLL, bool bClear);
             bool RemoveResourceFromRegistry(LPCSTR pLanguage);
             CTL_ResourceRegistryMap& GetResourceRegistry() { return m_ResourceRegistry; }

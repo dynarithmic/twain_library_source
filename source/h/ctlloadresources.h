@@ -31,7 +31,6 @@
 #define DTWAINLANGRESOURCEFILE _T("twainresourcestrings_")
 #define DTWAINRESOURCEINFOFILE _T("twaininfo.txt")
 #define DTWAINLANGRESOURCENAMESFILE  _T("twainlanguage.txt")
-#define DTWAINCUSTOMRESOURCESFILE _T("twaincustomresources_")
 
 namespace dynarithmic
 {
