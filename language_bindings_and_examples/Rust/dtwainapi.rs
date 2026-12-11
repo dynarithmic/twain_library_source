@@ -1272,6 +1272,9 @@ type DtwainsysinitializeFunc = unsafe extern "system" fn() -> *mut c_void;
 type DtwainsysinitializenoblockingFunc = unsafe extern "system" fn() -> *mut c_void;
 type DtwainsysinitializenoblockingexFunc = unsafe extern "system" fn(i32) -> *mut c_void;
 type DtwaintestgetcapFunc = unsafe extern "system" fn(*mut c_void,i32) -> *mut c_void;
+type DtwainunloadcustomstringresourcesFunc = unsafe extern "system" fn(*const u16) -> i32;
+type DtwainunloadcustomstringresourcesaFunc = unsafe extern "system" fn(*const c_char) -> i32;
+type DtwainunloadcustomstringresourceswFunc = unsafe extern "system" fn(*const u16) -> i32;
 type DtwainunlockmemoryFunc = unsafe extern "system" fn(*mut c_void) -> i32;
 type DtwainunlockmemoryexFunc = unsafe extern "system" fn(*mut c_void) -> i32;
 type DtwainupdatecurrentacquiredimageFunc = unsafe extern "system" fn(*mut c_void,*mut c_void) -> i32;
@@ -2465,6 +2468,9 @@ pub struct DTwainAPI<'a>
     DTWAIN_SysInitializeNoBlockingFunc: Symbol<'a, DtwainsysinitializenoblockingFunc>,
     DTWAIN_SysInitializeNoBlockingExFunc: Symbol<'a, DtwainsysinitializenoblockingexFunc>,
     DTWAIN_TestGetCapFunc: Symbol<'a, DtwaintestgetcapFunc>,
+    DTWAIN_UnloadCustomStringResourcesFunc: Symbol<'a, DtwainunloadcustomstringresourcesFunc>,
+    DTWAIN_UnloadCustomStringResourcesAFunc: Symbol<'a, DtwainunloadcustomstringresourcesaFunc>,
+    DTWAIN_UnloadCustomStringResourcesWFunc: Symbol<'a, DtwainunloadcustomstringresourceswFunc>,
     DTWAIN_UnlockMemoryFunc: Symbol<'a, DtwainunlockmemoryFunc>,
     DTWAIN_UnlockMemoryExFunc: Symbol<'a, DtwainunlockmemoryexFunc>,
     DTWAIN_UpdateCurrentAcquiredImageFunc: Symbol<'a, DtwainupdatecurrentacquiredimageFunc>,
@@ -3226,6 +3232,8 @@ impl<'a> DTwainAPI<'a>
     pub const DTWAIN_ERR_JXL_ALREADYLOADED: i32 = -1095;
     pub const DTWAIN_ERR_INVALID_PATH: i32 = -1096;
     pub const DTWAIN_ERR_REGISTERWINDOWMESSAGE: i32 = -1097;
+    pub const DTWAIN_ERR_LANGRESOURCEINUSE: i32 = -1098;
+    pub const DTWAIN_ERR_LANGRESOURCENOTLOADED: i32 = -1099;
     pub const TWAIN_ERR_LOW_MEMORY: i32 = -1100;
     pub const TWAIN_ERR_FALSE_ALARM: i32 = -1101;
     pub const TWAIN_ERR_BUMMER: i32 = -1102;
@@ -3368,6 +3376,10 @@ impl<'a> DTwainAPI<'a>
     pub const DTWAIN_ERR_SETCAP_FAILED: i32 = -2506;
     pub const DTWAIN_ERR_CAP_INVALIDSTATE: i32 = -2507;
     pub const DTWAIN_ERR_GETCAP_FAILED: i32 = -2508;
+    pub const DTWAIN_ERR_LANGRESOURCE_FILEOPEN: i32 = -2509;
+    pub const DTWAIN_ERR_IMAGEPAGESAVE: i32 = -2510;
+    pub const DTWAIN_ERR_IMAGEFILESAVE: i32 = -2511;
+    pub const DTWAIN_ERR_NOBARCODESFOUND: i32 = -2512;
     pub const DTWAIN_DE_CHKAUTOCAPTURE: i32 = 1;
     pub const DTWAIN_DE_CHKBATTERY: i32 = 2;
     pub const DTWAIN_DE_CHKDEVICEONLINE: i32 = 4;
@@ -4171,6 +4183,12 @@ impl<'a> DTwainAPI<'a>
     pub const DTWAIN_COMPONENT_JPEGXL: i32 = 1;
     pub const DTWAIN_COMPONENT_RESOURCES: i32 = 2;
     pub const DTWAIN_COMPONENT_TRANSYMOCR: i32 = 3;
+    pub const DTWAIN_RESOURCE_ERROR_TEXT: i32 = 3016;
+    pub const DTWAIN_RESOURCE_SUCCESS_TEXT: i32 = 10008;
+    pub const DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT: i32 = 10009;
+    pub const DTWAIN_RESOURCE_INFORMATION_TEXT: i32 = 10010;
+    pub const DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT: i32 = 10011;
+    pub const DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT: i32 = 10012;
 
     pub fn new(library: &'a Library) -> Result<Self, Box<dyn std::error::Error>>
     {
@@ -5361,6 +5379,9 @@ impl<'a> DTwainAPI<'a>
         let DTWAIN_SysInitializeNoBlocking: Symbol<DtwainsysinitializenoblockingFunc> = unsafe { library.get(b"DTWAIN_SysInitializeNoBlocking")? };
         let DTWAIN_SysInitializeNoBlockingEx: Symbol<DtwainsysinitializenoblockingexFunc> = unsafe { library.get(b"DTWAIN_SysInitializeNoBlockingEx")? };
         let DTWAIN_TestGetCap: Symbol<DtwaintestgetcapFunc> = unsafe { library.get(b"DTWAIN_TestGetCap")? };
+        let DTWAIN_UnloadCustomStringResources: Symbol<DtwainunloadcustomstringresourcesFunc> = unsafe { library.get(b"DTWAIN_UnloadCustomStringResources")? };
+        let DTWAIN_UnloadCustomStringResourcesA: Symbol<DtwainunloadcustomstringresourcesaFunc> = unsafe { library.get(b"DTWAIN_UnloadCustomStringResourcesA")? };
+        let DTWAIN_UnloadCustomStringResourcesW: Symbol<DtwainunloadcustomstringresourceswFunc> = unsafe { library.get(b"DTWAIN_UnloadCustomStringResourcesW")? };
         let DTWAIN_UnlockMemory: Symbol<DtwainunlockmemoryFunc> = unsafe { library.get(b"DTWAIN_UnlockMemory")? };
         let DTWAIN_UnlockMemoryEx: Symbol<DtwainunlockmemoryexFunc> = unsafe { library.get(b"DTWAIN_UnlockMemoryEx")? };
         let DTWAIN_UpdateCurrentAcquiredImage: Symbol<DtwainupdatecurrentacquiredimageFunc> = unsafe { library.get(b"DTWAIN_UpdateCurrentAcquiredImage")? };
@@ -6553,6 +6574,9 @@ impl<'a> DTwainAPI<'a>
             DTWAIN_SysInitializeNoBlockingFunc: DTWAIN_SysInitializeNoBlocking,
             DTWAIN_SysInitializeNoBlockingExFunc: DTWAIN_SysInitializeNoBlockingEx,
             DTWAIN_TestGetCapFunc: DTWAIN_TestGetCap,
+            DTWAIN_UnloadCustomStringResourcesFunc: DTWAIN_UnloadCustomStringResources,
+            DTWAIN_UnloadCustomStringResourcesAFunc: DTWAIN_UnloadCustomStringResourcesA,
+            DTWAIN_UnloadCustomStringResourcesWFunc: DTWAIN_UnloadCustomStringResourcesW,
             DTWAIN_UnlockMemoryFunc: DTWAIN_UnlockMemory,
             DTWAIN_UnlockMemoryExFunc: DTWAIN_UnlockMemoryEx,
             DTWAIN_UpdateCurrentAcquiredImageFunc: DTWAIN_UpdateCurrentAcquiredImage,
@@ -9929,28 +9953,28 @@ impl<'a> DTwainAPI<'a>
         unsafe { return (self.DTWAIN_IsWindowMsgNotifyEnabledFunc)();  }
     }
 
-    pub fn DTWAIN_LoadCustomStringResources(&self, sLangDLL: *const u16) -> i32 {
-        unsafe { return (self.DTWAIN_LoadCustomStringResourcesFunc)(sLangDLL);  }
+    pub fn DTWAIN_LoadCustomStringResources(&self, sLanguage: *const u16) -> i32 {
+        unsafe { return (self.DTWAIN_LoadCustomStringResourcesFunc)(sLanguage);  }
     }
 
-    pub fn DTWAIN_LoadCustomStringResourcesA(&self, sLangDLL: *const c_char) -> i32 {
-        unsafe { return (self.DTWAIN_LoadCustomStringResourcesAFunc)(sLangDLL);  }
+    pub fn DTWAIN_LoadCustomStringResourcesA(&self, sLanguage: *const c_char) -> i32 {
+        unsafe { return (self.DTWAIN_LoadCustomStringResourcesAFunc)(sLanguage);  }
     }
 
-    pub fn DTWAIN_LoadCustomStringResourcesEx(&self, sLangDLL: *const u16, bClear: i32) -> i32 {
-        unsafe { return (self.DTWAIN_LoadCustomStringResourcesExFunc)(sLangDLL, bClear);  }
+    pub fn DTWAIN_LoadCustomStringResourcesEx(&self, sLanguage: *const u16, bClear: i32) -> i32 {
+        unsafe { return (self.DTWAIN_LoadCustomStringResourcesExFunc)(sLanguage, bClear);  }
     }
 
-    pub fn DTWAIN_LoadCustomStringResourcesExA(&self, sLangDLL: *const c_char, bClear: i32) -> i32 {
-        unsafe { return (self.DTWAIN_LoadCustomStringResourcesExAFunc)(sLangDLL, bClear);  }
+    pub fn DTWAIN_LoadCustomStringResourcesExA(&self, sLanguage: *const c_char, bClear: i32) -> i32 {
+        unsafe { return (self.DTWAIN_LoadCustomStringResourcesExAFunc)(sLanguage, bClear);  }
     }
 
-    pub fn DTWAIN_LoadCustomStringResourcesExW(&self, sLangDLL: *const u16, bClear: i32) -> i32 {
-        unsafe { return (self.DTWAIN_LoadCustomStringResourcesExWFunc)(sLangDLL, bClear);  }
+    pub fn DTWAIN_LoadCustomStringResourcesExW(&self, sLanguage: *const u16, bClear: i32) -> i32 {
+        unsafe { return (self.DTWAIN_LoadCustomStringResourcesExWFunc)(sLanguage, bClear);  }
     }
 
-    pub fn DTWAIN_LoadCustomStringResourcesW(&self, sLangDLL: *const u16) -> i32 {
-        unsafe { return (self.DTWAIN_LoadCustomStringResourcesWFunc)(sLangDLL);  }
+    pub fn DTWAIN_LoadCustomStringResourcesW(&self, sLanguage: *const u16) -> i32 {
+        unsafe { return (self.DTWAIN_LoadCustomStringResourcesWFunc)(sLanguage);  }
     }
 
     pub fn DTWAIN_LoadLanguageResource(&self, nLanguage: i32) -> i32 {
@@ -11307,6 +11331,18 @@ impl<'a> DTwainAPI<'a>
 
     pub fn DTWAIN_TestGetCap(&self, Source: *mut c_void, lCapability: i32) -> *mut c_void {
         unsafe { return (self.DTWAIN_TestGetCapFunc)(Source, lCapability);  }
+    }
+
+    pub fn DTWAIN_UnloadCustomStringResources(&self, sLanguage: *const u16) -> i32 {
+        unsafe { return (self.DTWAIN_UnloadCustomStringResourcesFunc)(sLanguage);  }
+    }
+
+    pub fn DTWAIN_UnloadCustomStringResourcesA(&self, sLanguage: *const c_char) -> i32 {
+        unsafe { return (self.DTWAIN_UnloadCustomStringResourcesAFunc)(sLanguage);  }
+    }
+
+    pub fn DTWAIN_UnloadCustomStringResourcesW(&self, sLanguage: *const u16) -> i32 {
+        unsafe { return (self.DTWAIN_UnloadCustomStringResourcesWFunc)(sLanguage);  }
     }
 
     pub fn DTWAIN_UnlockMemory(&self, h: *mut c_void) -> i32 {

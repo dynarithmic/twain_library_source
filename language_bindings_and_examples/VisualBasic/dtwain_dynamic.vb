@@ -1014,6 +1014,8 @@ Namespace Dynarithmic
         Public Const DTWAIN_ERR_JXL_ALREADYLOADED As Integer = (-1095)
         Public Const DTWAIN_ERR_INVALID_PATH As Integer = (-1096)
         Public Const DTWAIN_ERR_REGISTERWINDOWMESSAGE As Integer = (-1097)
+        Public Const DTWAIN_ERR_LANGRESOURCEINUSE As Integer = (-1098)
+        Public Const DTWAIN_ERR_LANGRESOURCENOTLOADED As Integer = (-1099)
         Public Const TWAIN_ERR_LOW_MEMORY As Integer = (-1100)
         Public Const TWAIN_ERR_FALSE_ALARM As Integer = (-1101)
         Public Const TWAIN_ERR_BUMMER As Integer = (-1102)
@@ -1156,6 +1158,10 @@ Namespace Dynarithmic
         Public Const DTWAIN_ERR_SETCAP_FAILED As Integer = (-2506)
         Public Const DTWAIN_ERR_CAP_INVALIDSTATE As Integer = (-2507)
         Public Const DTWAIN_ERR_GETCAP_FAILED As Integer = (-2508)
+        Public Const DTWAIN_ERR_LANGRESOURCE_FILEOPEN As Integer = (-2509)
+        Public Const DTWAIN_ERR_IMAGEPAGESAVE As Integer = (-2510)
+        Public Const DTWAIN_ERR_IMAGEFILESAVE As Integer = (-2511)
+        Public Const DTWAIN_ERR_NOBARCODESFOUND As Integer = (-2512)
         Public Const DTWAIN_DE_CHKAUTOCAPTURE As Integer = 1
         Public Const DTWAIN_DE_CHKBATTERY As Integer = 2
         Public Const DTWAIN_DE_CHKDEVICEONLINE As Integer = 4
@@ -1959,6 +1965,12 @@ Namespace Dynarithmic
         Public Const DTWAIN_COMPONENT_JPEGXL As Integer = 1
         Public Const DTWAIN_COMPONENT_RESOURCES As Integer = 2
         Public Const DTWAIN_COMPONENT_TRANSYMOCR As Integer = 3
+        Public Const DTWAIN_RESOURCE_ERROR_TEXT As Integer = 3016
+        Public Const DTWAIN_RESOURCE_SUCCESS_TEXT As Integer = 10008
+        Public Const DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT As Integer = 10009
+        Public Const DTWAIN_RESOURCE_INFORMATION_TEXT As Integer = 10010
+        Public Const DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT As Integer = 10011
+        Public Const DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT As Integer = 10012
 
         Public Delegate Function DTwainCallback(WParam As IntPtr, LParam As IntPtr, UserData As IntPtr) As IntPtr
         Public Delegate Function DTwainCallback64(WParam As IntPtr, LParam As IntPtr, UserData As IntPtr) As IntPtr
@@ -3900,7 +3912,7 @@ Namespace Dynarithmic
         Private Delegate Function DTWAIN_IsTwainAvailableExDelegate(<MarshalAs(UnmanagedType.LPTStr)> directories As StringBuilder, nMaxLen As Integer) As Integer
         
         <UnmanagedFunctionPointer(CallingConvention.StdCall)>
-        Private Delegate Function DTWAIN_IsTwainMsgDelegate(ByRef pMsg As WinMsg) As Integer
+        Private Delegate Function DTWAIN_IsTwainMsgDelegate(ByRef lpMsg As WinMsg) As Integer
         
         <UnmanagedFunctionPointer(CallingConvention.StdCall)>
         Private Delegate Function DTWAIN_IsUIControllableDelegate(Source As System.IntPtr) As Integer
@@ -3915,10 +3927,10 @@ Namespace Dynarithmic
         Private Delegate Function DTWAIN_IsWindowMsgNotifyEnabledDelegate() As Integer
         
         <UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet:=CharSet.Unicode)>
-        Private Delegate Function DTWAIN_LoadCustomStringResourcesDelegate(sLangDLL As String) As Integer
+        Private Delegate Function DTWAIN_LoadCustomStringResourcesDelegate(sLanguage As String) As Integer
         
         <UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet:=CharSet.Unicode)>
-        Private Delegate Function DTWAIN_LoadCustomStringResourcesExDelegate(sLangDLL As String, bClear As Integer) As Integer
+        Private Delegate Function DTWAIN_LoadCustomStringResourcesExDelegate(sLanguage As String, bClear As Integer) As Integer
         
         <UnmanagedFunctionPointer(CallingConvention.StdCall)>
         Private Delegate Function DTWAIN_LoadLanguageResourceDelegate(nLanguage As Integer) As Integer
@@ -4582,6 +4594,9 @@ Namespace Dynarithmic
         
         <UnmanagedFunctionPointer(CallingConvention.StdCall)>
         Private Delegate Function DTWAIN_TestGetCapDelegate(Source As System.IntPtr, lCapability As Integer) As System.IntPtr
+        
+        <UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet:=CharSet.Unicode)>
+        Private Delegate Function DTWAIN_UnloadCustomStringResourcesDelegate(sLanguage As String) As Integer
         
         <UnmanagedFunctionPointer(CallingConvention.StdCall)>
         Private Delegate Function DTWAIN_UnlockMemoryDelegate(h As System.IntPtr) As Integer
@@ -7166,8 +7181,8 @@ Namespace Dynarithmic
         Return api.DTWAIN_IsTwainAvailableEx(directories, nMaxLen)
         End Function
         
-        Public Function DTWAIN_IsTwainMsg(ByRef pMsg As WinMsg) As Integer
-        Return api.DTWAIN_IsTwainMsg(pMsg)
+        Public Function DTWAIN_IsTwainMsg(ByRef lpMsg As WinMsg) As Integer
+        Return api.DTWAIN_IsTwainMsg(lpMsg)
         End Function
         
         Public Function DTWAIN_IsUIControllable(Source As System.IntPtr) As Integer
@@ -7186,12 +7201,12 @@ Namespace Dynarithmic
         Return api.DTWAIN_IsWindowMsgNotifyEnabled()
         End Function
         
-        Public Function DTWAIN_LoadCustomStringResources(sLangDLL As String) As Integer
-        Return api.DTWAIN_LoadCustomStringResources(sLangDLL)
+        Public Function DTWAIN_LoadCustomStringResources(sLanguage As String) As Integer
+        Return api.DTWAIN_LoadCustomStringResources(sLanguage)
         End Function
         
-        Public Function DTWAIN_LoadCustomStringResourcesEx(sLangDLL As String, bClear As Integer) As Integer
-        Return api.DTWAIN_LoadCustomStringResourcesEx(sLangDLL, bClear)
+        Public Function DTWAIN_LoadCustomStringResourcesEx(sLanguage As String, bClear As Integer) As Integer
+        Return api.DTWAIN_LoadCustomStringResourcesEx(sLanguage, bClear)
         End Function
         
         Public Function DTWAIN_LoadLanguageResource(nLanguage As Integer) As Integer
@@ -8076,6 +8091,10 @@ Namespace Dynarithmic
         
         Public Function DTWAIN_TestGetCap(Source As System.IntPtr, lCapability As Integer) As System.IntPtr
         Return api.DTWAIN_TestGetCap(Source, lCapability)
+        End Function
+        
+        Public Function DTWAIN_UnloadCustomStringResources(sLanguage As String) As Integer
+        Return api.DTWAIN_UnloadCustomStringResources(sLanguage)
         End Function
         
         Public Function DTWAIN_UnlockMemory(h As System.IntPtr) As Integer
@@ -8965,6 +8984,7 @@ Namespace Dynarithmic
             Public DTWAIN_SysInitializeNoBlocking As DTWAIN_SysInitializeNoBlockingDelegate
             Public DTWAIN_SysInitializeNoBlockingEx As DTWAIN_SysInitializeNoBlockingExDelegate
             Public DTWAIN_TestGetCap As DTWAIN_TestGetCapDelegate
+            Public DTWAIN_UnloadCustomStringResources As DTWAIN_UnloadCustomStringResourcesDelegate
             Public DTWAIN_UnlockMemory As DTWAIN_UnlockMemoryDelegate
             Public DTWAIN_UnlockMemoryEx As DTWAIN_UnlockMemoryExDelegate
             Public DTWAIN_UpdateCurrentAcquiredImage As DTWAIN_UpdateCurrentAcquiredImageDelegate

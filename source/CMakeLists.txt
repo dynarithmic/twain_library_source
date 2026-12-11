@@ -596,6 +596,7 @@ set(MAIN_HEADERS
         ${PROJECT_SOURCE_DIR}/h/notimpl.h
         ${PROJECT_SOURCE_DIR}/h/ocrengine/ocrinterface.h
         ${PROJECT_SOURCE_DIR}/h/ocrengine/transym_ocrinterface.h
+        ${PROJECT_SOURCE_DIR}/h/ocrengine/ocrselect.h
         ${PROJECT_SOURCE_DIR}/h/pdflib32/pdfencrypt.h
         ${PROJECT_SOURCE_DIR}/h/pdflib32/pdflib32.h
         ${PROJECT_SOURCE_DIR}/h/sharedlibraryutils.h

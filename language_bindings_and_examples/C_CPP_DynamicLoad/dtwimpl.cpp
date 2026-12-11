@@ -1238,6 +1238,9 @@
     D_SYSINITIALIZENOBLOCKINGFUNC                 DYNDTWAIN_API::DTWAIN_SysInitializeNoBlocking = nullptr;
     D_SYSINITIALIZENOBLOCKINGEXFUNC               DYNDTWAIN_API::DTWAIN_SysInitializeNoBlockingEx = nullptr;
     D_TESTGETCAPFUNC                              DYNDTWAIN_API::DTWAIN_TestGetCap = nullptr;
+    D_UNLOADCUSTOMSTRINGRESOURCESFUNC             DYNDTWAIN_API::DTWAIN_UnloadCustomStringResources = nullptr;
+    D_UNLOADCUSTOMSTRINGRESOURCESAFUNC            DYNDTWAIN_API::DTWAIN_UnloadCustomStringResourcesA = nullptr;
+    D_UNLOADCUSTOMSTRINGRESOURCESWFUNC            DYNDTWAIN_API::DTWAIN_UnloadCustomStringResourcesW = nullptr;
     D_UNLOCKMEMORYFUNC                            DYNDTWAIN_API::DTWAIN_UnlockMemory = nullptr;
     D_UNLOCKMEMORYEXFUNC                          DYNDTWAIN_API::DTWAIN_UnlockMemoryEx = nullptr;
     D_UPDATECURRENTACQUIREDIMAGEFUNC              DYNDTWAIN_API::DTWAIN_UpdateCurrentAcquiredImage = nullptr;
@@ -2516,6 +2519,9 @@ int DYNDTWAIN_API::InitDTWAINInterface(DYNDTWAIN_API*, HMODULE hModule)
           LOADFUNCTIONIMPL(DTWAIN_SysInitializeNoBlocking, hModule)
           LOADFUNCTIONIMPL(DTWAIN_SysInitializeNoBlockingEx, hModule)
           LOADFUNCTIONIMPL(DTWAIN_TestGetCap, hModule)
+          LOADFUNCTIONIMPL(DTWAIN_UnloadCustomStringResources, hModule)
+          LOADFUNCTIONIMPL(DTWAIN_UnloadCustomStringResourcesA, hModule)
+          LOADFUNCTIONIMPL(DTWAIN_UnloadCustomStringResourcesW, hModule)
           LOADFUNCTIONIMPL(DTWAIN_UnlockMemory, hModule)
           LOADFUNCTIONIMPL(DTWAIN_UnlockMemoryEx, hModule)
           LOADFUNCTIONIMPL(DTWAIN_UpdateCurrentAcquiredImage, hModule)

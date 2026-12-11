@@ -847,6 +847,8 @@ Class DTWAINAPI
     Public Const DTWAIN_ERR_JXL_ALREADYLOADED As Integer = (-1095)
     Public Const DTWAIN_ERR_INVALID_PATH As Integer = (-1096)
     Public Const DTWAIN_ERR_REGISTERWINDOWMESSAGE As Integer = (-1097)
+    Public Const DTWAIN_ERR_LANGRESOURCEINUSE As Integer = (-1098)
+    Public Const DTWAIN_ERR_LANGRESOURCENOTLOADED As Integer = (-1099)
     Public Const TWAIN_ERR_LOW_MEMORY As Integer = (-1100)
     Public Const TWAIN_ERR_FALSE_ALARM As Integer = (-1101)
     Public Const TWAIN_ERR_BUMMER As Integer = (-1102)
@@ -989,6 +991,10 @@ Class DTWAINAPI
     Public Const DTWAIN_ERR_SETCAP_FAILED As Integer = (-2506)
     Public Const DTWAIN_ERR_CAP_INVALIDSTATE As Integer = (-2507)
     Public Const DTWAIN_ERR_GETCAP_FAILED As Integer = (-2508)
+    Public Const DTWAIN_ERR_LANGRESOURCE_FILEOPEN As Integer = (-2509)
+    Public Const DTWAIN_ERR_IMAGEPAGESAVE As Integer = (-2510)
+    Public Const DTWAIN_ERR_IMAGEFILESAVE As Integer = (-2511)
+    Public Const DTWAIN_ERR_NOBARCODESFOUND As Integer = (-2512)
     Public Const DTWAIN_DE_CHKAUTOCAPTURE As Integer = 1
     Public Const DTWAIN_DE_CHKBATTERY As Integer = 2
     Public Const DTWAIN_DE_CHKDEVICEONLINE As Integer = 4
@@ -1792,6 +1798,12 @@ Class DTWAINAPI
     Public Const DTWAIN_COMPONENT_JPEGXL As Integer = 1
     Public Const DTWAIN_COMPONENT_RESOURCES As Integer = 2
     Public Const DTWAIN_COMPONENT_TRANSYMOCR As Integer = 3
+    Public Const DTWAIN_RESOURCE_ERROR_TEXT As Integer = 3016
+    Public Const DTWAIN_RESOURCE_SUCCESS_TEXT As Integer = 10008
+    Public Const DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT As Integer = 10009
+    Public Const DTWAIN_RESOURCE_INFORMATION_TEXT As Integer = 10010
+    Public Const DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT As Integer = 10011
+    Public Const DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT As Integer = 10012
 
     Public Delegate Function DTwainCallback(WParam As IntPtr, LParam As IntPtr, UserData As IntPtr) As IntPtr
     Public Delegate Function DTwainCallback64(WParam As IntPtr, LParam As IntPtr, UserData As IntPtr) As IntPtr
@@ -2445,13 +2457,13 @@ Class DTWAINAPI
     Public Declare Function DTWAIN_IsThumbnailSupported Lib "dtwain64.dll" (Source As System.IntPtr) As Integer
     Public Declare Function DTWAIN_IsTwainAvailable Lib "dtwain64.dll" () As Integer
     Public Declare Ansi Function DTWAIN_IsTwainAvailableEx Lib "dtwain64.dll" (<MarshalAs(UnmanagedType.LPStr)> directories As StringBuilder, nMaxLen As Integer) As Integer
-    Public Declare Function DTWAIN_IsTwainMsg Lib "dtwain64.dll" (ByRef pMsg As WinMsg) As Integer
+    Public Declare Function DTWAIN_IsTwainMsg Lib "dtwain64.dll" (ByRef lpMsg As WinMsg) As Integer
     Public Declare Function DTWAIN_IsUIControllable Lib "dtwain64.dll" (Source As System.IntPtr) As Integer
     Public Declare Function DTWAIN_IsUIEnabled Lib "dtwain64.dll" (Source As System.IntPtr) As Integer
     Public Declare Function DTWAIN_IsUIOnlySupported Lib "dtwain64.dll" (Source As System.IntPtr) As Integer
     Public Declare Function DTWAIN_IsWindowMsgNotifyEnabled Lib "dtwain64.dll" () As Integer
-    Public Declare Ansi Function DTWAIN_LoadCustomStringResources Lib "dtwain64.dll" (sLangDLL As String) As Integer
-    Public Declare Ansi Function DTWAIN_LoadCustomStringResourcesEx Lib "dtwain64.dll" (sLangDLL As String, bClear As Integer) As Integer
+    Public Declare Ansi Function DTWAIN_LoadCustomStringResources Lib "dtwain64.dll" (sLanguage As String) As Integer
+    Public Declare Ansi Function DTWAIN_LoadCustomStringResourcesEx Lib "dtwain64.dll" (sLanguage As String, bClear As Integer) As Integer
     Public Declare Function DTWAIN_LoadLanguageResource Lib "dtwain64.dll" (nLanguage As Integer) As Integer
     Public Declare Function DTWAIN_LockMemory Lib "dtwain64.dll" (h As System.IntPtr) As System.IntPtr
     Public Declare Function DTWAIN_LockMemoryEx Lib "dtwain64.dll" (h As System.IntPtr) As System.IntPtr
@@ -2673,6 +2685,7 @@ Class DTWAINAPI
     Public Declare Function DTWAIN_SysInitializeNoBlocking Lib "dtwain64.dll" () As System.IntPtr
     Public Declare Function DTWAIN_SysInitializeNoBlockingEx Lib "dtwain64.dll" (bCreateLogFile As Integer) As System.IntPtr
     Public Declare Function DTWAIN_TestGetCap Lib "dtwain64.dll" (Source As System.IntPtr, lCapability As Integer) As System.IntPtr
+    Public Declare Ansi Function DTWAIN_UnloadCustomStringResources Lib "dtwain64.dll" (sLanguage As String) As Integer
     Public Declare Function DTWAIN_UnlockMemory Lib "dtwain64.dll" (h As System.IntPtr) As Integer
     Public Declare Function DTWAIN_UnlockMemoryEx Lib "dtwain64.dll" (h As System.IntPtr) As Integer
     Public Declare Function DTWAIN_UpdateCurrentAcquiredImage Lib "dtwain64.dll" (Source As System.IntPtr, hNewDib As System.IntPtr) As Integer

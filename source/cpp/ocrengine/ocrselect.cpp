@@ -23,6 +23,8 @@
 #include "errorcheck.h"
 #include "sourceselectopts.h"
 #include "dtwainx.h"
+#include "ocrselect.h"
+#include "ctlsourceselect.h"
 
 #ifdef _MSC_VER
     #pragma warning (disable:4505)
@@ -84,7 +86,21 @@ namespace
             return DTWAIN_SelectOCREngineByName(OCRName.c_str());
         return nullptr;
     }
+}
 
+namespace dynarithmic
+{
+    DTWAIN_OCRENGINE SelectOCREngine2Internal(CTL_TwainDLLHandle* pHandle, int resourceID, HWND hWndParent,
+                                                LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
+    {
+        SourceSelectionOptions opts(SELECTSOURCE, IDS_SELECT_OCRENGINE_TEXT,
+                            nullptr,
+                            nullptr,
+                            szTitle,
+                            xPos, yPos, nullptr, nullptr, nullptr, nOptions);
+        const DTWAIN_OCRENGINE Engine = SelectOCREngine(pHandle, opts);
+        return Engine;
+    }
 }
 
 extern "C"
@@ -164,13 +180,12 @@ extern "C"
         int errCode = errorCode;
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return errCode != DTWAIN_NO_ERROR; }, errCode, FALSE, FUNC_MACRO);
 
-        SourceSelectionOptions opts(SELECTSOURCE, IDS_SELECT_OCRENGINE_TEXT,
-                                    nullptr,
-                                    hWndParent,
-                                    szTitle,
-                                    xPos, yPos, nullptr, nullptr, nullptr, nOptions);
-        auto retVal = SelectOCREngine(pHandle, opts);
-        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+    #ifdef _UNICODE
+        const DTWAIN_SOURCE Source = DTWAIN_SelectOCREngine2W(hWndParent, szTitle, xPos, yPos, nOptions);
+    #else
+        const DTWAIN_SOURCE Source = DTWAIN_SelectOCREngine2A(hWndParent, szTitle, xPos, yPos, nOptions);
+    #endif
+        LOG_FUNC_EXIT_NONAME_PARAMS(Source)
         CATCH_BLOCK(nullptr)
     }
 
@@ -184,6 +199,7 @@ extern "C"
                                                             LONG nOptions)
     {
         LOG_FUNC_ENTRY_PARAMS((hWndParent, szTitle, xPos, yPos, nOptions))
+#if 0
         auto [pHandle, pEngine, errorCode] = VerifyOCRHandles();
         int errCode = errorCode;
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return errCode != DTWAIN_NO_ERROR; }, errCode, FALSE, FUNC_MACRO);
@@ -196,6 +212,8 @@ extern "C"
 
         auto retVal = SelectOCREngine(pHandle, opts);
         LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+#endif
+        LOG_FUNC_EXIT_NONAME_PARAMS(nullptr)
         CATCH_BLOCK(nullptr)
     }
 }

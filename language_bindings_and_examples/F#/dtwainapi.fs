@@ -903,6 +903,8 @@ module TwainAPI =
     let public DTWAIN_ERR_JXL_ALREADYLOADED = (-1095)
     let public DTWAIN_ERR_INVALID_PATH = (-1096)
     let public DTWAIN_ERR_REGISTERWINDOWMESSAGE = (-1097)
+    let public DTWAIN_ERR_LANGRESOURCEINUSE = (-1098)
+    let public DTWAIN_ERR_LANGRESOURCENOTLOADED = (-1099)
     let public TWAIN_ERR_LOW_MEMORY = (-1100)
     let public TWAIN_ERR_FALSE_ALARM = (-1101)
     let public TWAIN_ERR_BUMMER = (-1102)
@@ -1045,6 +1047,10 @@ module TwainAPI =
     let public DTWAIN_ERR_SETCAP_FAILED = (-2506)
     let public DTWAIN_ERR_CAP_INVALIDSTATE = (-2507)
     let public DTWAIN_ERR_GETCAP_FAILED = (-2508)
+    let public DTWAIN_ERR_LANGRESOURCE_FILEOPEN = (-2509)
+    let public DTWAIN_ERR_IMAGEPAGESAVE = (-2510)
+    let public DTWAIN_ERR_IMAGEFILESAVE = (-2511)
+    let public DTWAIN_ERR_NOBARCODESFOUND = (-2512)
     let public DTWAIN_DE_CHKAUTOCAPTURE = 1
     let public DTWAIN_DE_CHKBATTERY = 2
     let public DTWAIN_DE_CHKDEVICEONLINE = 4
@@ -1848,6 +1854,12 @@ module TwainAPI =
     let public DTWAIN_COMPONENT_JPEGXL = 1
     let public DTWAIN_COMPONENT_RESOURCES = 2
     let public DTWAIN_COMPONENT_TRANSYMOCR = 3
+    let public DTWAIN_RESOURCE_ERROR_TEXT = 3016
+    let public DTWAIN_RESOURCE_SUCCESS_TEXT = 10008
+    let public DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT = 10009
+    let public DTWAIN_RESOURCE_INFORMATION_TEXT = 10010
+    let public DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT = 10011
+    let public DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT = 10012
 
     // Public state exposed after successful Load
     let mutable private IsLoaded = false
@@ -4512,6 +4524,9 @@ module TwainAPI =
     [<UnmanagedFunctionPointer(CallingConvention.StdCall )>]
     type DTWAIN_TestGetCapDelegate = delegate of DTWAIN_SOURCE * LONG -> DTWAIN_ARRAY
 
+    [<UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)>]
+    type DTWAIN_UnloadCustomStringResourcesDelegate = delegate of string -> DTWAIN_BOOL
+
     [<UnmanagedFunctionPointer(CallingConvention.StdCall )>]
     type DTWAIN_UnlockMemoryDelegate = delegate of HANDLE -> DTWAIN_BOOL
 
@@ -5390,6 +5405,7 @@ module TwainAPI =
     let private SysInitializeNoBlocking = lazy (DynamicDll.Bind "DTWAIN_SysInitializeNoBlocking" : DTWAIN_SysInitializeNoBlockingDelegate)
     let private SysInitializeNoBlockingEx = lazy (DynamicDll.Bind "DTWAIN_SysInitializeNoBlockingEx" : DTWAIN_SysInitializeNoBlockingExDelegate)
     let private TestGetCap = lazy (DynamicDll.Bind "DTWAIN_TestGetCap" : DTWAIN_TestGetCapDelegate)
+    let private UnloadCustomStringResources = lazy (DynamicDll.Bind "DTWAIN_UnloadCustomStringResources" : DTWAIN_UnloadCustomStringResourcesDelegate)
     let private UnlockMemory = lazy (DynamicDll.Bind "DTWAIN_UnlockMemory" : DTWAIN_UnlockMemoryDelegate)
     let private UnlockMemoryEx = lazy (DynamicDll.Bind "DTWAIN_UnlockMemoryEx" : DTWAIN_UnlockMemoryExDelegate)
     let private UpdateCurrentAcquiredImage = lazy (DynamicDll.Bind "DTWAIN_UpdateCurrentAcquiredImage" : DTWAIN_UpdateCurrentAcquiredImageDelegate)
@@ -7994,9 +8010,9 @@ module TwainAPI =
         if not IsLoaded then failwith "Call TwainAPI.Load first"
         IsTwainAvailableEx.Value.Invoke(directories, nmaxlen)
 
-    let DTWAIN_IsTwainMsg (pmsg: MSG byref) : DTWAIN_BOOL =
+    let DTWAIN_IsTwainMsg (lpmsg: MSG byref) : DTWAIN_BOOL =
         if not IsLoaded then failwith "Call TwainAPI.Load first"
-        IsTwainMsg.Value.Invoke(&pmsg)
+        IsTwainMsg.Value.Invoke(&lpmsg)
 
     let DTWAIN_IsUIControllable (source: DTWAIN_SOURCE) : DTWAIN_BOOL =
         if not IsLoaded then failwith "Call TwainAPI.Load first"
@@ -8014,13 +8030,13 @@ module TwainAPI =
         if not IsLoaded then failwith "Call TwainAPI.Load first"
         IsWindowMsgNotifyEnabled.Value.Invoke()
 
-    let DTWAIN_LoadCustomStringResources (slangdll: string) : DTWAIN_BOOL =
+    let DTWAIN_LoadCustomStringResources (slanguage: string) : DTWAIN_BOOL =
         if not IsLoaded then failwith "Call TwainAPI.Load first"
-        LoadCustomStringResources.Value.Invoke(slangdll)
+        LoadCustomStringResources.Value.Invoke(slanguage)
 
-    let DTWAIN_LoadCustomStringResourcesEx (slangdll: string) (bclear: DTWAIN_BOOL) : DTWAIN_BOOL =
+    let DTWAIN_LoadCustomStringResourcesEx (slanguage: string) (bclear: DTWAIN_BOOL) : DTWAIN_BOOL =
         if not IsLoaded then failwith "Call TwainAPI.Load first"
-        LoadCustomStringResourcesEx.Value.Invoke(slangdll, bclear)
+        LoadCustomStringResourcesEx.Value.Invoke(slanguage, bclear)
 
     let DTWAIN_LoadLanguageResource (nlanguage: LONG) : DTWAIN_BOOL =
         if not IsLoaded then failwith "Call TwainAPI.Load first"
@@ -8881,6 +8897,10 @@ module TwainAPI =
     let DTWAIN_TestGetCap (source: DTWAIN_SOURCE) (lcapability: LONG) : DTWAIN_ARRAY =
         if not IsLoaded then failwith "Call TwainAPI.Load first"
         TestGetCap.Value.Invoke(source, lcapability)
+
+    let DTWAIN_UnloadCustomStringResources (slanguage: string) : DTWAIN_BOOL =
+        if not IsLoaded then failwith "Call TwainAPI.Load first"
+        UnloadCustomStringResources.Value.Invoke(slanguage)
 
     let DTWAIN_UnlockMemory (h: HANDLE) : DTWAIN_BOOL =
         if not IsLoaded then failwith "Call TwainAPI.Load first"

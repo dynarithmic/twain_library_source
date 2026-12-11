@@ -44,7 +44,7 @@ namespace dynarithmic
 {
     struct CTL_GeneralResourceInfo
     {
-        CTL_StringType sResourceName;
+        std::string sResourceName;
         bool bIsFromRC = false;
     };
 
@@ -89,6 +89,7 @@ namespace dynarithmic
                INI_IMAGELIBRARY_KEY,
                INI_JXLPATH_ITEM,
                INI_TRANSYMPATH_ITEM,
+               INI_RESOURCEPATH_ITEM,
                LASTINIENTRY };
 
         std::array<std::pair<int, std::string_view>, LASTINIENTRY> s_aINIKeys;
@@ -114,6 +115,7 @@ namespace dynarithmic
         CTL_PDFMediaMap          s_PDFMediaMap;
         CTL_TwainConstantsMap s_TwainConstantsMap;
         CTL_StringType           s_strResourcePath;  // path to the DTWAIN resource strings
+        CTL_StringType           s_strPersistentResourcePath;
         CTL_StringType           s_DLLPath;
         CTL_StringType           s_DLLParentPath;
         CTL_StringType           s_sINIPath;
@@ -193,6 +195,8 @@ namespace dynarithmic
             tempStruct.s_StartupDSMSearchOrder = static_struct.s_StartupDSMSearchOrder;
             tempStruct.s_StartupDSMSearchOrderDir = static_struct.s_StartupDSMSearchOrderDir;
             tempStruct.s_SavedSelectSourcePos = static_struct.s_SavedSelectSourcePos;
+            tempStruct.s_strPersistentResourcePath = static_struct.s_strPersistentResourcePath;
+            tempStruct.s_strResourcePath = static_struct.s_strPersistentResourcePath;
             tempStruct.s_EmbeddedResourceStatus = { false, false };
             static_struct = std::move(tempStruct);
         }
@@ -224,6 +228,7 @@ namespace dynarithmic
         static constexpr int GetDATResourceID() { return 8891; }
         static constexpr int GetMSGResourceID() { return 8892; }
         static CTL_StringType& GetResourcePath() { return Get().s_strResourcePath; }
+        static CTL_StringType& GetPersistentResourcePath() { return Get().s_strPersistentResourcePath; }
         static CTL_StringType& GetDLLPath() { return Get().s_DLLPath; }
         static CTL_StringType& GetINIPath() { return Get().s_sINIPath; }
         static CTL_StringType& GetStartupDSMSearchOrder() { return Get().s_StartupDSMSearchOrder; }

@@ -116,7 +116,7 @@ namespace
 // Load resource functions
 namespace
 {
-    void LoadCustomResourcesFromIni(CTL_TwainDLLHandle* pHandle, LPCTSTR szLangDLL, bool bClear)
+    void LoadCustomResourcesFromIni(CTL_TwainDLLHandle* pHandle, bool bClear)
     {
         // Load the resources
         auto* customProfile = CTL_StaticData::GetINIInterface();
@@ -124,12 +124,21 @@ namespace
             return;
 
         std::string szStr = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_LANGUAGE_KEY).data(),
-            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_DEFAULT_ITEM).data(),
-            stringconversion::Convert_NativePtr_To_Ansi(szLangDLL).c_str());
-        if (!LoadLanguageResourceA(szStr, pHandle->GetResourceRegistry(), bClear))
+            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_DEFAULT_ITEM).data(),"");
+        const auto* resourcePath = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_LANGUAGE_KEY).data(),
+                                    CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_RESOURCEPATH_ITEM).data(), nullptr);
+        if (resourcePath != nullptr)
+        {
+            SetComponentPath(pHandle, DTWAIN_COMPONENT_RESOURCES, stringconversion::Convert_Ansi_To_Native(resourcePath));
+        }
+        if ( szStr.empty() )
+        {
+            LoadLanguageResourceFromRC();
+        }
+        else
         {
             // Use the English resources by default
-            if (!LoadLanguageResourceA("english", pHandle->GetResourceRegistry(), bClear))
+            if (!LoadLanguageResourceA(szStr, pHandle->GetResourceRegistry(), bClear).first)
             {
                 // Too bad.  Last chance -- load english resources directly from internal rc.
                 // Note that unlike the text resources that should have been loaded, 
@@ -695,7 +704,6 @@ namespace dynarithmic
                 auto& threadMap = CTL_StaticData::GetThreadToDLLHandleMap();
                 if (!threadMap.empty())
                 {
-                    const CTL_StringType szLangDLL = _T("english");
 
                     // Initialize the enumerator factory
                     pHandlePtr->m_ArrayFactory = std::make_shared<CTL_ArrayFactory>();
@@ -704,7 +712,7 @@ namespace dynarithmic
                     pHandle->InitializeResourceRegistry();
 
                     // Load customized resources from INI
-                    LoadCustomResourcesFromIni(pHandle, szLangDLL.c_str(), true);
+                    LoadCustomResourcesFromIni(pHandle, true);
 
                     // Load DS overrides for transfer ready / close UI requests
                     LoadTransferReadyOverrides();

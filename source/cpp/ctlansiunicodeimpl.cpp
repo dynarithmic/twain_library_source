@@ -25,6 +25,10 @@
 #include "ctlstringconversion.h"
 #include "ctlstringutils.h"
 #include "arrayfactory.h"
+#include "cppfunc.h"
+#include "ctldtwainhandle.h"
+#include "ctlsourceselect.h"
+#include "ocrselect.h"
 
 namespace strview = std;
 
@@ -76,9 +80,12 @@ namespace dtwain_aw_detail
 
 namespace
 {
-    // Windows A means the active ANSI code page (CP_ACP), not UTF-8.
+    // Windows A normally means the active ANSI code page (CP_ACP).
+    // Certain internal narrow strings, such as resource strings,
+    // may instead contain UTF-8.
+
     template <class OutChar, class NativeChar>
-    std::basic_string<OutChar> convert_output(const NativeChar* native)
+    std::basic_string<OutChar> convert_output(const NativeChar* native, UINT codePage = CP_ACP)
     {
         if (!native)
             return {};
@@ -99,34 +106,44 @@ namespace
             std::string result(static_cast<size_t>(count), '\0');
 
             if (!WideCharToMultiByte(CP_ACP, 0, native, -1,
-                result.data(), count, nullptr, nullptr))
+                    result.data(), count, nullptr, nullptr))
                 return {};
 
-            result.pop_back(); // Remove null terminator
+            result.pop_back();
             return result;
         }
         else if constexpr (std::is_same_v<NativeChar, char> && std::is_same_v<OutChar, wchar_t>)
         {
-            // ANSI -> Unicode
-            const int count = MultiByteToWideChar(CP_ACP, 0, native, -1,
-                nullptr, 0);
+            // Narrow string -> Unicode
+            DWORD flags = codePage == CP_UTF8
+                        ? MB_ERR_INVALID_CHARS : 0;
+
+            int count = MultiByteToWideChar(codePage, flags, native, -1, nullptr, 0);
+
+            // Fall back to ANSI for legacy resource strings.
+            if (count <= 0 && codePage == CP_UTF8)
+            {
+                codePage = CP_ACP;
+                flags = 0;
+
+                count = MultiByteToWideChar(codePage, flags, native, -1, nullptr, 0);
+            }
 
             if (count <= 0)
                 return {};
 
             std::wstring result(static_cast<size_t>(count), L'\0');
 
-            if (!MultiByteToWideChar(CP_ACP, 0, native, -1,
-                result.data(), count))
+            if (!MultiByteToWideChar(codePage, flags, native, -1,
+                    result.data(), count))
                 return {};
 
-            result.pop_back(); // Remove null terminator
+            result.pop_back();
             return result;
         }
         else
         {
-            static_assert(std::is_same_v<OutChar, char> ||
-                std::is_same_v<OutChar, wchar_t>,
+            static_assert(std::is_same_v<OutChar, char> || std::is_same_v<OutChar, wchar_t>,
                 "Unsupported output character type");
         }
     }
@@ -144,7 +161,7 @@ namespace
     }
 
     template <class CharT, class Func>
-    LONG output_with_length(CharT* output, LONG maxLen, Func&& func)
+    LONG output_with_length(CharT* output, LONG maxLen, Func&& func, UINT codePage = CP_ACP)
     {
         if constexpr (std::is_same_v<CharT, TCHAR>)
         {
@@ -153,16 +170,29 @@ namespace
         }
         else
         {
-            // Preserve the caller's length-query operation.
-            if (!output)
-                return func(static_cast<TCHAR*>(nullptr), maxLen);
+            LONG nativeLen = 0;
 
-            // Allocate the intermediate native buffer.
-            const LONG nativeLen = (std::max)(maxLen, 0L);
+            if (codePage == CP_UTF8)
+            {
+                // Retrieve the required native buffer length.
+                // Do not assume that the destination capacity
+                // is sufficient for the UTF-8 string.
+                nativeLen = func(static_cast<TCHAR*>(nullptr), 0);
+
+                if (nativeLen <= 0)
+                    return nativeLen;
+            }
+            else
+            {
+                // Preserve the existing behavior.
+                if (!output)
+                    return func(static_cast<TCHAR*>(nullptr), maxLen);
+
+                nativeLen = (std::max)(maxLen, 0L);
+            }
 
             std::basic_string<TCHAR> native(static_cast<size_t>(nativeLen), TCHAR{});
 
-            // Exactly one call to the underlying DTWAIN function.
             const LONG result = func(nativeLen > 0 ? native.data() : nullptr, nativeLen);
 
             if (result <= 0)
@@ -171,15 +201,20 @@ namespace
             if (nativeLen == 0)
                 return result;
 
-            // Find the terminator without reading beyond the buffer.
-            const auto end = std::char_traits<TCHAR>::find(native.data(), native.size(), TCHAR{});
+            // Find the terminator without reading beyond
+            // the intermediate buffer.
+            const auto end = std::char_traits<TCHAR>::find(
+                native.data(), native.size(), TCHAR{});
 
             if (!end)
                 return 0;
 
             native.resize(static_cast<size_t>(end - native.data()));
 
-            const auto converted = convert_output<CharT>(native.c_str());
+            const auto converted = convert_output<CharT>(native.c_str(), codePage);
+
+            if (converted.empty() && !native.empty())
+                return 0;
 
             copy_bounded(converted, output, maxLen);
 
@@ -562,7 +597,10 @@ extern "C"
     LONG DLLENTRY_DEF DTWAIN_GetErrorStringW(LONG lError, LPWSTR lpszBuffer, LONG nLength)
     {
         return output_with_length(lpszBuffer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetErrorString(lError, nativeOut, nativeCap); });
+            [&](TCHAR* nativeOut, LONG nativeCap)
+            {
+                return DTWAIN_GetErrorString(lError, nativeOut, nativeCap);
+            },CP_UTF8);
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetResourceStringA(LONG ResourceID, LPSTR lpszBuffer, LONG nLength)
@@ -573,9 +611,14 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetResourceStringW(LONG ResourceID, LPWSTR lpszBuffer, LONG nLength)
     {
-        return output_with_length(lpszBuffer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetResourceString(ResourceID, nativeOut, nativeCap); });
-    }
+        return output_with_length(
+            lpszBuffer, nLength,
+            [&](TCHAR* nativeOut, LONG nativeCap)
+            {
+                return DTWAIN_GetResourceString(ResourceID, nativeOut, nativeCap);
+            },
+            CP_UTF8);
+    }   
 
     LONG DLLENTRY_DEF DTWAIN_GetConditionCodeStringA(LONG lError, LPSTR lpszBuffer, LONG nLength)
     {
@@ -1196,24 +1239,34 @@ extern "C"
         return DTWAIN_IsDIBBlankString(hDib, dtwain_aw_detail::native_input(threshold).c_str());
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesW(LPCWSTR sLangDLL)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesW(LPCWSTR sLanguage)
     {
-        return DTWAIN_LoadCustomStringResources(dtwain_aw_detail::native_input(sLangDLL).c_str());
+        return DTWAIN_LoadCustomStringResources(dtwain_aw_detail::native_input(sLanguage).c_str());
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesA(LPCSTR sLangDLL)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesA(LPCSTR sLanguage)
     {
-        return DTWAIN_LoadCustomStringResources(dtwain_aw_detail::native_input(sLangDLL).c_str());
+        return DTWAIN_LoadCustomStringResources(dtwain_aw_detail::native_input(sLanguage).c_str());
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesExW(LPCWSTR sLangDLL, DTWAIN_BOOL bClear)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesExW(LPCWSTR sLanguage, DTWAIN_BOOL bClear)
     {
-        return DTWAIN_LoadCustomStringResourcesEx(dtwain_aw_detail::native_input(sLangDLL).c_str(), bClear);
+        return DTWAIN_LoadCustomStringResourcesEx(dtwain_aw_detail::native_input(sLanguage).c_str(), bClear);
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesExA(LPCSTR sLangDLL, DTWAIN_BOOL bClear)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LoadCustomStringResourcesExA(LPCSTR sLanguage, DTWAIN_BOOL bClear)
     {
-        return DTWAIN_LoadCustomStringResourcesEx(dtwain_aw_detail::native_input(sLangDLL).c_str(), bClear);
+        return DTWAIN_LoadCustomStringResourcesEx(dtwain_aw_detail::native_input(sLanguage).c_str(), bClear);
+    }
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResourcesA(LPCSTR sLanguage)
+    {
+        return DTWAIN_UnloadCustomStringResources(dtwain_aw_detail::native_input(sLanguage).c_str());
+    }
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResourcesW(LPCWSTR sLanguage)
+    {
+        return DTWAIN_UnloadCustomStringResources(dtwain_aw_detail::native_input(sLanguage).c_str());
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LogMessageW(LPCWSTR message)
@@ -1236,23 +1289,75 @@ extern "C"
         return DTWAIN_SelectOCREngineByName(dtwain_aw_detail::native_input(lpszName).c_str());
     }
 
-    DTWAIN_SOURCE DLLENTRY_DEF DTWAIN_SelectSource2A(HWND hWndParent, LPCSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
+    DTWAIN_OCRENGINE DLLENTRY_DEF DTWAIN_SelectOCREngine2A(HWND hWndParent, LPCSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
+    {
+        LOG_FUNC_ENTRY_PARAMS((hWndParent, szTitle, xPos, yPos, nOptions))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto selectedSource = SelectOCREngine2Internal( pHandle, IDS_SELECT_OCRENGINE_TEXT, hWndParent, szTitle
+                                                        ? stringconversion::Convert_Ansi_To_Wide(szTitle).c_str() : nullptr,
+                                                     xPos, yPos, nOptions);
+        LOG_FUNC_EXIT_NONAME_PARAMS(selectedSource)
+        CATCH_BLOCK(nullptr)
+    }
+
+    DTWAIN_OCRENGINE DLLENTRY_DEF DTWAIN_SelectOCREngine2W(HWND hWndParent, LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
+    {
+        LOG_FUNC_ENTRY_PARAMS((hWndParent, szTitle, xPos, yPos, nOptions))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto selectedSource = SelectOCREngine2Internal(pHandle, IDS_SELECT_OCRENGINE_TEXT, hWndParent, szTitle, xPos, yPos, nOptions);
+        LOG_FUNC_EXIT_NONAME_PARAMS(selectedSource)
+        CATCH_BLOCK(nullptr)
+    }
+
+    DTWAIN_OCRENGINE DLLENTRY_DEF DTWAIN_SelectOCREngine2ExA(HWND hWndParent, LPCSTR szTitle, LONG xPos, LONG yPos,
+        LPCSTR szIncludeNames, LPCSTR szExcludeNames, LPCSTR szNameMapping, LONG nOptions)
     {
 #ifdef _UNICODE
-        return DTWAIN_SelectSource2(hWndParent, szTitle ? stringconversion::Convert_AnsiPtr_To_Native(szTitle).c_str() : nullptr, xPos, yPos, nOptions);
+        return DTWAIN_SelectOCREngine2Ex(hWndParent,
+            szTitle ? stringconversion::Convert_AnsiPtr_To_Native(szTitle).c_str() : nullptr, xPos, yPos,
+            szIncludeNames ? stringconversion::Convert_AnsiPtr_To_Native(szIncludeNames).c_str() : nullptr,
+            szExcludeNames ? stringconversion::Convert_AnsiPtr_To_Native(szExcludeNames).c_str() : nullptr,
+            szNameMapping ? stringconversion::Convert_AnsiPtr_To_Native(szNameMapping).c_str() : nullptr,
+            nOptions);
 #else
-        return DTWAIN_SelectSource2(hWndParent, szTitle, xPos, yPos, nOptions);
+        return DTWAIN_SelectOCREngine2Ex(hWndParent, szTitle, xPos, yPos, szIncludeNames, szExcludeNames, szNameMapping, nOptions);
 #endif
     }
 
-    DTWAIN_SOURCE DLLENTRY_DEF DTWAIN_SelectSource2W(HWND hWndParent, LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
+    DTWAIN_SOURCE DLLENTRY_DEF DTWAIN_SelectOCREngine2ExW(HWND hWndParent, LPCWSTR szTitle, LONG xPos, LONG yPos, LPCWSTR szIncludeNames, LPCWSTR szExcludeNames, LPCWSTR szNameMapping, LONG nOptions)
     {
 #ifdef _UNICODE
-        return DTWAIN_SelectSource2(hWndParent, szTitle, xPos, yPos, nOptions);
+        return DTWAIN_SelectOCREngine2Ex(hWndParent, szTitle, xPos, yPos, szIncludeNames, szExcludeNames, szNameMapping, nOptions);
 #else
-        return DTWAIN_SelectSource2(hWndParent,
-            szTitle ? stringconversion::Convert_WidePtr_To_Native(szTitle).c_str() : nullptr, xPos, yPos, nOptions);
+        return DTWAIN_SelectOCREngine2Ex(hWndParent,
+            szTitle ? stringconversion::Convert_WidePtr_To_Native(szTitle).c_str() : nullptr,
+            xPos, yPos,
+            szIncludeNames ? stringconversion::Convert_WidePtr_To_Native(szIncludeNames).c_str() : nullptr,
+            szExcludeNames ? stringconversion::Convert_WidePtr_To_Native(szExcludeNames).c_str() : nullptr,
+            szNameMapping ? stringconversion::Convert_WidePtr_To_Native(szNameMapping).c_str() : nullptr,
+            nOptions);
 #endif
+    }
+
+    DTWAIN_SOURCE DLLENTRY_DEF DTWAIN_SelectSource2A(HWND hWndParent, LPCSTR szTitle,LONG xPos, LONG yPos, LONG nOptions)
+    {
+        LOG_FUNC_ENTRY_PARAMS((hWndParent, szTitle, xPos, yPos, nOptions))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto selectedSource = SelectSource2Internal( pHandle, IDS_SELECT_SOURCE_TEXT, hWndParent, szTitle
+                                                        ? stringconversion::Convert_Ansi_To_Wide(szTitle).c_str() : nullptr,
+                                                     xPos, yPos, nOptions);
+        LOG_FUNC_EXIT_NONAME_PARAMS(selectedSource)
+        CATCH_BLOCK(nullptr)
+    }
+
+
+    DTWAIN_SOURCE DLLENTRY_DEF DTWAIN_SelectSource2W(HWND hWndParent, LPCWSTR szTitle,LONG xPos, LONG yPos, LONG nOptions)
+    {
+        LOG_FUNC_ENTRY_PARAMS((hWndParent, szTitle, xPos, yPos, nOptions))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto selectedSource = SelectSource2Internal(pHandle, IDS_SELECT_SOURCE_TEXT, hWndParent, szTitle, xPos, yPos, nOptions);
+        LOG_FUNC_EXIT_NONAME_PARAMS(selectedSource)
+        CATCH_BLOCK(nullptr)
     }
 
     DTWAIN_SOURCE DLLENTRY_DEF DTWAIN_SelectSource2ExA(HWND hWndParent, LPCSTR szTitle, LONG xPos, LONG yPos,
@@ -2054,63 +2159,15 @@ extern "C"
             [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetVersionCopyright(nativeOut, nativeCap); });
     }
 
-    DTWAIN_OCRENGINE DLLENTRY_DEF DTWAIN_SelectOCREngine2A(HWND hWndParent, LPCSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExW(LPCWSTR sFileName, DTWAIN_BOOL bClear)
     {
-#ifdef _UNICODE
-        return DTWAIN_SelectOCREngine2(hWndParent, szTitle ? stringconversion::Convert_AnsiPtr_To_Native(szTitle).c_str() : nullptr, xPos, yPos, nOptions);
-#else
-        return DTWAIN_SelectOCREngine2(hWndParent, szTitle, xPos, yPos, nOptions);
-#endif
+        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sFileName).c_str(), bClear);
     }
 
-    DTWAIN_OCRENGINE DLLENTRY_DEF DTWAIN_SelectOCREngine2W(HWND hWndParent, LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExA(LPCSTR sFileName, DTWAIN_BOOL bClear)
     {
-#ifdef _UNICODE
-        return DTWAIN_SelectOCREngine2(hWndParent, szTitle, xPos, yPos, nOptions);
-#else
-        return DTWAIN_SelectOCREngine2(hWndParent,
-            szTitle ? stringconversion::Convert_WidePtr_To_Native(szTitle).c_str() : nullptr, xPos, yPos, nOptions);
-#endif
-    }
-
-    DTWAIN_OCRENGINE DLLENTRY_DEF DTWAIN_SelectOCREngine2ExA(HWND hWndParent, LPCSTR szTitle, LONG xPos, LONG yPos,
-        LPCSTR szIncludeNames, LPCSTR szExcludeNames, LPCSTR szNameMapping, LONG nOptions)
-    {
-#ifdef _UNICODE
-        return DTWAIN_SelectOCREngine2Ex(hWndParent,
-            szTitle ? stringconversion::Convert_AnsiPtr_To_Native(szTitle).c_str() : nullptr, xPos, yPos,
-            szIncludeNames ? stringconversion::Convert_AnsiPtr_To_Native(szIncludeNames).c_str() : nullptr,
-            szExcludeNames ? stringconversion::Convert_AnsiPtr_To_Native(szExcludeNames).c_str() : nullptr,
-            szNameMapping ? stringconversion::Convert_AnsiPtr_To_Native(szNameMapping).c_str() : nullptr,
-            nOptions);
-#else
-        return DTWAIN_SelectOCREngine2Ex(hWndParent, szTitle, xPos, yPos, szIncludeNames, szExcludeNames, szNameMapping, nOptions);
-#endif
-    }
-
-    DTWAIN_SOURCE DLLENTRY_DEF DTWAIN_SelectOCREngine2ExW(HWND hWndParent, LPCWSTR szTitle, LONG xPos, LONG yPos, LPCWSTR szIncludeNames, LPCWSTR szExcludeNames, LPCWSTR szNameMapping, LONG nOptions)
-    {
-#ifdef _UNICODE
-        return DTWAIN_SelectOCREngine2Ex(hWndParent, szTitle, xPos, yPos, szIncludeNames, szExcludeNames, szNameMapping, nOptions);
-#else
-        return DTWAIN_SelectOCREngine2Ex(hWndParent,
-            szTitle ? stringconversion::Convert_WidePtr_To_Native(szTitle).c_str() : nullptr,
-            xPos, yPos,
-            szIncludeNames ? stringconversion::Convert_WidePtr_To_Native(szIncludeNames).c_str() : nullptr,
-            szExcludeNames ? stringconversion::Convert_WidePtr_To_Native(szExcludeNames).c_str() : nullptr,
-            szNameMapping ? stringconversion::Convert_WidePtr_To_Native(szNameMapping).c_str() : nullptr,
-            nOptions);
-#endif
-    }
-
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExW(LPCWSTR sLangDLL, DTWAIN_BOOL bClear)
-    {
-        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sLangDLL).c_str(), bClear);
-    }
-
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExA(LPCSTR sLangDLL, DTWAIN_BOOL bClear)
-    {
-        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sLangDLL).c_str(), bClear);
+        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sFileName).c_str(), bClear);
     }
 
     LONG DLLENTRY_DEF DTWAIN_ConvertToAPIStringExA(LPCSTR lpOrigString, LPSTR lpOutString, LONG nSize)

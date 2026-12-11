@@ -156,6 +156,11 @@ std::pair<CTL_ResourceRegistryMap::iterator, bool> CTL_TwainDLLHandle::AddResour
     return m_ResourceRegistry.insert({ pLangDLL, filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE)) });
 }
 
+bool CTL_TwainDLLHandle::RemoveResourceFromRegistry(LPCSTR pLanguage)
+{
+    auto extract = m_ResourceRegistry.extract(pLanguage);
+    return true;
+}
 ////////////////////////////////////////////////////////////////////////////////////////
 std::unique_ptr<CSimpleIniA>   CTL_StaticData::s_iniInterface;
 std::mutex                  CTL_StaticData::s_mutexInitDestroy;
@@ -202,6 +207,7 @@ CTL_StaticDataStruct::CTL_StaticDataStruct() :
                 {INI_IMAGELIBRARY_KEY,           "ImageLibraries"},
                 {INI_JXLPATH_ITEM,               "LibJxlPath"  },
                 {INI_TRANSYMPATH_ITEM,           "TransymPath"},
+                {INI_RESOURCEPATH_ITEM,          "path"},
              } }, s_SavedSelectSourcePos{ std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::max() } {}
 
 std::pair<bool, std::string> CTL_StaticData::GetTwainNameFromConstantA(int lConstantType, TwainConstantType lTwainConstant)
