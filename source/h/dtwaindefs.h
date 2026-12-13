@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -1733,7 +1733,7 @@ DTWAIN DLL are not displayed */
 #define DTWAIN_CONSTANT_LAST     (DTWAIN_CONSTANT_ERROR_NAMES + 1) 
 
 /* This ID is the start of user-defined custom resources */
-#define DTWAIN_USERRES_START     20000
+#define DTWAIN_USERRES_START     80000
 
 /* Maximum length for a resource string*/
 #define DTWAIN_USERRES_MAXSIZE   8192
@@ -1765,5 +1765,6 @@ DTWAIN DLL are not displayed */
 #define DTWAIN_RESOURCE_INFORMATION_TEXT        10010
 #define DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT     10011
 #define DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT 10012
+#define DTWAIN_RESOURCE_FAILURE_TEXT            10013
 #endif
 

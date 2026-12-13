@@ -1,6 +1,6 @@
 /*
 This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-Copyright (c) 2002-2026 Dynarithmic Software.
+Copyright (c) 2002-2027 Dynarithmic Software.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -455,6 +455,12 @@ namespace dynarithmic
             {
                 API_INSTANCE DTWAIN_SetLastError(DTWAIN_ERR_BAD_SOURCE);
                 return { DTWAIN_ERR_BAD_SOURCE, {} };
+            }
+            if ( m_pTwainSourceImpl->m_acquire_characteristics->get_userinterface_options().is_uionly_shown())
+            {
+                auto retval = API_INSTANCE DTWAIN_ShowUIOnly(m_theSource);
+                auto last_error = API_INSTANCE DTWAIN_GetLastError();
+                return { last_error, {} };
             }
             bool fstatus = true;
             prepare_acquisition();

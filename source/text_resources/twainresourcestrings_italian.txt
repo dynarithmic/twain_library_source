@@ -299,6 +299,7 @@
 10010 Informazioni
 10011 Immagini acquisite
 10012 Una pagina vuota è stata scartata
+10013 Operazione non riuscita
 9500 Codice di condizione TWAIN: Nessun errore
 9501 Codice di condizione TWAIN: Causa dell'errore sconosciuta
 9502 Codice di condizione TWAIN: Impossibile completare l'operazione. Memoria insufficiente.

@@ -300,6 +300,7 @@
 10010 Informação
 10011 Imagens adquiridas
 10012 Uma página em branco foi descartada
+10013 Falha
 9500 Código de condição TWAIN: Sem Erro
 9501 Código de condição TWAIN: Causa desconhecida da falha
 9502 Código de condição TWAIN: Não foi possível completar a operação. Memória insuficiente.

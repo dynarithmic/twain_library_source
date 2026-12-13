@@ -300,6 +300,7 @@
 10010 Informații
 10011 Imagini achiziționate
 10012 O pagină goală a fost eliminată
+10013 Eșec
 9500 Cod de condiție TWAIN: Nicio eroare
 9501 Cod de condiție TWAIN: Cauza eșecului este necunoscută
 9502 Cod de condiție TWAIN: Nu s-a putut finaliza operațiunea. Memorie insuficientă.

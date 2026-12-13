@@ -300,6 +300,7 @@
 10010 Information
 10011 Bilder erfasst
 10012 Eine leere Seite wurde verworfen
+10013 Fehlschlag
 9500 TWAIN-Bedingungscode: Kein Fehler
 9501 TWAIN-Bedingungscode: Unbekannte Fehlerursache
 9502 TWAIN-Bedingungscode: Vorgang konnte nicht abgeschlossen werden. Nicht genügend Speicher.
