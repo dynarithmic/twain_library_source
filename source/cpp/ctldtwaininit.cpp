@@ -635,6 +635,7 @@ namespace dynarithmic
 {
     DTWAIN_HANDLE SysInitializeImpl(const SysInitializeOptions& initOptions)
     {
+        static_assert(BOOST_VERSION >= 108900, "DTWAIN requires Boost 1.89.0 or later");
         std::scoped_lock lg(CTL_StaticData::s_mutexInitDestroy);
     #ifdef DTWAIN_LIB
         if ( CTL_StaticData::s_DLLInstance == NULL )
