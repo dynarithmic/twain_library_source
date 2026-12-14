@@ -8,7 +8,7 @@ if(POLICY CMP0167)
     cmake_policy(SET CMP0167 OLD)
 endif()
 
-project (dtwain VERSION 5.10.1 LANGUAGES C CXX)
+project (dtwain VERSION 5.10.2 LANGUAGES C CXX)
 
 option(DTWAIN_BUILD_UNICODE
        "Build DTWAIN as Unicode instead of ANSI"
@@ -79,7 +79,7 @@ endif()
 # This avoids installing duplicate Boost headers/docs for Win32/x64 and VS2019/VS2022.
 # Do not run multiple Boost installers into the same root concurrently.
 
-set(DTWAIN_BOOST_VERSION "1.91.0" CACHE STRING
+set(DTWAIN_BOOST_VERSION "1.93.0" CACHE STRING
     "Boost version to download/use. DTWAIN requires Boost 1.89.0 or later.")
 
 if(DTWAIN_BOOST_VERSION VERSION_LESS "1.89.0")
@@ -210,7 +210,7 @@ set(DTWAIN_BOOST_LIBRARY_DIR
 set(DTWAIN_BOOST_INSTALLER
     "boost_${DTWAIN_BOOST_VERSION_UNDERSCORE}-msvc-${DTWAIN_BOOST_MSVC}-${DTWAIN_BOOST_BITS}.exe")
 
-set(DTWAIN_BOOST_DOWNLOAD_SITE "sourceforge" CACHE STRING "Boost download site: sourceforge, teeks99 or boostorg")
+set(DTWAIN_BOOST_DOWNLOAD_SITE "boostorg" CACHE STRING "Boost download site: boostorg, sourceforge or teeks99")
 
 if(DTWAIN_BOOST_DOWNLOAD_SITE STREQUAL "sourceforge")
     set(DTWAIN_BOOST_URL "https://sourceforge.net/projects/boost/files/boost-binaries/${DTWAIN_BOOST_VERSION}/${DTWAIN_BOOST_INSTALLER}/download")
@@ -223,7 +223,7 @@ else()
     message(FATAL_ERROR "Unknown DTWAIN_BOOST_DOWNLOAD_SITE: ${DTWAIN_BOOST_DOWNLOAD_SITE}")
 endif()
 
-set_property(CACHE DTWAIN_BOOST_DOWNLOAD_SITE PROPERTY STRINGS sourceforge teeks99 boostorg)
+set_property(CACHE DTWAIN_BOOST_DOWNLOAD_SITE PROPERTY STRINGS boostorg sourceforge teeks99)
 
 set(DTWAIN_BOOST_DOWNLOADED_PACKAGE
     "${DTWAIN_BOOST_CACHE_ROOT}/${DTWAIN_BOOST_INSTALLER}")
