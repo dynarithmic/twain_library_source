@@ -235,7 +235,7 @@ Running one (or more) of the batch files will build all the configurations of DT
 ### <a name="boost-library-configuration"></a> Boost Library Configuration
 When building the source code, you have an option of automatically downloading the Boost Library components, or use an existing Boost library installation.
 
-The default tested Boost version used by the CMake presets is `1.91.0`. 
+The default tested Boost version used by the CMake presets is `1.93.0`. 
 
 Advanced users may change `DTWAIN_BOOST_VERSION` in `CMakePresets.json`, provided the matching Boost binary package exists for their Visual Studio compiler.  For example:
 
