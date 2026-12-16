@@ -218,6 +218,20 @@ namespace
 
 namespace dynarithmic
 {
+    void SetDialogFontInternal(HFONT hFont, bool bOwned)
+    {
+        auto& hDialogFont = CTL_StaticData::GetDialogFont();
+        auto& hOwnedDialogFont = CTL_StaticData::GetOwnedDialogFont();
+        if (hFont == hDialogFont)
+            return;
+
+        if (hOwnedDialogFont)
+            DeleteObject(hOwnedDialogFont);
+
+        hDialogFont = hFont;
+        hOwnedDialogFont = bOwned ? hFont : nullptr;
+    }
+ 
     DTWAIN_SOURCE SelectSource2Internal(CTL_TwainDLLHandle* pHandle, int resourceID, HWND hWndParent,
                                         LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
     {
@@ -342,9 +356,70 @@ extern "C"
     LONG DLLENTRY_DEF DTWAIN_SetTwainDialogFont(HFONT font)
     {
         LOG_FUNC_ENTRY_PARAMS((font))
-        CTL_StaticData::GetDialogFont() = font;
+        VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        SetDialogFontInternal(font, false);
         LOG_FUNC_EXIT_NONAME_PARAMS(1)
         CATCH_BLOCK(0)
+    }
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontEx(LPCTSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic)
+    {
+        LOG_FUNC_ENTRY_PARAMS((lpszFontName, nPointSize, nWeight, bItalic))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        bool bArgsInvalid = (!lpszFontName || !*lpszFontName) || 
+                            (nPointSize <= 0) || 
+                            (nWeight < FW_DONTCARE || nWeight > FW_HEAVY);
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return bArgsInvalid;}, 
+                                                    DTWAIN_ERR_INVALID_PARAM, FALSE, FUNC_MACRO);
+
+        // Retrieve the screen DPI.
+        HDC hDC = GetDC(nullptr);
+
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return hDC == nullptr;}, 
+                                                    DTWAIN_ERR_DC, FALSE, FUNC_MACRO);
+
+        const int nDPI = GetDeviceCaps(hDC, LOGPIXELSY);
+        ReleaseDC(nullptr, hDC);
+
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return nDPI <= 0;}, 
+                                                    DTWAIN_ERR_FONT, FALSE, FUNC_MACRO);
+
+        // Convert point size to logical font height.
+        const int nHeight = MulDiv(nPointSize, nDPI, 72);
+
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return nHeight <= 0;}, 
+                                                    DTWAIN_ERR_FONT, FALSE, FUNC_MACRO);
+
+        // Convert the font name to Unicode.
+        const auto sFontName = stringconversion::Convert_Native_To_Wide(lpszFontName);
+
+        // Create the new font.
+        HFONT hNewFont = CreateFontW(
+            -nHeight,
+            0,                       // Default width
+            0,                       // Escapement
+            0,                       // Orientation
+            nWeight,
+            bItalic ? TRUE : FALSE,
+            FALSE,                   // Underline
+            FALSE,                   // Strikeout
+            DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS,
+            CLIP_DEFAULT_PRECIS,
+            DEFAULT_QUALITY,
+            DEFAULT_PITCH | FF_DONTCARE,
+            sFontName.c_str()
+        );
+
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return hNewFont == nullptr;}, 
+                                                    DTWAIN_ERR_FONT, FALSE, FUNC_MACRO);
+
+        // Replace the existing font.
+        // DTWAIN takes ownership of the newly created font.
+        SetDialogFontInternal(hNewFont, true);
+
+        LOG_FUNC_EXIT_PARAMS(TRUE)
+        CATCH_BLOCK(FALSE)
     }
 
     DTWAIN_SOURCE DLLENTRY_DEF DTWAIN_SelectSource()
@@ -410,7 +485,7 @@ extern "C"
                                                     LONG nOptions)
     {
         LOG_FUNC_ENTRY_PARAMS((hWndParent, szTitle, xPos, yPos, nOptions))
-        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
     #ifdef _UNICODE
         const DTWAIN_SOURCE Source = DTWAIN_SelectSource2W(hWndParent, szTitle, xPos, yPos, nOptions);
     #else

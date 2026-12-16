@@ -913,6 +913,8 @@ namespace
             pHandle->m_CallbackMsg = nullptr;
             pHandle->m_CallbackError = nullptr;
             RemoveThreadIdFromAssociation(threadId);
+            // Delete any fonts allocated by DTWAIN
+            SetDialogFontInternal(nullptr, false);
             CTL_StaticData::Reset();
             return true;
         }

@@ -2546,4 +2546,14 @@ extern "C"
         return output_with_length(lpszOut, nMaxLen,
             [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetComponentPath(nComponent, nativeOut, nativeCap); });
     }
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontExA(LPCSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic)
+    {
+        return DTWAIN_SetTwainDialogFontEx(dtwain_aw_detail::native_input(lpszFontName).c_str(), nPointSize, nWeight, bItalic);
+    }
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontExW(LPCWSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic)
+    {
+        return DTWAIN_SetTwainDialogFontEx(dtwain_aw_detail::native_input(lpszFontName).c_str(), nPointSize, nWeight, bItalic);
+    }
 }
