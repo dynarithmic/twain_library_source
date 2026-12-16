@@ -4647,6 +4647,12 @@ namespace Dynarithmic
         [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
         public static extern int DTWAIN_SetTwainDSM(int DSMType);
 
+        [DllImport(DTWAIN_LIBRARY,  ExactSpelling = true)]
+        public static extern int DTWAIN_SetTwainDialogFont(IntPtr font);
+
+        [DllImport(DTWAIN_LIBRARY, CharSet = CharSet.Ansi, ExactSpelling = true)]
+        public static extern int DTWAIN_SetTwainDialogFontEx([MarshalAs(UnmanagedType.LPStr)] string lpszFontName, int nPointSize, int nWeight, int bItalic);
+
         [DllImport(DTWAIN_LIBRARY, CharSet = CharSet.Ansi, ExactSpelling = true)]
         public static extern int DTWAIN_SetTwainLog(uint LogFlags, [MarshalAs(UnmanagedType.LPStr)] string lpszLogFile);
 

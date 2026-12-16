@@ -1213,6 +1213,9 @@
     D_SETTHRESHOLDSTRINGWFUNC                     DYNDTWAIN_API::DTWAIN_SetThresholdStringW = nullptr;
     D_SETTWAINDSMFUNC                             DYNDTWAIN_API::DTWAIN_SetTwainDSM = nullptr;
     D_SETTWAINDIALOGFONTFUNC                      DYNDTWAIN_API::DTWAIN_SetTwainDialogFont = nullptr;
+    D_SETTWAINDIALOGFONTEXFUNC                    DYNDTWAIN_API::DTWAIN_SetTwainDialogFontEx = nullptr;
+    D_SETTWAINDIALOGFONTEXAFUNC                   DYNDTWAIN_API::DTWAIN_SetTwainDialogFontExA = nullptr;
+    D_SETTWAINDIALOGFONTEXWFUNC                   DYNDTWAIN_API::DTWAIN_SetTwainDialogFontExW = nullptr;
     D_SETTWAINLOGFUNC                             DYNDTWAIN_API::DTWAIN_SetTwainLog = nullptr;
     D_SETTWAINLOGAFUNC                            DYNDTWAIN_API::DTWAIN_SetTwainLogA = nullptr;
     D_SETTWAINLOGWFUNC                            DYNDTWAIN_API::DTWAIN_SetTwainLogW = nullptr;
@@ -2494,6 +2497,9 @@ int DYNDTWAIN_API::InitDTWAINInterface(DYNDTWAIN_API*, HMODULE hModule)
           LOADFUNCTIONIMPL(DTWAIN_SetThresholdStringW, hModule)
           LOADFUNCTIONIMPL(DTWAIN_SetTwainDSM, hModule)
           LOADFUNCTIONIMPL(DTWAIN_SetTwainDialogFont, hModule)
+          LOADFUNCTIONIMPL(DTWAIN_SetTwainDialogFontEx, hModule)
+          LOADFUNCTIONIMPL(DTWAIN_SetTwainDialogFontExA, hModule)
+          LOADFUNCTIONIMPL(DTWAIN_SetTwainDialogFontExW, hModule)
           LOADFUNCTIONIMPL(DTWAIN_SetTwainLog, hModule)
           LOADFUNCTIONIMPL(DTWAIN_SetTwainLogA, hModule)
           LOADFUNCTIONIMPL(DTWAIN_SetTwainLogW, hModule)

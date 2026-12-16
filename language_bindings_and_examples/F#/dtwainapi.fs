@@ -4476,6 +4476,12 @@ module TwainAPI =
     [<UnmanagedFunctionPointer(CallingConvention.StdCall )>]
     type DTWAIN_SetTwainDSMDelegate = delegate of LONG -> DTWAIN_BOOL
 
+    [<UnmanagedFunctionPointer(CallingConvention.StdCall )>]
+    type DTWAIN_SetTwainDialogFontDelegate = delegate of nativeint -> DTWAIN_BOOL
+
+    [<UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)>]
+    type DTWAIN_SetTwainDialogFontExDelegate = delegate of string * LONG * LONG * BOOL -> DTWAIN_BOOL
+
     [<UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)>]
     type DTWAIN_SetTwainLogDelegate = delegate of DWORD * string -> DTWAIN_BOOL
 
@@ -5389,6 +5395,8 @@ module TwainAPI =
     let private SetThreshold = lazy (DynamicDll.Bind "DTWAIN_SetThreshold" : DTWAIN_SetThresholdDelegate)
     let private SetThresholdString = lazy (DynamicDll.Bind "DTWAIN_SetThresholdString" : DTWAIN_SetThresholdStringDelegate)
     let private SetTwainDSM = lazy (DynamicDll.Bind "DTWAIN_SetTwainDSM" : DTWAIN_SetTwainDSMDelegate)
+    let private SetTwainDialogFont = lazy (DynamicDll.Bind "DTWAIN_SetTwainDialogFont" : DTWAIN_SetTwainDialogFontDelegate)
+    let private SetTwainDialogFontEx = lazy (DynamicDll.Bind "DTWAIN_SetTwainDialogFontEx" : DTWAIN_SetTwainDialogFontExDelegate)
     let private SetTwainLog = lazy (DynamicDll.Bind "DTWAIN_SetTwainLog" : DTWAIN_SetTwainLogDelegate)
     let private SetTwainMode = lazy (DynamicDll.Bind "DTWAIN_SetTwainMode" : DTWAIN_SetTwainModeDelegate)
     let private SetXResolution = lazy (DynamicDll.Bind "DTWAIN_SetXResolution" : DTWAIN_SetXResolutionDelegate)
@@ -8833,6 +8841,14 @@ module TwainAPI =
     let DTWAIN_SetTwainDSM (dsmtype: LONG) : DTWAIN_BOOL =
         if not IsLoaded then failwith "Call TwainAPI.Load first"
         SetTwainDSM.Value.Invoke(dsmtype)
+
+    let DTWAIN_SetTwainDialogFont (font: nativeint) : DTWAIN_BOOL =
+        if not IsLoaded then failwith "Call TwainAPI.Load first"
+        SetTwainDialogFont.Value.Invoke(font)
+
+    let DTWAIN_SetTwainDialogFontEx (lpszfontname: string) (npointsize: LONG) (nweight: LONG) (bitalic: BOOL) : DTWAIN_BOOL =
+        if not IsLoaded then failwith "Call TwainAPI.Load first"
+        SetTwainDialogFontEx.Value.Invoke(lpszfontname, npointsize, nweight, bitalic)
 
     let DTWAIN_SetTwainLog (logflags: DWORD) (lpszlogfile: string) : DTWAIN_BOOL =
         if not IsLoaded then failwith "Call TwainAPI.Load first"

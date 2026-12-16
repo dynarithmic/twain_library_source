@@ -3069,7 +3069,10 @@ function DTWAIN_SetThresholdString(Source:DTWAIN_SOURCE; Threshold:LPCTSTR; bSet
 function DTWAIN_SetThresholdStringA(Source:DTWAIN_SOURCE; Threshold:LPCSTR; bSetBitDepthReduction:BOOL) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetThresholdStringA';
 function DTWAIN_SetThresholdStringW(Source:DTWAIN_SOURCE; Threshold:LPCWSTR; bSetBitDepthReduction:BOOL) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetThresholdStringW';
 function DTWAIN_SetTwainDSM(DSMType:LONG) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetTwainDSM';
-function DTWAIN_SetTwainDialogFont : LONG; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetTwainDialogFont';
+function DTWAIN_SetTwainDialogFont(font:HFONT) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetTwainDialogFont';
+function DTWAIN_SetTwainDialogFontEx(lpszFontName:LPCTSTR; nPointSize:LONG; nWeight:LONG; bItalic:BOOL) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetTwainDialogFontEx';
+function DTWAIN_SetTwainDialogFontExA(lpszFontName:LPCSTR; nPointSize:LONG; nWeight:LONG; bItalic:BOOL) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetTwainDialogFontExA';
+function DTWAIN_SetTwainDialogFontExW(lpszFontName:LPCWSTR; nPointSize:LONG; nWeight:LONG; bItalic:BOOL) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetTwainDialogFontExW';
 function DTWAIN_SetTwainLog(LogFlags:DWORD; lpszLogFile:LPCTSTR) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetTwainLog';
 function DTWAIN_SetTwainLogA(LogFlags:DWORD; lpszLogFile:LPCSTR) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetTwainLogA';
 function DTWAIN_SetTwainLogW(LogFlags:DWORD; lpszLogFile:LPCWSTR) : BOOL; stdcall;  external 'dtwain32u.dll'  name 'DTWAIN_SetTwainLogW';

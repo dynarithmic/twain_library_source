@@ -25,6 +25,7 @@ Imports System.Runtime.InteropServices
 Imports System.Text
 
 Class DTWAINAPI
+    <StructLayout(LayoutKind.Sequential)>
     Structure DTWAIN_POINTAPI
         Dim x As Integer
         Dim y As Integer
@@ -32,12 +33,13 @@ Class DTWAINAPI
 
     <StructLayout(LayoutKind.Sequential, Pack:=8)>
     Structure WinMsg
-        Dim hwnd As Integer
-        Dim message As Integer
-        Dim wParam As Integer
-        Dim lParam As Integer
-        Dim time As Integer
+        Dim hwnd As IntPtr
+        Dim message As UInteger
+        Dim wParam As UIntPtr
+        Dim lParam As IntPtr
+        Dim time As UInteger
         Dim pt As DTWAIN_POINTAPI
+        Dim lPrivate As UInteger
     End Structure
 
     <StructLayout(LayoutKind.Sequential, Pack:=2)>
@@ -69,29 +71,33 @@ Class DTWAINAPI
         Dim ProductName As String
     End Structure
 
-    <StructLayout(LayoutKind.Sequential, CharSet:=CharSet.Auto)>
+
+    <StructLayout(LayoutKind.Sequential,CharSet:=CharSet.Unicode, Pack:=8)>
     Structure OPENFILENAME
-        Dim lStructSize As Long
-        Dim hwndOwner As Long
-        Dim hInstance As Long
+        Dim lStructSize As UInteger
+        Dim hwndOwner As IntPtr
+        Dim hInstance As IntPtr
         Dim lpstrFilter As String
-        Dim lpstrCustomFilter As String
-        Dim nMaxCustFilter As Long
-        Dim nFilterIndex As Long
-        Dim lpstrFile As String
-        Dim nMaxFile As Long
-        Dim lpstrFileTitle As String
-        Dim nMaxFileTitle As Long
+        Dim lpstrCustomFilter As IntPtr
+        Dim nMaxCustFilter As UInteger
+        Dim nFilterIndex As UInteger
+        Dim lpstrFile As IntPtr
+        Dim nMaxFile As UInteger
+        Dim lpstrFileTitle As IntPtr
+        Dim nMaxFileTitle As UInteger
         Dim lpstrInitialDir As String
         Dim lpstrTitle As String
-        Dim flags As Long
-        Dim nFileOffset As Integer
-        Dim nFileExtension As Integer
+        Dim flags As UInteger
+        Dim nFileOffset As UShort
+        Dim nFileExtension As UShort
         Dim lpstrDefExt As String
-        Dim lCustData As Long
-        Dim lpfnHook As Long
-        Dim lpTemplateName As String
-    End Structure
+        Dim lCustData As IntPtr
+        Dim lpfnHook As IntPtr
+        Dim lpTemplateName As IntPtr
+        Dim pvReserved As IntPtr
+        Dim dwReserved As UInteger
+        Dim FlagsEx As UInteger
+   End Structure
 
     Public Const DTWAIN_FF_TIFF As Integer = 0
     Public Const DTWAIN_FF_PICT As Integer = 1
@@ -2669,6 +2675,8 @@ Class DTWAINAPI
     Public Declare Function DTWAIN_SetThreshold Lib "dtwain64u.dll" (Source As System.IntPtr, Threshold As System.Double, bSetBithDepthReduction As Integer) As Integer
     Public Declare Unicode Function DTWAIN_SetThresholdString Lib "dtwain64u.dll" (Source As System.IntPtr, Threshold As String, bSetBitDepthReduction As Integer) As Integer
     Public Declare Function DTWAIN_SetTwainDSM Lib "dtwain64u.dll" (DSMType As Integer) As Integer
+    Public Declare Function DTWAIN_SetTwainDialogFont Lib "dtwain64u.dll" (font As System.IntPtr) As Integer
+    Public Declare Unicode Function DTWAIN_SetTwainDialogFontEx Lib "dtwain64u.dll" (lpszFontName As String, nPointSize As Integer, nWeight As Integer, bItalic As Integer) As Integer
     Public Declare Unicode Function DTWAIN_SetTwainLog Lib "dtwain64u.dll" (LogFlags As UInteger, lpszLogFile As String) As Integer
     Public Declare Function DTWAIN_SetTwainMode Lib "dtwain64u.dll" (lAcquireMode As Integer) As Integer
     Public Declare Function DTWAIN_SetUpdateDibProc Lib "dtwain64u.dll" (DibProc As DTwainDIBUpdateProc) As DTwainDIBUpdateProc

@@ -3081,7 +3081,10 @@ type
   TDTWAIN_SetThresholdStringA = function(Source:DTWAIN_SOURCE; Threshold:LPCSTR; bSetBitDepthReduction:BOOL) : BOOL; stdcall; 
   TDTWAIN_SetThresholdStringW = function(Source:DTWAIN_SOURCE; Threshold:LPCWSTR; bSetBitDepthReduction:BOOL) : BOOL; stdcall; 
   TDTWAIN_SetTwainDSM = function(DSMType:LONG) : BOOL; stdcall; 
-  TDTWAIN_SetTwainDialogFont = function : LONG; stdcall; 
+  TDTWAIN_SetTwainDialogFont = function(font:HFONT) : BOOL; stdcall; 
+  TDTWAIN_SetTwainDialogFontEx = function(lpszFontName:LPCTSTR; nPointSize:LONG; nWeight:LONG; bItalic:BOOL) : BOOL; stdcall; 
+  TDTWAIN_SetTwainDialogFontExA = function(lpszFontName:LPCSTR; nPointSize:LONG; nWeight:LONG; bItalic:BOOL) : BOOL; stdcall; 
+  TDTWAIN_SetTwainDialogFontExW = function(lpszFontName:LPCWSTR; nPointSize:LONG; nWeight:LONG; bItalic:BOOL) : BOOL; stdcall; 
   TDTWAIN_SetTwainLog = function(LogFlags:DWORD; lpszLogFile:LPCTSTR) : BOOL; stdcall; 
   TDTWAIN_SetTwainLogA = function(LogFlags:DWORD; lpszLogFile:LPCSTR) : BOOL; stdcall; 
   TDTWAIN_SetTwainLogW = function(LogFlags:DWORD; lpszLogFile:LPCWSTR) : BOOL; stdcall; 
@@ -4289,6 +4292,9 @@ type
     DTWAIN_SetThresholdStringW: TDTWAIN_SetThresholdStringW;
     DTWAIN_SetTwainDSM: TDTWAIN_SetTwainDSM;
     DTWAIN_SetTwainDialogFont: TDTWAIN_SetTwainDialogFont;
+    DTWAIN_SetTwainDialogFontEx: TDTWAIN_SetTwainDialogFontEx;
+    DTWAIN_SetTwainDialogFontExA: TDTWAIN_SetTwainDialogFontExA;
+    DTWAIN_SetTwainDialogFontExW: TDTWAIN_SetTwainDialogFontExW;
     DTWAIN_SetTwainLog: TDTWAIN_SetTwainLog;
     DTWAIN_SetTwainLogA: TDTWAIN_SetTwainLogA;
     DTWAIN_SetTwainLogW: TDTWAIN_SetTwainLogW;
@@ -5514,6 +5520,9 @@ begin
   DTWAIN_SetThresholdStringW := TDTWAIN_SetThresholdStringW(GetFunctionAddress('DTWAIN_SetThresholdStringW'));
   DTWAIN_SetTwainDSM := TDTWAIN_SetTwainDSM(GetFunctionAddress('DTWAIN_SetTwainDSM'));
   DTWAIN_SetTwainDialogFont := TDTWAIN_SetTwainDialogFont(GetFunctionAddress('DTWAIN_SetTwainDialogFont'));
+  DTWAIN_SetTwainDialogFontEx := TDTWAIN_SetTwainDialogFontEx(GetFunctionAddress('DTWAIN_SetTwainDialogFontEx'));
+  DTWAIN_SetTwainDialogFontExA := TDTWAIN_SetTwainDialogFontExA(GetFunctionAddress('DTWAIN_SetTwainDialogFontExA'));
+  DTWAIN_SetTwainDialogFontExW := TDTWAIN_SetTwainDialogFontExW(GetFunctionAddress('DTWAIN_SetTwainDialogFontExW'));
   DTWAIN_SetTwainLog := TDTWAIN_SetTwainLog(GetFunctionAddress('DTWAIN_SetTwainLog'));
   DTWAIN_SetTwainLogA := TDTWAIN_SetTwainLogA(GetFunctionAddress('DTWAIN_SetTwainLogA'));
   DTWAIN_SetTwainLogW := TDTWAIN_SetTwainLogW(GetFunctionAddress('DTWAIN_SetTwainLogW'));

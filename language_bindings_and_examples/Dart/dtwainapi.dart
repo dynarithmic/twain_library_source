@@ -4291,8 +4291,11 @@ typedef _SetThresholdStringDart = int Function(DTWAIN_SOURCE, DTWAIN_CCHARPTRTYP
 typedef _SetTwainDSMNative = DTWAIN_BOOL Function(LONG);
 typedef _SetTwainDSMDart = int Function(int);
 
-typedef _SetTwainDialogFontNative = LONG Function(HFONT);
+typedef _SetTwainDialogFontNative = DTWAIN_BOOL Function(HFONT);
 typedef _SetTwainDialogFontDart = int Function(HFONT);
+
+typedef _SetTwainDialogFontExNative = DTWAIN_BOOL Function(DTWAIN_CCHARPTRTYPE,LONG,LONG,BOOL);
+typedef _SetTwainDialogFontExDart = int Function(DTWAIN_CCHARPTRTYPE, int, int, int);
 
 typedef _SetTwainLogNative = DTWAIN_BOOL Function(DWORD,DTWAIN_CCHARPTRTYPE);
 typedef _SetTwainLogDart = int Function(int, DTWAIN_CCHARPTRTYPE);
@@ -5193,6 +5196,7 @@ class DTWAIN {
   late final _SetThresholdStringDart _setThresholdString;
   late final _SetTwainDSMDart _setTwainDSM;
   late final _SetTwainDialogFontDart _setTwainDialogFont;
+  late final _SetTwainDialogFontExDart _setTwainDialogFontEx;
   late final _SetTwainLogDart _setTwainLog;
   late final _SetTwainModeDart _setTwainMode;
   late final _SetXResolutionDart _setXResolution;
@@ -6074,6 +6078,7 @@ class DTWAIN {
   _setThresholdString = _dll.lookupFunction<_SetThresholdStringNative, _SetThresholdStringDart>('DTWAIN_SetThresholdString');
   _setTwainDSM = _dll.lookupFunction<_SetTwainDSMNative, _SetTwainDSMDart>('DTWAIN_SetTwainDSM');
   _setTwainDialogFont = _dll.lookupFunction<_SetTwainDialogFontNative, _SetTwainDialogFontDart>('DTWAIN_SetTwainDialogFont');
+  _setTwainDialogFontEx = _dll.lookupFunction<_SetTwainDialogFontExNative, _SetTwainDialogFontExDart>('DTWAIN_SetTwainDialogFontEx');
   _setTwainLog = _dll.lookupFunction<_SetTwainLogNative, _SetTwainLogDart>('DTWAIN_SetTwainLog');
   _setTwainMode = _dll.lookupFunction<_SetTwainModeNative, _SetTwainModeDart>('DTWAIN_SetTwainMode');
   _setXResolution = _dll.lookupFunction<_SetXResolutionNative, _SetXResolutionDart>('DTWAIN_SetXResolution');
@@ -10979,6 +10984,18 @@ class DTWAIN {
   int setTwainDialogFont(HFONT font)  
   {  
     return _setTwainDialogFont(font);  
+  }  
+  
+  int setTwainDialogFontEx(String? lpszFontName, int nPointSize, int nWeight, int bItalic)  
+  {  
+    final Pointer<Utf16> lpszFontNamePtr = lpszFontName == null ? nullptr : lpszFontName.toNativeUtf16();  
+    try {  
+      return _setTwainDialogFontEx(lpszFontNamePtr, nPointSize, nWeight, bItalic);  
+    } finally {  
+        if (lpszFontNamePtr != nullptr) {  
+          calloc.free(lpszFontNamePtr);  
+        }  
+    }  
   }  
   
   int setTwainLog(int LogFlags, String? lpszLogFile)  

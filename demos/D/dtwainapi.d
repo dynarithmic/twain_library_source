@@ -3129,7 +3129,10 @@ class DTWAIN_DynamicDLL
     extern(Windows) DTWAIN_BOOL function(DTWAIN_SOURCE, LPCSTR, DTWAIN_BOOL) DTWAIN_SetThresholdStringA;
     extern(Windows) DTWAIN_BOOL function(DTWAIN_SOURCE, LPCWSTR, DTWAIN_BOOL) DTWAIN_SetThresholdStringW;
     extern(Windows) DTWAIN_BOOL function(LONG) DTWAIN_SetTwainDSM;
-    extern(Windows) LONG function(HFONT) DTWAIN_SetTwainDialogFont;
+    extern(Windows) DTWAIN_BOOL function(HFONT) DTWAIN_SetTwainDialogFont;
+    extern(Windows) DTWAIN_BOOL function(DTWAIN_CCHARPTRTYPE, LONG, LONG, BOOL) DTWAIN_SetTwainDialogFontEx;
+    extern(Windows) DTWAIN_BOOL function(LPCSTR, LONG, LONG, BOOL) DTWAIN_SetTwainDialogFontExA;
+    extern(Windows) DTWAIN_BOOL function(LPCWSTR, LONG, LONG, BOOL) DTWAIN_SetTwainDialogFontExW;
     extern(Windows) DTWAIN_BOOL function(DWORD, DTWAIN_CCHARPTRTYPE) DTWAIN_SetTwainLog;
     extern(Windows) DTWAIN_BOOL function(DWORD, LPCSTR) DTWAIN_SetTwainLogA;
     extern(Windows) DTWAIN_BOOL function(DWORD, LPCWSTR) DTWAIN_SetTwainLogW;
@@ -4319,6 +4322,9 @@ class DTWAIN_DynamicDLL
         bindFunction(cast(void**)&DTWAIN_SetThresholdStringW, "DTWAIN_SetThresholdStringW");
         bindFunction(cast(void**)&DTWAIN_SetTwainDSM, "DTWAIN_SetTwainDSM");
         bindFunction(cast(void**)&DTWAIN_SetTwainDialogFont, "DTWAIN_SetTwainDialogFont");
+        bindFunction(cast(void**)&DTWAIN_SetTwainDialogFontEx, "DTWAIN_SetTwainDialogFontEx");
+        bindFunction(cast(void**)&DTWAIN_SetTwainDialogFontExA, "DTWAIN_SetTwainDialogFontExA");
+        bindFunction(cast(void**)&DTWAIN_SetTwainDialogFontExW, "DTWAIN_SetTwainDialogFontExW");
         bindFunction(cast(void**)&DTWAIN_SetTwainLog, "DTWAIN_SetTwainLog");
         bindFunction(cast(void**)&DTWAIN_SetTwainLogA, "DTWAIN_SetTwainLogA");
         bindFunction(cast(void**)&DTWAIN_SetTwainLogW, "DTWAIN_SetTwainLogW");
