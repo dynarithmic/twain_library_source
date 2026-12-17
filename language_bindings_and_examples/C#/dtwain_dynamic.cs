@@ -2895,7 +2895,7 @@
         public delegate int DTWAIN_SetThresholdDelegate(DTWAIN_SOURCE Source, DTWAIN_FLOAT Threshold, int bSetBithDepthReduction);
         public delegate int DTWAIN_SetThresholdStringDelegate(DTWAIN_SOURCE Source, [MarshalAs(UnmanagedType.LPTStr)] string Threshold, int bSetBitDepthReduction);
         public delegate int DTWAIN_SetTwainDSMDelegate(int DSMType);
-        public delegate int DTWAIN_SetTwainDialogFontDelegate(IntPtr font);
+        public delegate int DTWAIN_SetTwainDialogFontDelegate(System.IntPtr font);
         public delegate int DTWAIN_SetTwainDialogFontExDelegate([MarshalAs(UnmanagedType.LPTStr)] string lpszFontName, int nPointSize, int nWeight, int bItalic);
         public delegate int DTWAIN_SetTwainLogDelegate(uint LogFlags, [MarshalAs(UnmanagedType.LPTStr)] string lpszLogFile);
         public delegate int DTWAIN_SetTwainModeDelegate(int lAcquireMode);
@@ -8578,7 +8578,7 @@
         public  int DTWAIN_SetTwainDSM(int DSMType)
         { return _DTWAIN_SetTwainDSM(DSMType); }
 
-        public  int DTWAIN_SetTwainDialogFont(IntPtr font)
+        public  int DTWAIN_SetTwainDialogFont(System.IntPtr font)
         { return _DTWAIN_SetTwainDialogFont(font); }
 
         public  int DTWAIN_SetTwainDialogFontEx([MarshalAs(UnmanagedType.LPTStr)] string lpszFontName, int nPointSize, int nWeight, int bItalic)
