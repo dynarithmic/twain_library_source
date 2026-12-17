@@ -353,7 +353,7 @@ namespace dynarithmic
 }
 extern "C"
 {
-    LONG DLLENTRY_DEF DTWAIN_SetTwainDialogFont(HFONT font)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFont(HFONT font)
     {
         LOG_FUNC_ENTRY_PARAMS((font))
         VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
