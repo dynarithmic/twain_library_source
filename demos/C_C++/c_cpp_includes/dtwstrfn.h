@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -345,7 +345,8 @@ DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetComponentPathA(LONG nComponent, LPCSTR szFile
 DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetComponentPathW(LONG nComponent, LPCWSTR sFilePath);
 DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResourcesA(LPCSTR sLanguage);
 DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResourcesW(LPCWSTR sLanguage);
-
+DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontExA(LPCSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
+DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontExW(LPCWSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
 
 #ifdef DTWAIN_ANSIDLL
     #define DTWAIN_CHARPTRTYPE LPSTR
@@ -547,6 +548,7 @@ LONG DLLENTRY_DEF DTWAIN_GetAllSessionInfo(DTWAIN_CHARPTRTYPE lpszOut, LONG inde
 LONG DLLENTRY_DEF DTWAIN_GetComponentPath(LONG nComponent, DTWAIN_CHARPTRTYPE lpszOut, LONG nSize);
 DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetComponentPath(LONG nComponent, DTWAIN_CCHARPTRTYPE sFilePath);
 DTWAIN_BOOL DLLENTRY_DEF DTWAIN_UnloadCustomStringResources(DTWAIN_CCHARPTRTYPE sLanguage);
+DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontEx(DTWAIN_CCHARPTRTYPE lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
 #ifdef __cplusplus
 }
 #endif

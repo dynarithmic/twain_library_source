@@ -300,6 +300,7 @@
 10010 Informatie
 10011 Afbeeldingen verworven
 10012 Een lege pagina is verwijderd
+10013 Mislukt
 9500 TWAIN-conditiecode: Geen fout
 9501 TWAIN-conditiecode: Onbekende oorzaak van de fout
 9502 TWAIN-conditiecode: Kan de bewerking niet voltooien. Onvoldoende geheugen.

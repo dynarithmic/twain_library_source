@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -1247,6 +1247,10 @@ type DtwainsetthresholdstringFunc = unsafe extern "system" fn(*mut c_void,*const
 type DtwainsetthresholdstringaFunc = unsafe extern "system" fn(*mut c_void,*const c_char,i32) -> i32;
 type DtwainsetthresholdstringwFunc = unsafe extern "system" fn(*mut c_void,*const u16,i32) -> i32;
 type DtwainsettwaindsmFunc = unsafe extern "system" fn(i32) -> i32;
+type DtwainsettwaindialogfontFunc = unsafe extern "system" fn(*mut c_void) -> i32;
+type DtwainsettwaindialogfontexFunc = unsafe extern "system" fn(*const u16,i32,i32,i32) -> i32;
+type DtwainsettwaindialogfontexaFunc = unsafe extern "system" fn(*const c_char,i32,i32,i32) -> i32;
+type DtwainsettwaindialogfontexwFunc = unsafe extern "system" fn(*const u16,i32,i32,i32) -> i32;
 type DtwainsettwainlogFunc = unsafe extern "system" fn(u32,*const u16) -> i32;
 type DtwainsettwainlogaFunc = unsafe extern "system" fn(u32,*const c_char) -> i32;
 type DtwainsettwainlogwFunc = unsafe extern "system" fn(u32,*const u16) -> i32;
@@ -2443,6 +2447,10 @@ pub struct DTwainAPI<'a>
     DTWAIN_SetThresholdStringAFunc: Symbol<'a, DtwainsetthresholdstringaFunc>,
     DTWAIN_SetThresholdStringWFunc: Symbol<'a, DtwainsetthresholdstringwFunc>,
     DTWAIN_SetTwainDSMFunc: Symbol<'a, DtwainsettwaindsmFunc>,
+    DTWAIN_SetTwainDialogFontFunc: Symbol<'a, DtwainsettwaindialogfontFunc>,
+    DTWAIN_SetTwainDialogFontExFunc: Symbol<'a, DtwainsettwaindialogfontexFunc>,
+    DTWAIN_SetTwainDialogFontExAFunc: Symbol<'a, DtwainsettwaindialogfontexaFunc>,
+    DTWAIN_SetTwainDialogFontExWFunc: Symbol<'a, DtwainsettwaindialogfontexwFunc>,
     DTWAIN_SetTwainLogFunc: Symbol<'a, DtwainsettwainlogFunc>,
     DTWAIN_SetTwainLogAFunc: Symbol<'a, DtwainsettwainlogaFunc>,
     DTWAIN_SetTwainLogWFunc: Symbol<'a, DtwainsettwainlogwFunc>,
@@ -5354,6 +5362,10 @@ impl<'a> DTwainAPI<'a>
         let DTWAIN_SetThresholdStringA: Symbol<DtwainsetthresholdstringaFunc> = unsafe { library.get(b"DTWAIN_SetThresholdStringA")? };
         let DTWAIN_SetThresholdStringW: Symbol<DtwainsetthresholdstringwFunc> = unsafe { library.get(b"DTWAIN_SetThresholdStringW")? };
         let DTWAIN_SetTwainDSM: Symbol<DtwainsettwaindsmFunc> = unsafe { library.get(b"DTWAIN_SetTwainDSM")? };
+        let DTWAIN_SetTwainDialogFont: Symbol<DtwainsettwaindialogfontFunc> = unsafe { library.get(b"DTWAIN_SetTwainDialogFont")? };
+        let DTWAIN_SetTwainDialogFontEx: Symbol<DtwainsettwaindialogfontexFunc> = unsafe { library.get(b"DTWAIN_SetTwainDialogFontEx")? };
+        let DTWAIN_SetTwainDialogFontExA: Symbol<DtwainsettwaindialogfontexaFunc> = unsafe { library.get(b"DTWAIN_SetTwainDialogFontExA")? };
+        let DTWAIN_SetTwainDialogFontExW: Symbol<DtwainsettwaindialogfontexwFunc> = unsafe { library.get(b"DTWAIN_SetTwainDialogFontExW")? };
         let DTWAIN_SetTwainLog: Symbol<DtwainsettwainlogFunc> = unsafe { library.get(b"DTWAIN_SetTwainLog")? };
         let DTWAIN_SetTwainLogA: Symbol<DtwainsettwainlogaFunc> = unsafe { library.get(b"DTWAIN_SetTwainLogA")? };
         let DTWAIN_SetTwainLogW: Symbol<DtwainsettwainlogwFunc> = unsafe { library.get(b"DTWAIN_SetTwainLogW")? };
@@ -6549,6 +6561,10 @@ impl<'a> DTwainAPI<'a>
             DTWAIN_SetThresholdStringAFunc: DTWAIN_SetThresholdStringA,
             DTWAIN_SetThresholdStringWFunc: DTWAIN_SetThresholdStringW,
             DTWAIN_SetTwainDSMFunc: DTWAIN_SetTwainDSM,
+            DTWAIN_SetTwainDialogFontFunc: DTWAIN_SetTwainDialogFont,
+            DTWAIN_SetTwainDialogFontExFunc: DTWAIN_SetTwainDialogFontEx,
+            DTWAIN_SetTwainDialogFontExAFunc: DTWAIN_SetTwainDialogFontExA,
+            DTWAIN_SetTwainDialogFontExWFunc: DTWAIN_SetTwainDialogFontExW,
             DTWAIN_SetTwainLogFunc: DTWAIN_SetTwainLog,
             DTWAIN_SetTwainLogAFunc: DTWAIN_SetTwainLogA,
             DTWAIN_SetTwainLogWFunc: DTWAIN_SetTwainLogW,
@@ -11231,6 +11247,22 @@ impl<'a> DTwainAPI<'a>
 
     pub fn DTWAIN_SetTwainDSM(&self, DSMType: i32) -> i32 {
         unsafe { return (self.DTWAIN_SetTwainDSMFunc)(DSMType);  }
+    }
+
+    pub fn DTWAIN_SetTwainDialogFont(&self, font: *mut c_void) -> i32 {
+        unsafe { return (self.DTWAIN_SetTwainDialogFontFunc)(font);  }
+    }
+
+    pub fn DTWAIN_SetTwainDialogFontEx(&self, lpszFontName: *const u16, nPointSize: i32, nWeight: i32, bItalic: i32) -> i32 {
+        unsafe { return (self.DTWAIN_SetTwainDialogFontExFunc)(lpszFontName, nPointSize, nWeight, bItalic);  }
+    }
+
+    pub fn DTWAIN_SetTwainDialogFontExA(&self, lpszFontName: *const c_char, nPointSize: i32, nWeight: i32, bItalic: i32) -> i32 {
+        unsafe { return (self.DTWAIN_SetTwainDialogFontExAFunc)(lpszFontName, nPointSize, nWeight, bItalic);  }
+    }
+
+    pub fn DTWAIN_SetTwainDialogFontExW(&self, lpszFontName: *const u16, nPointSize: i32, nWeight: i32, bItalic: i32) -> i32 {
+        unsafe { return (self.DTWAIN_SetTwainDialogFontExWFunc)(lpszFontName, nPointSize, nWeight, bItalic);  }
     }
 
     pub fn DTWAIN_SetTwainLog(&self, LogFlags: u32, lpszLogFile: *const u16) -> i32 {

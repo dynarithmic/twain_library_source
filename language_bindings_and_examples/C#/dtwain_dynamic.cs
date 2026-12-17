@@ -1,6 +1,6 @@
     /*
         This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-        Copyright (c) 2002-2026 Dynarithmic Software.
+        Copyright (c) 2002-2027 Dynarithmic Software.
 
         Licensed under the Apache License, Version 2.0 (the "License");
         you may not use this file except in compliance with the License.
@@ -2895,6 +2895,8 @@
         public delegate int DTWAIN_SetThresholdDelegate(DTWAIN_SOURCE Source, DTWAIN_FLOAT Threshold, int bSetBithDepthReduction);
         public delegate int DTWAIN_SetThresholdStringDelegate(DTWAIN_SOURCE Source, [MarshalAs(UnmanagedType.LPTStr)] string Threshold, int bSetBitDepthReduction);
         public delegate int DTWAIN_SetTwainDSMDelegate(int DSMType);
+        public delegate int DTWAIN_SetTwainDialogFontDelegate(System.IntPtr font);
+        public delegate int DTWAIN_SetTwainDialogFontExDelegate([MarshalAs(UnmanagedType.LPTStr)] string lpszFontName, int nPointSize, int nWeight, int bItalic);
         public delegate int DTWAIN_SetTwainLogDelegate(uint LogFlags, [MarshalAs(UnmanagedType.LPTStr)] string lpszLogFile);
         public delegate int DTWAIN_SetTwainModeDelegate(int lAcquireMode);
         public delegate DTwainDIBUpdateProc DTWAIN_SetUpdateDibProcDelegate(DTwainDIBUpdateProc DibProc);
@@ -5717,6 +5719,12 @@
 
         [DTWAINNativeFunction("DTWAIN_SetTwainDSM")]
         private readonly DTWAIN_SetTwainDSMDelegate  _DTWAIN_SetTwainDSM;
+
+        [DTWAINNativeFunction("DTWAIN_SetTwainDialogFont")]
+        private readonly DTWAIN_SetTwainDialogFontDelegate  _DTWAIN_SetTwainDialogFont;
+
+        [DTWAINNativeFunction("DTWAIN_SetTwainDialogFontEx")]
+        private readonly DTWAIN_SetTwainDialogFontExDelegate  _DTWAIN_SetTwainDialogFontEx;
 
         [DTWAINNativeFunction("DTWAIN_SetTwainLog")]
         private readonly DTWAIN_SetTwainLogDelegate  _DTWAIN_SetTwainLog;
@@ -8569,6 +8577,12 @@
 
         public  int DTWAIN_SetTwainDSM(int DSMType)
         { return _DTWAIN_SetTwainDSM(DSMType); }
+
+        public  int DTWAIN_SetTwainDialogFont(System.IntPtr font)
+        { return _DTWAIN_SetTwainDialogFont(font); }
+
+        public  int DTWAIN_SetTwainDialogFontEx([MarshalAs(UnmanagedType.LPTStr)] string lpszFontName, int nPointSize, int nWeight, int bItalic)
+        { return _DTWAIN_SetTwainDialogFontEx(lpszFontName, nPointSize, nWeight, bItalic); }
 
         public  int DTWAIN_SetTwainLog(uint LogFlags, [MarshalAs(UnmanagedType.LPTStr)] string lpszLogFile)
         { return _DTWAIN_SetTwainLog(LogFlags, lpszLogFile); }

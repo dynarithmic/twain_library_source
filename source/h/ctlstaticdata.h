@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -100,6 +100,7 @@ namespace dynarithmic
         bool                         s_bCheckHandles = true;
         bool                         s_multipleThreads = false;
         HFONT                        s_DialogFont = nullptr;
+        HFONT                        s_OwnedDialogFont = nullptr;
         UINT                         s_nRegisteredDTWAINMsg = 0;
         bool                         s_bThrowExceptions = false;
         HINSTANCE                    s_DLLInstance = nullptr;
@@ -169,6 +170,7 @@ namespace dynarithmic
         static CTL_StaticDataStruct& Get();
         static CTL_ThreadMap& GetThreadMap() { return Get().s_ThreadMap; }
         static HFONT& GetDialogFont() { return Get().s_DialogFont; }
+        static HFONT& GetOwnedDialogFont() { return Get().s_OwnedDialogFont; }
         static CLogSystem& GetLogger() { return Get().s_appLog; }
         static auto& GetRegisteredMessage() { return Get().s_nRegisteredDTWAINMsg; }
         static bool IsResamplingDone() { return Get().s_bDoResampling;  }

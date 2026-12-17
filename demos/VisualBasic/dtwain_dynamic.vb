@@ -1,6 +1,6 @@
 REM
 REM This file is part of the Dynarithmic TWAIN Library (DTWAIN).                          
-REM Copyright (c) 2002-2026 Dynarithmic Software.                                         
+REM Copyright (c) 2002-2027 Dynarithmic Software.                                         
 REM                                                                                       
 REM Licensed under the Apache License, Version 2.0 (the "License");                       
 REM you may not use this file except in compliance with the License.                      
@@ -192,20 +192,22 @@ Namespace Dynarithmic
 	    MyBase.Bind(api)
         End Sub
 
-        Structure DTWAIN_POINTAPI
-            Dim x As Integer
-            Dim y As Integer
-        End Structure
+	<StructLayout(LayoutKind.Sequential)>
+	Structure DTWAIN_POINTAPI
+	    Dim x As Integer
+	    Dim y As Integer
+	End Structure
 
-        <StructLayout(LayoutKind.Sequential, Pack:=8)>
-        Structure WinMsg
-            Dim hwnd As Integer
-            Dim message As Integer
-            Dim wParam As Integer
-            Dim lParam As Integer
-            Dim time As Integer
-            Dim pt As DTWAIN_POINTAPI
-        End Structure
+	<StructLayout(LayoutKind.Sequential, Pack:=8)>
+	Structure WinMsg
+	    Dim hwnd As IntPtr
+	    Dim message As UInteger
+	    Dim wParam As UIntPtr
+	    Dim lParam As IntPtr
+	    Dim time As UInteger
+	    Dim pt As DTWAIN_POINTAPI
+	    Dim lPrivate As UInteger
+	End Structure
 
         <StructLayout(LayoutKind.Sequential, Pack:=2)>
         Structure TW_VERSION
@@ -236,28 +238,31 @@ Namespace Dynarithmic
             Dim ProductName As String
         End Structure
 
-        <StructLayout(LayoutKind.Sequential, CharSet:=CharSet.Auto)>
+        <StructLayout(LayoutKind.Sequential,CharSet:=CharSet.Unicode, Pack:=8)>
         Structure OPENFILENAME
-            Dim lStructSize As Long
-            Dim hwndOwner As Long
-            Dim hInstance As Long
+            Dim lStructSize As UInteger
+            Dim hwndOwner As IntPtr
+            Dim hInstance As IntPtr
             Dim lpstrFilter As String
-            Dim lpstrCustomFilter As String
-            Dim nMaxCustFilter As Long
-            Dim nFilterIndex As Long
-            Dim lpstrFile As String
-            Dim nMaxFile As Long
-            Dim lpstrFileTitle As String
-            Dim nMaxFileTitle As Long
+            Dim lpstrCustomFilter As IntPtr
+            Dim nMaxCustFilter As UInteger
+            Dim nFilterIndex As UInteger
+            Dim lpstrFile As IntPtr
+            Dim nMaxFile As UInteger
+            Dim lpstrFileTitle As IntPtr
+            Dim nMaxFileTitle As UInteger
             Dim lpstrInitialDir As String
             Dim lpstrTitle As String
-            Dim flags As Long
-            Dim nFileOffset As Integer
-            Dim nFileExtension As Integer
+            Dim flags As UInteger
+            Dim nFileOffset As UShort
+            Dim nFileExtension As UShort
             Dim lpstrDefExt As String
-            Dim lCustData As Long
-            Dim lpfnHook As Long
-            Dim lpTemplateName As String
+            Dim lCustData As IntPtr
+            Dim lpfnHook As IntPtr
+            Dim lpTemplateName As IntPtr
+            Dim pvReserved As IntPtr
+            Dim dwReserved As UInteger
+            Dim FlagsEx As UInteger
         End Structure
 
         Public Const DTWAIN_FF_TIFF As Integer = 0
@@ -4544,6 +4549,12 @@ Namespace Dynarithmic
         <UnmanagedFunctionPointer(CallingConvention.StdCall)>
         Private Delegate Function DTWAIN_SetTwainDSMDelegate(DSMType As Integer) As Integer
         
+        <UnmanagedFunctionPointer(CallingConvention.StdCall)>
+        Private Delegate Function DTWAIN_SetTwainDialogFontDelegate(font As System.IntPtr) As Integer
+        
+        <UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet:=CharSet.Unicode)>
+        Private Delegate Function DTWAIN_SetTwainDialogFontExDelegate(lpszFontName As String, nPointSize As Integer, nWeight As Integer, bItalic As Integer) As Integer
+        
         <UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet:=CharSet.Unicode)>
         Private Delegate Function DTWAIN_SetTwainLogDelegate(LogFlags As UInteger, lpszLogFile As String) As Integer
         
@@ -8025,6 +8036,14 @@ Namespace Dynarithmic
         Return api.DTWAIN_SetTwainDSM(DSMType)
         End Function
         
+        Public Function DTWAIN_SetTwainDialogFont(font As System.IntPtr) As Integer
+        Return api.DTWAIN_SetTwainDialogFont(font)
+        End Function
+        
+        Public Function DTWAIN_SetTwainDialogFontEx(lpszFontName As String, nPointSize As Integer, nWeight As Integer, bItalic As Integer) As Integer
+        Return api.DTWAIN_SetTwainDialogFontEx(lpszFontName, nPointSize, nWeight, bItalic)
+        End Function
+        
         Public Function DTWAIN_SetTwainLog(LogFlags As UInteger, lpszLogFile As String) As Integer
         Return api.DTWAIN_SetTwainLog(LogFlags, lpszLogFile)
         End Function
@@ -8967,6 +8986,8 @@ Namespace Dynarithmic
             Public DTWAIN_SetThreshold As DTWAIN_SetThresholdDelegate
             Public DTWAIN_SetThresholdString As DTWAIN_SetThresholdStringDelegate
             Public DTWAIN_SetTwainDSM As DTWAIN_SetTwainDSMDelegate
+            Public DTWAIN_SetTwainDialogFont As DTWAIN_SetTwainDialogFontDelegate
+            Public DTWAIN_SetTwainDialogFontEx As DTWAIN_SetTwainDialogFontExDelegate
             Public DTWAIN_SetTwainLog As DTWAIN_SetTwainLogDelegate
             Public DTWAIN_SetTwainMode As DTWAIN_SetTwainModeDelegate
             Public DTWAIN_SetUpdateDibProc As DTWAIN_SetUpdateDibProcDelegate

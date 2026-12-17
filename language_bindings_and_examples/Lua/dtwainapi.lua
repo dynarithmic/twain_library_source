@@ -1,7 +1,7 @@
 --  dtwain.lua
 -- 
 --  This file is part of the Dynarithmic TWAIN Library (DTWAIN).                          
---  Copyright (c) 2002-2026 Dynarithmic Software.                                         
+--  Copyright (c) 2002-2027 Dynarithmic Software.                                         
 --                                                                                        
 --  Licensed under the Apache License, Version 2.0 (the "License");                       
 --  you may not use this file except in compliance with the License.                      
@@ -1236,6 +1236,10 @@ function load32bitAnsi(DLLToLoad)
         DTWAIN_BOOL DTWAIN_SetThresholdStringA(DTWAIN_SOURCE Source, LPCSTR Threshold, DTWAIN_BOOL bSetBitDepthReduction);
         DTWAIN_BOOL DTWAIN_SetThresholdStringW(DTWAIN_SOURCE Source, LPCWSTR Threshold, DTWAIN_BOOL bSetBitDepthReduction);
         DTWAIN_BOOL DTWAIN_SetTwainDSM(LONG DSMType);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFont(void * font);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontEx(DTWAIN_CCHARPTRTYPE lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontExA(LPCSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontExW(LPCWSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
         DTWAIN_BOOL DTWAIN_SetTwainLog(DWORD LogFlags, DTWAIN_CCHARPTRTYPE lpszLogFile);
         DTWAIN_BOOL DTWAIN_SetTwainLogA(DWORD LogFlags, LPCSTR lpszLogFile);
         DTWAIN_BOOL DTWAIN_SetTwainLogW(DWORD LogFlags, LPCWSTR lpszLogFile);
@@ -2487,6 +2491,10 @@ function load32bitUnicode(DLLToLoad)
         DTWAIN_BOOL DTWAIN_SetThresholdStringA(DTWAIN_SOURCE Source, LPCSTR Threshold, DTWAIN_BOOL bSetBitDepthReduction);
         DTWAIN_BOOL DTWAIN_SetThresholdStringW(DTWAIN_SOURCE Source, LPCWSTR Threshold, DTWAIN_BOOL bSetBitDepthReduction);
         DTWAIN_BOOL DTWAIN_SetTwainDSM(LONG DSMType);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFont(void * font);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontEx(DTWAIN_CCHARPTRTYPE lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontExA(LPCSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontExW(LPCWSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
         DTWAIN_BOOL DTWAIN_SetTwainLog(DWORD LogFlags, DTWAIN_CCHARPTRTYPE lpszLogFile);
         DTWAIN_BOOL DTWAIN_SetTwainLogA(DWORD LogFlags, LPCSTR lpszLogFile);
         DTWAIN_BOOL DTWAIN_SetTwainLogW(DWORD LogFlags, LPCWSTR lpszLogFile);
@@ -3738,6 +3746,10 @@ function load64bitAnsi(DLLToLoad)
         DTWAIN_BOOL DTWAIN_SetThresholdStringA(DTWAIN_SOURCE Source, LPCSTR Threshold, DTWAIN_BOOL bSetBitDepthReduction);
         DTWAIN_BOOL DTWAIN_SetThresholdStringW(DTWAIN_SOURCE Source, LPCWSTR Threshold, DTWAIN_BOOL bSetBitDepthReduction);
         DTWAIN_BOOL DTWAIN_SetTwainDSM(LONG DSMType);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFont(void * font);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontEx(DTWAIN_CCHARPTRTYPE lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontExA(LPCSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontExW(LPCWSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
         DTWAIN_BOOL DTWAIN_SetTwainLog(DWORD LogFlags, DTWAIN_CCHARPTRTYPE lpszLogFile);
         DTWAIN_BOOL DTWAIN_SetTwainLogA(DWORD LogFlags, LPCSTR lpszLogFile);
         DTWAIN_BOOL DTWAIN_SetTwainLogW(DWORD LogFlags, LPCWSTR lpszLogFile);
@@ -4989,6 +5001,10 @@ function load64bitUnicode(DLLToLoad)
         DTWAIN_BOOL DTWAIN_SetThresholdStringA(DTWAIN_SOURCE Source, LPCSTR Threshold, DTWAIN_BOOL bSetBitDepthReduction);
         DTWAIN_BOOL DTWAIN_SetThresholdStringW(DTWAIN_SOURCE Source, LPCWSTR Threshold, DTWAIN_BOOL bSetBitDepthReduction);
         DTWAIN_BOOL DTWAIN_SetTwainDSM(LONG DSMType);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFont(void * font);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontEx(DTWAIN_CCHARPTRTYPE lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontExA(LPCSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
+        DTWAIN_BOOL DTWAIN_SetTwainDialogFontExW(LPCWSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic);
         DTWAIN_BOOL DTWAIN_SetTwainLog(DWORD LogFlags, DTWAIN_CCHARPTRTYPE lpszLogFile);
         DTWAIN_BOOL DTWAIN_SetTwainLogA(DWORD LogFlags, LPCSTR lpszLogFile);
         DTWAIN_BOOL DTWAIN_SetTwainLogW(DWORD LogFlags, LPCWSTR lpszLogFile);

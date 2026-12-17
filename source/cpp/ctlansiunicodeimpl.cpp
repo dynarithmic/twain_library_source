@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -2545,5 +2545,15 @@ extern "C"
     {
         return output_with_length(lpszOut, nMaxLen,
             [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetComponentPath(nComponent, nativeOut, nativeCap); });
+    }
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontExA(LPCSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic)
+    {
+        return DTWAIN_SetTwainDialogFontEx(dtwain_aw_detail::native_input(lpszFontName).c_str(), nPointSize, nWeight, bItalic);
+    }
+
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontExW(LPCWSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic)
+    {
+        return DTWAIN_SetTwainDialogFontEx(dtwain_aw_detail::native_input(lpszFontName).c_str(), nPointSize, nWeight, bItalic);
     }
 }

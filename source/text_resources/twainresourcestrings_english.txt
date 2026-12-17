@@ -299,6 +299,7 @@
 10010 Information
 10011 Images acquired
 10012 Blank page was discarded
+10013 Failure
 9500 TWAIN Condition Code: No Error
 9501 TWAIN Condition Code: Unknown cause of failure
 9502 TWAIN Condition Code: Could not complete operation.  Insufficient Memory.

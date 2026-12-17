@@ -2,7 +2,7 @@
 #  dtwainapi.py
 # 
 #  This file is part of the Dynarithmic TWAIN Library (DTWAIN).                          
-#  Copyright (c) 2002-2026 Dynarithmic Software.                                         
+#  Copyright (c) 2002-2027 Dynarithmic Software.                                         
 #                                                                                        
 #  Licensed under the Apache License, Version 2.0 (the "License");                       
 #  you may not use this file except in compliance with the License.                      
@@ -3032,6 +3032,10 @@ def setup_unicode(theDLL):
      theDLL.DTWAIN_SetThresholdStringA.restype = ct.c_long
      theDLL.DTWAIN_SetThresholdStringW.restype = ct.c_long
      theDLL.DTWAIN_SetTwainDSM.restype = ct.c_long
+     theDLL.DTWAIN_SetTwainDialogFont.restype = ct.c_long
+     theDLL.DTWAIN_SetTwainDialogFontEx.restype = ct.c_long
+     theDLL.DTWAIN_SetTwainDialogFontExA.restype = ct.c_long
+     theDLL.DTWAIN_SetTwainDialogFontExW.restype = ct.c_long
      theDLL.DTWAIN_SetTwainLog.restype = ct.c_long
      theDLL.DTWAIN_SetTwainLogA.restype = ct.c_long
      theDLL.DTWAIN_SetTwainLogW.restype = ct.c_long
@@ -4182,6 +4186,10 @@ def setup_unicode(theDLL):
      theDLL.DTWAIN_SetThresholdStringA.argtypes = [ct.c_void_p, ct.c_char_p, ct.c_long]
      theDLL.DTWAIN_SetThresholdStringW.argtypes = [ct.c_void_p, ct.c_wchar_p, ct.c_long]
      theDLL.DTWAIN_SetTwainDSM.argtypes = [ct.c_long]
+     theDLL.DTWAIN_SetTwainDialogFont.argtypes = [ct.c_void_p]
+     theDLL.DTWAIN_SetTwainDialogFontEx.argtypes = [ct.c_wchar_p, ct.c_long, ct.c_long, ct.c_long]
+     theDLL.DTWAIN_SetTwainDialogFontExA.argtypes = [ct.c_char_p, ct.c_long, ct.c_long, ct.c_long]
+     theDLL.DTWAIN_SetTwainDialogFontExW.argtypes = [ct.c_wchar_p, ct.c_long, ct.c_long, ct.c_long]
      theDLL.DTWAIN_SetTwainLog.argtypes = [ct.c_ulong, ct.c_wchar_p]
      theDLL.DTWAIN_SetTwainLogA.argtypes = [ct.c_ulong, ct.c_char_p]
      theDLL.DTWAIN_SetTwainLogW.argtypes = [ct.c_ulong, ct.c_wchar_p]
@@ -5389,6 +5397,10 @@ def setup_ansi(theDLL):
      theDLL.DTWAIN_SetThresholdStringA.restype = ct.c_long
      theDLL.DTWAIN_SetThresholdStringW.restype = ct.c_long
      theDLL.DTWAIN_SetTwainDSM.restype = ct.c_long
+     theDLL.DTWAIN_SetTwainDialogFont.restype = ct.c_long
+     theDLL.DTWAIN_SetTwainDialogFontEx.restype = ct.c_long
+     theDLL.DTWAIN_SetTwainDialogFontExA.restype = ct.c_long
+     theDLL.DTWAIN_SetTwainDialogFontExW.restype = ct.c_long
      theDLL.DTWAIN_SetTwainLog.restype = ct.c_long
      theDLL.DTWAIN_SetTwainLogA.restype = ct.c_long
      theDLL.DTWAIN_SetTwainLogW.restype = ct.c_long
@@ -6539,6 +6551,10 @@ def setup_ansi(theDLL):
      theDLL.DTWAIN_SetThresholdStringA.argtypes = [ct.c_void_p, ct.c_char_p, ct.c_long]
      theDLL.DTWAIN_SetThresholdStringW.argtypes = [ct.c_void_p, ct.c_wchar_p, ct.c_long]
      theDLL.DTWAIN_SetTwainDSM.argtypes = [ct.c_long]
+     theDLL.DTWAIN_SetTwainDialogFont.argtypes = [ct.c_void_p]
+     theDLL.DTWAIN_SetTwainDialogFontEx.argtypes = [ct.c_char_p, ct.c_long, ct.c_long, ct.c_long]
+     theDLL.DTWAIN_SetTwainDialogFontExA.argtypes = [ct.c_char_p, ct.c_long, ct.c_long, ct.c_long]
+     theDLL.DTWAIN_SetTwainDialogFontExW.argtypes = [ct.c_wchar_p, ct.c_long, ct.c_long, ct.c_long]
      theDLL.DTWAIN_SetTwainLog.argtypes = [ct.c_ulong, ct.c_char_p]
      theDLL.DTWAIN_SetTwainLogA.argtypes = [ct.c_ulong, ct.c_char_p]
      theDLL.DTWAIN_SetTwainLogW.argtypes = [ct.c_ulong, ct.c_wchar_p]

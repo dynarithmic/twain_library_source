@@ -1,6 +1,6 @@
 #
 # This file is part of the Dynarithmic TWAIN Library (DTWAIN).                          
-# Copyright (c) 2002-2026 Dynarithmic Software.                                         
+# Copyright (c) 2002-2027 Dynarithmic Software.                                         
 #                                                                                       
 # Licensed under the Apache License, Version 2.0 (the "License");                       
 # you may not use this file except in compliance with the License.                      
@@ -24,117 +24,167 @@ require 'fiddle'
 require 'fiddle/pack'
 
 class DTWAINAPI
-    class TW_IDENTITY
-      SIZE = 120
+   class TW_IDENTITY
+     SIZE = 156
+     STR32_SIZE = 34
 
-      OFFSETS = {
-        id:                0,
-        version_major:     4,
-        version_minor:     6,
-        version_language:  8,
-        version_country:   10,
-        version_info:      12,
-        protocol_major:    46,
-        protocol_minor:    48,
-        supported_groups:  50,
-        manufacturer:      54,
-        product_family:    88,
-        product_name:      122
-      }
+     OFFSETS = {
+       id:                0,
+       version_major:     4,
+       version_minor:     6,
+       version_language:  8,
+       version_country:   10,
+       version_info:      12,
+       protocol_major:    46,
+       protocol_minor:    48,
+       supported_groups:  50,
+       manufacturer:      54,
+       product_family:    88,
+       product_name:      122
+     }.freeze
 
-      def initialize
-        @ptr = Fiddle::Pointer.malloc(SIZE)
-        @ptr[0, SIZE] = "\0" * SIZE
-      end
+     def initialize
+       @ptr = Fiddle::Pointer.malloc(SIZE, Fiddle::RUBY_FREE)
+       @ptr[0, SIZE] = "\0" * SIZE
+     end
 
-      def pointer
-        @ptr
-      end
+     def pointer
+       @ptr
+     end
 
-      # ---- Integer helpers ----
-      def read_uint16(offset)
-        @ptr[offset, 2].unpack1('S')
-      end
+     # ---- Integer helpers ----
 
-      def write_uint16(offset, value)
-        @ptr[offset, 2] = [value].pack('S')
-      end
+     def read_uint16(offset)
+       @ptr[offset, 2].unpack1('S<')
+     end
 
-      def read_uint32(offset)
-        @ptr[offset, 4].unpack1('L')
-      end
+     def write_uint16(offset, value)
+       @ptr[offset, 2] = [value].pack('S<')
+     end
 
-      def write_uint32(offset, value)
-        @ptr[offset, 4] = [value].pack('L')
-      end
+     def read_uint32(offset)
+       @ptr[offset, 4].unpack1('L<')
+     end
 
-      # ---- String helpers (TW_STR32) ----
-      def read_str32(offset)
-        @ptr[offset, 34].split("\0", 2).first
-      end
+     def write_uint32(offset, value)
+       @ptr[offset, 4] = [value].pack('L<')
+     end
 
-      def write_str32(offset, value)
-        buf = value.encode('ASCII')[0, 33] + "\0"
-        @ptr[offset, 34] = buf.ljust(34, "\0")
-      end
+     # ---- String helpers (TW_STR32) ----
 
-      # ---- Accessors ----
-      def id
-        read_uint32(0)
-      end
+     def read_str32(offset)
+       @ptr[offset, STR32_SIZE].split("\0", 2).first || ""
+     end
 
-      def id=(v)
-        write_uint32(0, v)
-      end
+     def write_str32(offset, value)
+       buf = value.encode('ASCII')[0, STR32_SIZE - 1] + "\0"
+       @ptr[offset, STR32_SIZE] = buf.ljust(STR32_SIZE, "\0")
+     end
 
-      def protocol_major
-        read_uint16(10)
-      end
+     # ---- Identity accessors ----
 
-      def protocol_major=(v)
-        write_uint16(10, v)
-      end
+     def id
+       read_uint32(OFFSETS[:id])
+     end
 
-      def protocol_minor
-        read_uint16(12)
-      end
+     def id=(v)
+       write_uint32(OFFSETS[:id], v)
+     end
 
-      def protocol_minor=(v)
-        write_uint16(12, v)
-      end
+     # ---- TW_VERSION accessors ----
 
-      def supported_groups
-        read_uint32(14)
-      end
+     def version_major
+       read_uint16(OFFSETS[:version_major])
+     end
 
-      def supported_groups=(v)
-        write_uint32(14, v)
-      end
+     def version_major=(v)
+       write_uint16(OFFSETS[:version_major], v)
+     end
 
-      def manufacturer
-        read_str32(18)
-      end
+     def version_minor
+       read_uint16(OFFSETS[:version_minor])
+     end
 
-      def manufacturer=(v)
-        write_str32(18, v)
-      end
+     def version_minor=(v)
+       write_uint16(OFFSETS[:version_minor], v)
+     end
 
-      def product_family
-        read_str32(52)
-      end
+     def version_language
+       read_uint16(OFFSETS[:version_language])
+     end
 
-      def product_family=(v)
-        write_str32(52, v)
-      end
+     def version_language=(v)
+       write_uint16(OFFSETS[:version_language], v)
+     end
 
-      def product_name
-        read_str32(86)
-      end
+     def version_country
+       read_uint16(OFFSETS[:version_country])
+     end
 
-      def product_name=(v)
-        write_str32(86, v)
-      end
-    end
+     def version_country=(v)
+       write_uint16(OFFSETS[:version_country], v)
+     end
+
+     def version_info
+       read_str32(OFFSETS[:version_info])
+     end
+
+     def version_info=(v)
+       write_str32(OFFSETS[:version_info], v)
+     end
+
+     # ---- Protocol accessors ----
+
+     def protocol_major
+       read_uint16(OFFSETS[:protocol_major])
+     end
+
+     def protocol_major=(v)
+       write_uint16(OFFSETS[:protocol_major], v)
+     end
+
+     def protocol_minor
+       read_uint16(OFFSETS[:protocol_minor])
+     end
+
+     def protocol_minor=(v)
+       write_uint16(OFFSETS[:protocol_minor], v)
+     end
+
+     def supported_groups
+       read_uint32(OFFSETS[:supported_groups])
+     end
+
+     def supported_groups=(v)
+       write_uint32(OFFSETS[:supported_groups], v)
+     end
+
+     # ---- Product accessors ----
+
+     def manufacturer
+       read_str32(OFFSETS[:manufacturer])
+     end
+
+     def manufacturer=(v)
+       write_str32(OFFSETS[:manufacturer], v)
+     end
+
+     def product_family
+       read_str32(OFFSETS[:product_family])
+     end
+
+     def product_family=(v)
+       write_str32(OFFSETS[:product_family], v)
+     end
+
+     def product_name
+       read_str32(OFFSETS[:product_name])
+     end
+
+     def product_name=(v)
+       write_str32(OFFSETS[:product_name], v)
+     end
+   end
    attr_reader :DTWAIN_AcquireAudioFile
    attr_reader :DTWAIN_AcquireAudioFileA
    attr_reader :DTWAIN_AcquireAudioFileW
@@ -1297,6 +1347,10 @@ class DTWAINAPI
    attr_reader :DTWAIN_SetThresholdStringA
    attr_reader :DTWAIN_SetThresholdStringW
    attr_reader :DTWAIN_SetTwainDSM
+   attr_reader :DTWAIN_SetTwainDialogFont
+   attr_reader :DTWAIN_SetTwainDialogFontEx
+   attr_reader :DTWAIN_SetTwainDialogFontExA
+   attr_reader :DTWAIN_SetTwainDialogFontExW
    attr_reader :DTWAIN_SetTwainLog
    attr_reader :DTWAIN_SetTwainLogA
    attr_reader :DTWAIN_SetTwainLogW
@@ -4268,6 +4322,10 @@ class DTWAINAPI
        @DTWAIN_SetThresholdStringA = Fiddle::Function::new(dtwain_dll['DTWAIN_SetThresholdStringA'],[Fiddle::TYPE_VOIDP, Fiddle::TYPE_VOIDP, Fiddle::TYPE_INT],Fiddle::TYPE_INT)
        @DTWAIN_SetThresholdStringW = Fiddle::Function::new(dtwain_dll['DTWAIN_SetThresholdStringW'],[Fiddle::TYPE_VOIDP, Fiddle::TYPE_VOIDP, Fiddle::TYPE_INT],Fiddle::TYPE_INT)
        @DTWAIN_SetTwainDSM = Fiddle::Function::new(dtwain_dll['DTWAIN_SetTwainDSM'],[Fiddle::TYPE_LONG],Fiddle::TYPE_INT)
+       @DTWAIN_SetTwainDialogFont = Fiddle::Function::new(dtwain_dll['DTWAIN_SetTwainDialogFont'],[Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)
+       @DTWAIN_SetTwainDialogFontEx = Fiddle::Function::new(dtwain_dll['DTWAIN_SetTwainDialogFontEx'],[Fiddle::TYPE_VOIDP, Fiddle::TYPE_LONG, Fiddle::TYPE_LONG, Fiddle::TYPE_INT],Fiddle::TYPE_INT)
+       @DTWAIN_SetTwainDialogFontExA = Fiddle::Function::new(dtwain_dll['DTWAIN_SetTwainDialogFontExA'],[Fiddle::TYPE_VOIDP, Fiddle::TYPE_LONG, Fiddle::TYPE_LONG, Fiddle::TYPE_INT],Fiddle::TYPE_INT)
+       @DTWAIN_SetTwainDialogFontExW = Fiddle::Function::new(dtwain_dll['DTWAIN_SetTwainDialogFontExW'],[Fiddle::TYPE_VOIDP, Fiddle::TYPE_LONG, Fiddle::TYPE_LONG, Fiddle::TYPE_INT],Fiddle::TYPE_INT)
        @DTWAIN_SetTwainLog = Fiddle::Function::new(dtwain_dll['DTWAIN_SetTwainLog'],[Fiddle::TYPE_UINT, Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)
        @DTWAIN_SetTwainLogA = Fiddle::Function::new(dtwain_dll['DTWAIN_SetTwainLogA'],[Fiddle::TYPE_UINT, Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)
        @DTWAIN_SetTwainLogW = Fiddle::Function::new(dtwain_dll['DTWAIN_SetTwainLogW'],[Fiddle::TYPE_UINT, Fiddle::TYPE_VOIDP],Fiddle::TYPE_INT)

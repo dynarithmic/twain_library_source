@@ -146,7 +146,7 @@ begin
 
           RetCode := DTWAIN_AcquireFile(
                       SelectedSource,    { the Source }
-                      DTWAIN_TCHARPTR(DTWAIN_TSTRING('d:\saved_images\test.bmp')),        { File name to save }
+                      DTWAIN_TCHARPTR(DTWAIN_TSTRING('test.bmp')),        { File name to save }
                       DTWAIN_BMP,        { Image format }
                       DTWAIN_USELONGNAME, { File action constants }
                       DTWAIN_PT_DEFAULT, { default pixel type }

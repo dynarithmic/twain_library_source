@@ -25,7 +25,7 @@ namespace Test
         }
 
 #if DTWAIN_DYNAMIC
-        static void RunDemo(TwainAPI api)
+        static void RunDemo(TwainAPI Api)
 #else
         static void RunDemo()
 #endif

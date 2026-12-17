@@ -299,6 +299,7 @@
 10010 Information
 10011 Images acquises
 10012 Une page blanche a été ignorée
+10013 Échec
 
 9500 Code de condition TWAIN : Aucune erreur
 9501 Code de condition TWAIN : Cause de l'échec inconnue

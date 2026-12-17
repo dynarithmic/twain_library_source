@@ -5,6 +5,7 @@ DTWAIN Version changes
 Overview:
 - New: TIFF CCITT RLE and TIFF RLE formats
 - Improved Unicode Resource String Support in ANSI Builds of the DTWAIN DLL.
+- Improved Source Selection Dialog Appearance
 - Updated Delphi language bindings to handle dynamic loading of DTWAIN DLL's.
 - Miscellaneous additions and bug fixes:
   - DTWAIN_SetDSMSearchOrder() and DTWAIN_SetDSMSearchOrderEx() directory adjustments
@@ -115,6 +116,15 @@ Details:
     Unicode display. The returned strings are encoded in UTF-16 and require no additional character encoding conversion.
     These improvements allow applications to take advantage of DTWAIN's foreign language resources without requiring the Unicode version of the DTWAIN DLL.
 
+------------------------------------------------------------------------------------------------------------- 
+
+- Improved Source Selection Dialog Appearance
+
+  The default font used by the DTWAIN source selection dialog has been changed from MS Sans Serif to Segoe UI. This improves the appearance, 
+  readability, and alignment of localized text, particularly when using non-Latin language resources.
+
+  No application code changes are required. Applications can continue to specify a custom dialog font using the 
+  existing DTWAIN_SetTwainDialogFont() or DTWAIN_SetTwainDialogFoneEx() functions.
 
 ------------------------------------------------------------------------------------------------------------- 
 

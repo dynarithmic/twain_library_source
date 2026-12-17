@@ -472,7 +472,9 @@
 11014 BigTIFF-G4-Multi tif tiff 
 11015 BigTIFF-JPEG-Single tif tiff 
 11016 BigTIFF-JPEG-Multi tif tiff 
-11019 BigTIFF-CCITTRLE-Multi tif tiff 
+11017 BigTIFF-CCITTRLE-Single tif tiff 
+11018 BigTIFF-CCITTRLE-Multi tif tiff 
+11019 BigTIFF-CCITTRLEW-Single tif tiff 
 11020 BigTIFF-CCITTRLEW-Multi tif tiff 
 12000 JPEGXR-Single jxr
 13000 SVG-Single svg

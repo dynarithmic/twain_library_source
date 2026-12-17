@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -693,9 +693,6 @@ namespace dynarithmic
         {
             resourceStatus.first = false; // Not using embedded resources
             CTL_TWAINDecoderStruct ErrorStruct;
-            TW_UINT32 dg;
-            TW_UINT16 dat, msg;
-            int structtype, retcode, successcode;
             auto sPath = CreateResourceFileName(DTWAINRESOURCEINFOFILE);
             retValue.resourcePath = sPath;
             auto sPathA = stringconversion::Convert_Native_To_Ansi(sPath, sPath.length());
@@ -805,7 +802,7 @@ namespace dynarithmic
     }
 
 
-    // Only works for english language
+    // Only works for english language and embedded resource
     bool LoadLanguageResourceFromRC()
     {
         const char* lang = "<english>";
@@ -857,7 +854,7 @@ namespace dynarithmic
         allLanguages.insert({ lang, resourceMap});
         CTL_StaticData::SetCurrentLanguageResourceKey(lang);
         auto& info = CTL_StaticData::GetGeneralResourceInfo();
-        info.sResourceName = "english";
+        info.sResourceName = lang;
         info.bIsFromRC = true;
 
         // Regenerate version information
@@ -892,17 +889,15 @@ namespace dynarithmic
         // Regenerate the cached version information, since the language has changed
         if (retVal.first)
         {
-        CTL_StaticData::GetVersionString().clear();
-        GetVersionString();
+            CTL_StaticData::GetVersionString().clear();
+            GetVersionString();
         }
         return retVal;
     }
 
     std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, bool bClear)
     {
-        auto bReturn = LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINLANGRESOURCEFILE), bClear, false);
-        LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINCUSTOMRESOURCESFILE), bClear, true);
-        return bReturn;
+        return LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINLANGRESOURCEFILE), bClear, false);
     }
 
     std::pair<bool, int> LoadLanguageResourceA(std::string_view lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)

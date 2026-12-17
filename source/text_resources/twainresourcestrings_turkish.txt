@@ -299,6 +299,7 @@
 10010 Bilgi
 10011 Görüntüler alındı
 10012 Boş sayfa atıldı
+10013 Başarısız
 9500 TWAIN Durum Kodu: Hata Yok
 9501 TWAIN Durum Kodu: Bilinmeyen hata nedeni
 9502 TWAIN Durum Kodu: İşlem tamamlanamadı. Yetersiz Bellek.

@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -1278,6 +1278,9 @@ int InitDTWAINInterface(DYNDTWAIN_API* pApi, HMODULE hModule)
           LOADFUNCTIONIMPL(hModule, "DTWAIN_SetThresholdStringW", D_SETTHRESHOLDSTRINGWFUNC, pApi->DTWAIN_SetThresholdStringW)
           LOADFUNCTIONIMPL(hModule, "DTWAIN_SetTwainDSM", D_SETTWAINDSMFUNC, pApi->DTWAIN_SetTwainDSM)
           LOADFUNCTIONIMPL(hModule, "DTWAIN_SetTwainDialogFont", D_SETTWAINDIALOGFONTFUNC, pApi->DTWAIN_SetTwainDialogFont)
+          LOADFUNCTIONIMPL(hModule, "DTWAIN_SetTwainDialogFontEx", D_SETTWAINDIALOGFONTEXFUNC, pApi->DTWAIN_SetTwainDialogFontEx)
+          LOADFUNCTIONIMPL(hModule, "DTWAIN_SetTwainDialogFontExA", D_SETTWAINDIALOGFONTEXAFUNC, pApi->DTWAIN_SetTwainDialogFontExA)
+          LOADFUNCTIONIMPL(hModule, "DTWAIN_SetTwainDialogFontExW", D_SETTWAINDIALOGFONTEXWFUNC, pApi->DTWAIN_SetTwainDialogFontExW)
           LOADFUNCTIONIMPL(hModule, "DTWAIN_SetTwainLog", D_SETTWAINLOGFUNC, pApi->DTWAIN_SetTwainLog)
           LOADFUNCTIONIMPL(hModule, "DTWAIN_SetTwainLogA", D_SETTWAINLOGAFUNC, pApi->DTWAIN_SetTwainLogA)
           LOADFUNCTIONIMPL(hModule, "DTWAIN_SetTwainLogW", D_SETTWAINLOGWFUNC, pApi->DTWAIN_SetTwainLogW)

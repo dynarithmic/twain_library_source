@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -635,6 +635,7 @@ namespace dynarithmic
 {
     DTWAIN_HANDLE SysInitializeImpl(const SysInitializeOptions& initOptions)
     {
+        static_assert(BOOST_VERSION >= 108900, "DTWAIN requires Boost 1.89.0 or later");
         std::scoped_lock lg(CTL_StaticData::s_mutexInitDestroy);
     #ifdef DTWAIN_LIB
         if ( CTL_StaticData::s_DLLInstance == NULL )
@@ -707,9 +708,6 @@ namespace dynarithmic
 
                     // Initialize the enumerator factory
                     pHandlePtr->m_ArrayFactory = std::make_shared<CTL_ArrayFactory>();
-
-                    // Initialize the resource registry
-                    pHandle->InitializeResourceRegistry();
 
                     // Load customized resources from INI
                     LoadCustomResourcesFromIni(pHandle, true);
@@ -915,6 +913,8 @@ namespace
             pHandle->m_CallbackMsg = nullptr;
             pHandle->m_CallbackError = nullptr;
             RemoveThreadIdFromAssociation(threadId);
+            // Delete any fonts allocated by DTWAIN
+            SetDialogFontInternal(nullptr, false);
             CTL_StaticData::Reset();
             return true;
         }

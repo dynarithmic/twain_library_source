@@ -1,5 +1,5 @@
 #   This file is part of the Dynarithmic TWAIN Library (DTWAIN).                          
-#   Copyright (c) 2002-2026 Dynarithmic Software.                                         
+#   Copyright (c) 2002-2027 Dynarithmic Software.                                         
 #                                                                                         
 #   Licensed under the Apache License, Version 2.0 (the "License");                       
 #   you may not use this file except in compliance with the License.                      
@@ -2904,6 +2904,10 @@ my $DTWAIN_SetThresholdString = new Win32::API($dtwain_dllName, 'DTWAIN_SetThres
 my $DTWAIN_SetThresholdStringA = new Win32::API($dtwain_dllName, 'DTWAIN_SetThresholdStringA', 'NPi', 'i');
 my $DTWAIN_SetThresholdStringW = new Win32::API($dtwain_dllName, 'DTWAIN_SetThresholdStringW', 'NPi', 'i');
 my $DTWAIN_SetTwainDSM = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainDSM', 'i', 'i');
+my $DTWAIN_SetTwainDialogFont = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainDialogFont', 'N', 'i');
+my $DTWAIN_SetTwainDialogFontEx = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainDialogFontEx', 'Piii', 'i');
+my $DTWAIN_SetTwainDialogFontExA = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainDialogFontExA', 'Piii', 'i');
+my $DTWAIN_SetTwainDialogFontExW = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainDialogFontExW', 'Piii', 'i');
 my $DTWAIN_SetTwainLog = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainLog', 'IP', 'i');
 my $DTWAIN_SetTwainLogA = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainLogA', 'IP', 'i');
 my $DTWAIN_SetTwainLogW = new Win32::API($dtwain_dllName, 'DTWAIN_SetTwainLogW', 'IP', 'i');

@@ -8,7 +8,7 @@ if(POLICY CMP0167)
     cmake_policy(SET CMP0167 OLD)
 endif()
 
-project (dtwain VERSION 5.10.1 LANGUAGES C CXX)
+project (dtwain VERSION 5.10.2 LANGUAGES C CXX)
 
 option(DTWAIN_BUILD_UNICODE
        "Build DTWAIN as Unicode instead of ANSI"
@@ -79,7 +79,7 @@ endif()
 # This avoids installing duplicate Boost headers/docs for Win32/x64 and VS2019/VS2022.
 # Do not run multiple Boost installers into the same root concurrently.
 
-set(DTWAIN_BOOST_VERSION "1.91.0" CACHE STRING
+set(DTWAIN_BOOST_VERSION "1.93.0" CACHE STRING
     "Boost version to download/use. DTWAIN requires Boost 1.89.0 or later.")
 
 if(DTWAIN_BOOST_VERSION VERSION_LESS "1.89.0")
@@ -100,7 +100,7 @@ option(DTWAIN_AUTO_DOWNLOAD_BOOST
        OFF)
 
 option(DTWAIN_DELETE_BOOST_INSTALLER_AFTER_INSTALL
-       "Delete the downloaded Boost installer after a successful automatic install"
+       "Delete the downloaded Boost installer or archive after a successful automatic install"
        OFF)
 
 option(DTWAIN_DELETE_BOOST_INSTALL_LOG_AFTER_INSTALL
@@ -210,19 +210,22 @@ set(DTWAIN_BOOST_LIBRARY_DIR
 set(DTWAIN_BOOST_INSTALLER
     "boost_${DTWAIN_BOOST_VERSION_UNDERSCORE}-msvc-${DTWAIN_BOOST_MSVC}-${DTWAIN_BOOST_BITS}.exe")
 
-set(DTWAIN_BOOST_DOWNLOAD_SITE "sourceforge" CACHE STRING "Boost download site: sourceforge or teeks99")
+set(DTWAIN_BOOST_DOWNLOAD_SITE "boostorg" CACHE STRING "Boost download site: boostorg, sourceforge or teeks99")
 
 if(DTWAIN_BOOST_DOWNLOAD_SITE STREQUAL "sourceforge")
     set(DTWAIN_BOOST_URL "https://sourceforge.net/projects/boost/files/boost-binaries/${DTWAIN_BOOST_VERSION}/${DTWAIN_BOOST_INSTALLER}/download")
 elseif(DTWAIN_BOOST_DOWNLOAD_SITE STREQUAL "teeks99")
     set(DTWAIN_BOOST_URL "https://boost.teeks99.com/bin/${DTWAIN_BOOST_VERSION}/${DTWAIN_BOOST_INSTALLER}")
+elseif(DTWAIN_BOOST_DOWNLOAD_SITE STREQUAL "boostorg")
+    set(DTWAIN_BOOST_INSTALLER "boost_${DTWAIN_BOOST_VERSION_UNDERSCORE}-bin-msvc-all.7z")
+    set(DTWAIN_BOOST_URL "https://archives.boost.io/release/${DTWAIN_BOOST_VERSION}/binaries/${DTWAIN_BOOST_INSTALLER}")
 else()
     message(FATAL_ERROR "Unknown DTWAIN_BOOST_DOWNLOAD_SITE: ${DTWAIN_BOOST_DOWNLOAD_SITE}")
 endif()
 
-set_property(CACHE DTWAIN_BOOST_DOWNLOAD_SITE PROPERTY STRINGS sourceforge teeks99)
+set_property(CACHE DTWAIN_BOOST_DOWNLOAD_SITE PROPERTY STRINGS boostorg sourceforge teeks99)
 
-set(DTWAIN_BOOST_DOWNLOADED_EXE
+set(DTWAIN_BOOST_DOWNLOADED_PACKAGE
     "${DTWAIN_BOOST_CACHE_ROOT}/${DTWAIN_BOOST_INSTALLER}")
 
 set(DTWAIN_BOOST_INSTALL_LOG
@@ -266,17 +269,17 @@ if(NOT DTWAIN_EXISTING_BOOST_ROOT AND
         message(STATUS "    -DTWAIN_DELETE_BOOST_INSTALLER_AFTER_INSTALL=ON")
         message(STATUS "    -DTWAIN_DELETE_BOOST_INSTALL_LOG_AFTER_INSTALL=ON")
         message(STATUS "")
-        message(STATUS "The download site and installer file for Boost: ")
+        message(STATUS "The download site and package file for Boost: ")
         message(STATUS "   ${DTWAIN_BOOST_URL} ")
         message(STATUS "")
         return()
     endif()
 
-    if(NOT EXISTS "${DTWAIN_BOOST_DOWNLOADED_EXE}")
+    if(NOT EXISTS "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
         message(STATUS "Downloading ${DTWAIN_BOOST_INSTALLER}")
         file(DOWNLOAD
             "${DTWAIN_BOOST_URL}"
-            "${DTWAIN_BOOST_DOWNLOADED_EXE}"
+            "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}"
             SHOW_PROGRESS
             STATUS DTWAIN_BOOST_DOWNLOAD_STATUS
             TLS_VERIFY ${DTWAIN_TLS_VERIFY})
@@ -284,6 +287,7 @@ if(NOT DTWAIN_EXISTING_BOOST_ROOT AND
         list(GET DTWAIN_BOOST_DOWNLOAD_STATUS 0 DTWAIN_BOOST_DOWNLOAD_RESULT)
         list(GET DTWAIN_BOOST_DOWNLOAD_STATUS 1 DTWAIN_BOOST_DOWNLOAD_MESSAGE)
         if(NOT DTWAIN_BOOST_DOWNLOAD_RESULT EQUAL 0)
+          file(REMOVE "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
           message(FATAL_ERROR
               "Boost download failed: \"${DTWAIN_BOOST_DOWNLOAD_MESSAGE}\"\n\n"
               "URL:\n"
@@ -295,53 +299,86 @@ if(NOT DTWAIN_EXISTING_BOOST_ROOT AND
               "  * Antivirus HTTPS inspection\n\n"
               "Try running CMake again.\n\n"
               "If the problem persists:\n"
-              "  1) Download the installer manually from the URL above.\n"
+              "  1) Download the package manually from the URL above.\n"
               "  2) Save it to:\n"
-              "     ${BOOST_INSTALLER}\n"
+              "     ${DTWAIN_BOOST_DOWNLOADED_PACKAGE}\n"
               "  3) Re-run CMake.\n\n"
               "Advanced users may also configure:\n"
               "  DTWAIN_ALLOW_INSECURE_BOOST_DOWNLOAD=ON"
           )
         endif()
     else()
-        message(STATUS "Using existing downloaded Boost installer: ${DTWAIN_BOOST_DOWNLOADED_EXE}")
+        message(STATUS "Using existing downloaded Boost package: ${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
     endif()
 
 
-    message(STATUS "Installing Boost to ${DTWAIN_EFFECTIVE_BOOST_ROOT}")
-    execute_process(
-        COMMAND "${DTWAIN_BOOST_DOWNLOADED_EXE}"
-                /VERYSILENT
-                /SUPPRESSMSGBOXES
-                /NORESTART
-                /NOCANCEL
-                /SP-
-                "/DIR=${DTWAIN_EFFECTIVE_BOOST_ROOT}"
-                "/LOG=${DTWAIN_BOOST_INSTALL_LOG}"
-        RESULT_VARIABLE DTWAIN_BOOST_INSTALL_RESULT)
+    if(DTWAIN_BOOST_DOWNLOAD_SITE STREQUAL "boostorg")
+        # The archive already contains the boost_<version> directory.
+        # Extract into a staging directory to avoid accepting partial extraction.
+        set(DTWAIN_BOOST_STAGE "${DTWAIN_BOOST_CACHE_ROOT}/.extract-boost_${DTWAIN_BOOST_VERSION_UNDERSCORE}")
+        file(REMOVE_RECURSE "${DTWAIN_BOOST_STAGE}")
+        file(MAKE_DIRECTORY "${DTWAIN_BOOST_STAGE}")
+        message(STATUS "Extracting Boost archive: ${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
+        execute_process(
+            COMMAND "${CMAKE_COMMAND}" -E tar xf "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}"
+            WORKING_DIRECTORY "${DTWAIN_BOOST_STAGE}"
+            RESULT_VARIABLE DTWAIN_BOOST_EXTRACT_RESULT
+            OUTPUT_FILE "${DTWAIN_BOOST_INSTALL_LOG}"
+            ERROR_FILE "${DTWAIN_BOOST_INSTALL_LOG}")
+        set(DTWAIN_BOOST_STAGE_ROOT "${DTWAIN_BOOST_STAGE}/boost_${DTWAIN_BOOST_VERSION_UNDERSCORE}")
+        if(NOT "${DTWAIN_BOOST_EXTRACT_RESULT}" STREQUAL "0" OR
+           NOT EXISTS "${DTWAIN_BOOST_STAGE_ROOT}/boost/version.hpp" OR
+           NOT IS_DIRECTORY "${DTWAIN_BOOST_STAGE_ROOT}/lib${DTWAIN_BOOST_BITS}-msvc-${DTWAIN_BOOST_MSVC}")
+            file(REMOVE_RECURSE "${DTWAIN_BOOST_STAGE}")
+            file(REMOVE "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
+            message(FATAL_ERROR "Boost archive extraction failed or required files are missing. See ${DTWAIN_BOOST_INSTALL_LOG}. Try another download site if this package is unavailable for the selected version.")
+        endif()
+        # Merge with any existing installation of the same Boost version.
+        file(MAKE_DIRECTORY "${DTWAIN_EFFECTIVE_BOOST_ROOT}")
+        file(COPY "${DTWAIN_BOOST_STAGE_ROOT}/" DESTINATION "${DTWAIN_EFFECTIVE_BOOST_ROOT}")
+        file(REMOVE_RECURSE "${DTWAIN_BOOST_STAGE}")
+    else()
+        message(STATUS "Installing Boost to ${DTWAIN_EFFECTIVE_BOOST_ROOT}")
+        execute_process(
+            COMMAND "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}"
+                    /VERYSILENT
+                    /SUPPRESSMSGBOXES
+                    /NORESTART
+                    /NOCANCEL
+                    /SP-
+                    "/DIR=${DTWAIN_EFFECTIVE_BOOST_ROOT}"
+                    "/LOG=${DTWAIN_BOOST_INSTALL_LOG}"
+            RESULT_VARIABLE DTWAIN_BOOST_INSTALL_RESULT)
 
-    if(NOT DTWAIN_BOOST_INSTALL_RESULT EQUAL 0)
-        file(REMOVE "${DTWAIN_BOOST_DOWNLOADED_EXE}")
+        if(NOT DTWAIN_BOOST_INSTALL_RESULT EQUAL 0)
+            file(REMOVE "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
 
-        message(FATAL_ERROR
-            "Boost installer failed with exit code ${DTWAIN_BOOST_INSTALL_RESULT}.\n\n"
-            "The downloaded installer was removed because it may be incomplete or invalid.\n\n"
-            "Installer:\n"
-            "  ${DTWAIN_BOOST_DOWNLOADED_EXE}\n\n"
-            "Log:\n"
-            "  ${DTWAIN_BOOST_INSTALL_LOG}\n\n"
-            "Download URL:\n"
-            "  ${DTWAIN_BOOST_URL}\n\n"
-            "Try running CMake again, or switch DTWAIN_BOOST_DOWNLOAD_SITE.")
+            message(FATAL_ERROR
+                "Boost installer failed with exit code ${DTWAIN_BOOST_INSTALL_RESULT}.\n\n"
+                "The downloaded installer was removed because it may be incomplete or invalid.\n\n"
+                "Installer:\n"
+                "  ${DTWAIN_BOOST_DOWNLOADED_PACKAGE}\n\n"
+                "Log:\n"
+                "  ${DTWAIN_BOOST_INSTALL_LOG}\n\n"
+                "Download URL:\n"
+                "  ${DTWAIN_BOOST_URL}\n\n"
+                "Try running CMake again, or switch DTWAIN_BOOST_DOWNLOAD_SITE.")
+        endif()
+
+    endif()
+
+    if(NOT EXISTS "${DTWAIN_BOOST_INCLUDE_DIR}/boost/version.hpp" OR
+       NOT IS_DIRECTORY "${DTWAIN_BOOST_LIBRARY_DIR}")
+        message(FATAL_ERROR "Boost installation did not provide the required headers and libraries.")
     endif()
 
     # Optional cleanup after a successful install.  These are OFF by default so
     # the installer and log remain available for troubleshooting unless the user
     # explicitly chooses to remove them.
     if(DTWAIN_DELETE_BOOST_INSTALLER_AFTER_INSTALL AND
-       EXISTS "${DTWAIN_BOOST_DOWNLOADED_EXE}")
-        file(REMOVE "${DTWAIN_BOOST_DOWNLOADED_EXE}")
-        message(STATUS "Deleted Boost installer: ${DTWAIN_BOOST_DOWNLOADED_EXE}")
+       EXISTS "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
+        file(REMOVE "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
+        message(STATUS "Deleted Boost package: ${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
     endif()
 
     if(DTWAIN_DELETE_BOOST_INSTALL_LOG_AFTER_INSTALL AND
@@ -383,8 +420,8 @@ if(DTWAIN_EXISTING_BOOST_ROOT)
     message(STATUS "Boost mode: existing user-supplied installation")
 else()
     message(STATUS "Boost mode: DTWAIN cache / auto-download")
-    if(EXISTS "${DTWAIN_BOOST_DOWNLOADED_EXE}")
-        message(STATUS "Boost installer: ${DTWAIN_BOOST_DOWNLOADED_EXE}")
+    if(EXISTS "${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
+        message(STATUS "Boost package: ${DTWAIN_BOOST_DOWNLOADED_PACKAGE}")
     endif()
     if(EXISTS "${DTWAIN_BOOST_INSTALL_LOG}")
         message(STATUS "Boost installer log: ${DTWAIN_BOOST_INSTALL_LOG}")
