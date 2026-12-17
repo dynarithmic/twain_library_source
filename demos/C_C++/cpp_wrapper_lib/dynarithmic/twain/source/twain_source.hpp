@@ -166,7 +166,7 @@ namespace dynarithmic
                 static bool acquire_no_error(int32_t errCode);
                 static bool acquire_timed_out(int32_t errCode);
                 static bool acquire_internal_error(int32_t errCode);
-                const twain_session* get_session() const;
+                const twain_session* get_session() const { return m_pSession; }
                 std::string& get_details(details_info info = {true, 2});
                 bool set_tiff_compress_type(tiffcompress_value::value_type compress_type);
                 std::vector<xfermech_value::value_type>& get_xfermechs() { return m_vAllXferMechs; }
