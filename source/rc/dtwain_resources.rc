@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -26,14 +26,14 @@
 
 // Twain dialog
 IDC_DLGSELECTSOURCE DIALOG DISCARDABLE  0, 0, 214, 95
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE  DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Select Source"
-FONT 9, "Segoe UI"
+FONT 8, "MS Sans Serif"
 BEGIN
     LISTBOX         IDC_LSTSOURCES,7,18,143,62,LBS_NOINTEGRALHEIGHT |
                     WS_VSCROLL | WS_HSCROLL | WS_TABSTOP
-    DEFPUSHBUTTON   "&Select",IDOK,161,48,45,14,BS_CENTER | BS_VCENTER
-    PUSHBUTTON      "&Cancel",IDCANCEL,161,66,45,14,BS_CENTER | BS_VCENTER
+    DEFPUSHBUTTON   "&Select",IDOK,161,48,45,14
+    PUSHBUTTON      "&Cancel",IDCANCEL,161,66,45,14
     LTEXT           "Sources:",IDC_SOURCETEXT,9,8,100,8
 END
 

@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -43,9 +43,9 @@ namespace dynarithmic
                 path = fs::path(directory) / fs::path(name);
 
             auto ec = LoadSharedLibrary(library, path.wstring());
-            if (ec.second)
+            if (ec)
             {
-                m_lastError = ec.second;
+                m_lastError = ec;
                 m_failedName = name;
                 Unload();
                 return false;

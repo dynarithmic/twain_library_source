@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -116,7 +116,7 @@ namespace
 // Load resource functions
 namespace
 {
-    void LoadCustomResourcesFromIni(CTL_TwainDLLHandle* pHandle, bool bClear)
+    void LoadCustomResourcesFromIni(CTL_TwainDLLHandle* pHandle, LPCTSTR szLangDLL, bool bClear)
     {
         // Load the resources
         auto* customProfile = CTL_StaticData::GetINIInterface();
@@ -124,21 +124,12 @@ namespace
             return;
 
         std::string szStr = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_LANGUAGE_KEY).data(),
-            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_DEFAULT_ITEM).data(),"");
-        const auto* resourcePath = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_LANGUAGE_KEY).data(),
-                                    CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_RESOURCEPATH_ITEM).data(), nullptr);
-        if (resourcePath != nullptr)
-        {
-            SetComponentPath(pHandle, DTWAIN_COMPONENT_RESOURCES, stringconversion::Convert_Ansi_To_Native(resourcePath));
-        }
-        if ( szStr.empty() )
-        {
-            LoadLanguageResourceFromRC();
-        }
-        else
+            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_DEFAULT_ITEM).data(),
+            stringconversion::Convert_NativePtr_To_Ansi(szLangDLL).c_str());
+        if (!LoadLanguageResourceA(szStr, pHandle->GetResourceRegistry(), bClear))
         {
             // Use the English resources by default
-            if (!LoadLanguageResourceA(szStr, pHandle->GetResourceRegistry(), bClear).first)
+            if (!LoadLanguageResourceA("english", pHandle->GetResourceRegistry(), bClear))
             {
                 // Too bad.  Last chance -- load english resources directly from internal rc.
                 // Note that unlike the text resources that should have been loaded, 
@@ -635,7 +626,6 @@ namespace dynarithmic
 {
     DTWAIN_HANDLE SysInitializeImpl(const SysInitializeOptions& initOptions)
     {
-        static_assert(BOOST_VERSION >= 108900, "DTWAIN requires Boost 1.89.0 or later");
         std::scoped_lock lg(CTL_StaticData::s_mutexInitDestroy);
     #ifdef DTWAIN_LIB
         if ( CTL_StaticData::s_DLLInstance == NULL )
@@ -705,12 +695,16 @@ namespace dynarithmic
                 auto& threadMap = CTL_StaticData::GetThreadToDLLHandleMap();
                 if (!threadMap.empty())
                 {
+                    const CTL_StringType szLangDLL = _T("english");
 
                     // Initialize the enumerator factory
                     pHandlePtr->m_ArrayFactory = std::make_shared<CTL_ArrayFactory>();
 
+                    // Initialize the resource registry
+                    pHandle->InitializeResourceRegistry();
+
                     // Load customized resources from INI
-                    LoadCustomResourcesFromIni(pHandle, true);
+                    LoadCustomResourcesFromIni(pHandle, szLangDLL.c_str(), true);
 
                     // Load DS overrides for transfer ready / close UI requests
                     LoadTransferReadyOverrides();
@@ -913,8 +907,6 @@ namespace
             pHandle->m_CallbackMsg = nullptr;
             pHandle->m_CallbackError = nullptr;
             RemoveThreadIdFromAssociation(threadId);
-            // Delete any fonts allocated by DTWAIN
-            SetDialogFontInternal(nullptr, false);
             CTL_StaticData::Reset();
             return true;
         }

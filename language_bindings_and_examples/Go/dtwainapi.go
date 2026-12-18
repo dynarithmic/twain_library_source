@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -255,14 +255,6 @@ const (
     DTWAIN_BIGTIFFG4MULTI = 11014
     DTWAIN_BIGTIFFJPEG = 11015
     DTWAIN_BIGTIFFJPEGMULTI = 11016
-    DTWAIN_TIFFCCITTRLE = 806
-    DTWAIN_TIFFCCITTRLEW = 807
-    DTWAIN_TIFFCCITTRLEMULTI = 909
-    DTWAIN_TIFFCCITTRLEWMULTI = 910
-    DTWAIN_BIGTIFFCCITTRLE = 11017
-    DTWAIN_BIGTIFFCCITTRLEMULTI = 11018
-    DTWAIN_BIGTIFFCCITTRLEW = 11019
-    DTWAIN_BIGTIFFCCITTRLEWMULTI = 11020
     DTWAIN_JPEGXR = 12000
     DTWAIN_SVG = 13000
     DTWAIN_SVGZ = 13001
@@ -855,8 +847,6 @@ const (
     DTWAIN_ERR_JXL_ALREADYLOADED = -1095
     DTWAIN_ERR_INVALID_PATH = -1096
     DTWAIN_ERR_REGISTERWINDOWMESSAGE = -1097
-    DTWAIN_ERR_LANGRESOURCEINUSE = -1098
-    DTWAIN_ERR_LANGRESOURCENOTLOADED = -1099
     TWAIN_ERR_LOW_MEMORY = -1100
     TWAIN_ERR_FALSE_ALARM = -1101
     TWAIN_ERR_BUMMER = -1102
@@ -999,10 +989,6 @@ const (
     DTWAIN_ERR_SETCAP_FAILED = -2506
     DTWAIN_ERR_CAP_INVALIDSTATE = -2507
     DTWAIN_ERR_GETCAP_FAILED = -2508
-    DTWAIN_ERR_LANGRESOURCE_FILEOPEN = -2509
-    DTWAIN_ERR_IMAGEPAGESAVE = -2510
-    DTWAIN_ERR_IMAGEFILESAVE = -2511
-    DTWAIN_ERR_NOBARCODESFOUND = -2512
     DTWAIN_DE_CHKAUTOCAPTURE = 1
     DTWAIN_DE_CHKBATTERY = 2
     DTWAIN_DE_CHKDEVICEONLINE = 4
@@ -1806,12 +1792,6 @@ const (
     DTWAIN_COMPONENT_JPEGXL = 1
     DTWAIN_COMPONENT_RESOURCES = 2
     DTWAIN_COMPONENT_TRANSYMOCR = 3
-    DTWAIN_RESOURCE_ERROR_TEXT = 3016
-    DTWAIN_RESOURCE_SUCCESS_TEXT = 10008
-    DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT = 10009
-    DTWAIN_RESOURCE_INFORMATION_TEXT = 10010
-    DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT = 10011
-    DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT = 10012
 )
 
 // DLL represents a runtime-loaded Windows DLL.
@@ -1828,7 +1808,7 @@ func Load_DTWAINDLL(path string) (*DTWAIN_DLL, error) {
         return nil, err
     }
 
-    var arr [1196] string
+    var arr [1189] string
     arr[0] = "DTWAIN_AcquireAudioFile"
     arr[1] = "DTWAIN_AcquireAudioFileA"
     arr[2] = "DTWAIN_AcquireAudioFileW"
@@ -2989,42 +2969,35 @@ func Load_DTWAINDLL(path string) (*DTWAIN_DLL, error) {
     arr[1157] = "DTWAIN_SetThresholdStringA"
     arr[1158] = "DTWAIN_SetThresholdStringW"
     arr[1159] = "DTWAIN_SetTwainDSM"
-    arr[1160] = "DTWAIN_SetTwainDialogFont"
-    arr[1161] = "DTWAIN_SetTwainDialogFontEx"
-    arr[1162] = "DTWAIN_SetTwainDialogFontExA"
-    arr[1163] = "DTWAIN_SetTwainDialogFontExW"
-    arr[1164] = "DTWAIN_SetTwainLog"
-    arr[1165] = "DTWAIN_SetTwainLogA"
-    arr[1166] = "DTWAIN_SetTwainLogW"
-    arr[1167] = "DTWAIN_SetTwainMode"
-    arr[1168] = "DTWAIN_SetUpdateDibProc"
-    arr[1169] = "DTWAIN_SetXResolution"
-    arr[1170] = "DTWAIN_SetXResolutionString"
-    arr[1171] = "DTWAIN_SetXResolutionStringA"
-    arr[1172] = "DTWAIN_SetXResolutionStringW"
-    arr[1173] = "DTWAIN_SetYResolution"
-    arr[1174] = "DTWAIN_SetYResolutionString"
-    arr[1175] = "DTWAIN_SetYResolutionStringA"
-    arr[1176] = "DTWAIN_SetYResolutionStringW"
-    arr[1177] = "DTWAIN_ShowUIOnly"
-    arr[1178] = "DTWAIN_ShutdownOCREngine"
-    arr[1179] = "DTWAIN_SkipImageInfoError"
-    arr[1180] = "DTWAIN_StartThread"
-    arr[1181] = "DTWAIN_StartTwainSession"
-    arr[1182] = "DTWAIN_StartTwainSessionA"
-    arr[1183] = "DTWAIN_StartTwainSessionW"
-    arr[1184] = "DTWAIN_SysDestroy"
-    arr[1185] = "DTWAIN_SysInitialize"
-    arr[1186] = "DTWAIN_SysInitializeNoBlocking"
-    arr[1187] = "DTWAIN_SysInitializeNoBlockingEx"
-    arr[1188] = "DTWAIN_TestGetCap"
-    arr[1189] = "DTWAIN_UnloadCustomStringResources"
-    arr[1190] = "DTWAIN_UnloadCustomStringResourcesA"
-    arr[1191] = "DTWAIN_UnloadCustomStringResourcesW"
-    arr[1192] = "DTWAIN_UnlockMemory"
-    arr[1193] = "DTWAIN_UnlockMemoryEx"
-    arr[1194] = "DTWAIN_UpdateCurrentAcquiredImage"
-    arr[1195] = "DTWAIN_UseMultipleThreads"
+    arr[1160] = "DTWAIN_SetTwainLog"
+    arr[1161] = "DTWAIN_SetTwainLogA"
+    arr[1162] = "DTWAIN_SetTwainLogW"
+    arr[1163] = "DTWAIN_SetTwainMode"
+    arr[1164] = "DTWAIN_SetUpdateDibProc"
+    arr[1165] = "DTWAIN_SetXResolution"
+    arr[1166] = "DTWAIN_SetXResolutionString"
+    arr[1167] = "DTWAIN_SetXResolutionStringA"
+    arr[1168] = "DTWAIN_SetXResolutionStringW"
+    arr[1169] = "DTWAIN_SetYResolution"
+    arr[1170] = "DTWAIN_SetYResolutionString"
+    arr[1171] = "DTWAIN_SetYResolutionStringA"
+    arr[1172] = "DTWAIN_SetYResolutionStringW"
+    arr[1173] = "DTWAIN_ShowUIOnly"
+    arr[1174] = "DTWAIN_ShutdownOCREngine"
+    arr[1175] = "DTWAIN_SkipImageInfoError"
+    arr[1176] = "DTWAIN_StartThread"
+    arr[1177] = "DTWAIN_StartTwainSession"
+    arr[1178] = "DTWAIN_StartTwainSessionA"
+    arr[1179] = "DTWAIN_StartTwainSessionW"
+    arr[1180] = "DTWAIN_SysDestroy"
+    arr[1181] = "DTWAIN_SysInitialize"
+    arr[1182] = "DTWAIN_SysInitializeNoBlocking"
+    arr[1183] = "DTWAIN_SysInitializeNoBlockingEx"
+    arr[1184] = "DTWAIN_TestGetCap"
+    arr[1185] = "DTWAIN_UnlockMemory"
+    arr[1186] = "DTWAIN_UnlockMemoryEx"
+    arr[1187] = "DTWAIN_UpdateCurrentAcquiredImage"
+    arr[1188] = "DTWAIN_UseMultipleThreads"
     for _, name := range arr {
         addr, err := syscall.GetProcAddress(d.Handle, name)
         if err != nil {
@@ -3080,7 +3053,7 @@ func (d *DTWAIN_DLL) DTWAIN_AcquireAudioFile(Source DTWAIN_SOURCE, lpszFile uint
 
 func (d *DTWAIN_DLL) DTWAIN_AcquireAudioFileA(Source DTWAIN_SOURCE, lpszFile string, lFileFlags int32, lNumClips int32, bShowUI int32, bCloseSource int32, pStatus *int32) int32 {
     theProc := d.procs["DTWAIN_AcquireAudioFileA"]
-    arg_0 := append([]byte(lpszFile), 0)
+    arg_0 := []byte(lpszFile)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(lFileFlags), uintptr(lNumClips), uintptr(bShowUI), uintptr(bCloseSource), uintptr(unsafe.Pointer(pStatus)))
     return int32(v1)
 }
@@ -3123,7 +3096,7 @@ func (d *DTWAIN_DLL) DTWAIN_AcquireFile(Source DTWAIN_SOURCE, lpszFile uintptr, 
 
 func (d *DTWAIN_DLL) DTWAIN_AcquireFileA(Source DTWAIN_SOURCE, lpszFile string, lFileType int32, lFileFlags int32, PixelType int32, lMaxPages int32, bShowUI int32, bCloseSource int32, pStatus *int32) int32 {
     theProc := d.procs["DTWAIN_AcquireFileA"]
-    arg_0 := append([]byte(lpszFile), 0)
+    arg_0 := []byte(lpszFile)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(lFileType), uintptr(lFileFlags), uintptr(PixelType), uintptr(lMaxPages), uintptr(bShowUI), uintptr(bCloseSource), uintptr(unsafe.Pointer(pStatus)))
     return int32(v1)
 }
@@ -3166,8 +3139,8 @@ func (d *DTWAIN_DLL) DTWAIN_AddPDFText(Source DTWAIN_SOURCE, szText uintptr, xPo
 
 func (d *DTWAIN_DLL) DTWAIN_AddPDFTextA(Source DTWAIN_SOURCE, szText string, xPos int32, yPos int32, fontName string, fontSize float64, colorRGB int32, renderMode int32, scaling float64, charSpacing float64, wordSpacing float64, strokeWidth float64, Flags uint32) int32 {
     theProc := d.procs["DTWAIN_AddPDFTextA"]
-    arg_0 := append([]byte(szText), 0)
-    arg_1 := append([]byte(fontName), 0)
+    arg_0 := []byte(szText)
+    arg_1 := []byte(fontName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(xPos), uintptr(yPos), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(fontSize), uintptr(colorRGB), uintptr(renderMode), uintptr(scaling), uintptr(charSpacing), uintptr(wordSpacing), uintptr(strokeWidth), uintptr(Flags))
     return int32(v1)
 }
@@ -3186,13 +3159,13 @@ func (d *DTWAIN_DLL) DTWAIN_AddPDFTextString(Source DTWAIN_SOURCE, szText uintpt
 
 func (d *DTWAIN_DLL) DTWAIN_AddPDFTextStringA(Source DTWAIN_SOURCE, szText string, xPos int32, yPos int32, fontName string, fontSize string, colorRGB int32, renderMode int32, scaling string, charSpacing string, wordSpacing string, strokeWidth string, Flags uint32) int32 {
     theProc := d.procs["DTWAIN_AddPDFTextStringA"]
-    arg_0 := append([]byte(szText), 0)
-    arg_1 := append([]byte(fontName), 0)
-    arg_2 := append([]byte(fontSize), 0)
-    arg_3 := append([]byte(scaling), 0)
-    arg_4 := append([]byte(charSpacing), 0)
-    arg_5 := append([]byte(wordSpacing), 0)
-    arg_6 := append([]byte(strokeWidth), 0)
+    arg_0 := []byte(szText)
+    arg_1 := []byte(fontName)
+    arg_2 := []byte(fontSize)
+    arg_3 := []byte(scaling)
+    arg_4 := []byte(charSpacing)
+    arg_5 := []byte(wordSpacing)
+    arg_6 := []byte(strokeWidth)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(xPos), uintptr(yPos), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(unsafe.Pointer(&arg_2[0])), uintptr(colorRGB), uintptr(renderMode), uintptr(unsafe.Pointer(&arg_3[0])), uintptr(unsafe.Pointer(&arg_4[0])), uintptr(unsafe.Pointer(&arg_5[0])), uintptr(unsafe.Pointer(&arg_6[0])), uintptr(Flags))
     return int32(v1)
 }
@@ -3247,14 +3220,14 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayAdd(pArray DTWAIN_ARRAY, pVariant LPVOID) int32
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayAddANSIString(pArray DTWAIN_ARRAY, Val string) int32 {
     theProc := d.procs["DTWAIN_ArrayAddANSIString"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayAddANSIStringN(pArray DTWAIN_ARRAY, Val string, num int32) int32 {
     theProc := d.procs["DTWAIN_ArrayAddANSIStringN"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(num))
     return int32(v1)
 }
@@ -3279,7 +3252,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayAddFloatString(pArray DTWAIN_ARRAY, Val uintptr
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayAddFloatStringA(pArray DTWAIN_ARRAY, Val string) int32 {
     theProc := d.procs["DTWAIN_ArrayAddFloatStringA"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -3292,7 +3265,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayAddFloatStringN(pArray DTWAIN_ARRAY, Val uintpt
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayAddFloatStringNA(pArray DTWAIN_ARRAY, Val string, num int32) int32 {
     theProc := d.procs["DTWAIN_ArrayAddFloatStringNA"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(num))
     return int32(v1)
 }
@@ -3359,7 +3332,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayAddString(pArray DTWAIN_ARRAY, Val uintptr) int
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayAddStringA(pArray DTWAIN_ARRAY, Val string) int32 {
     theProc := d.procs["DTWAIN_ArrayAddStringA"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -3372,7 +3345,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayAddStringN(pArray DTWAIN_ARRAY, Val uintptr, nu
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayAddStringNA(pArray DTWAIN_ARRAY, Val string, num int32) int32 {
     theProc := d.procs["DTWAIN_ArrayAddStringNA"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(num))
     return int32(v1)
 }
@@ -3499,7 +3472,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayFind(pArray DTWAIN_ARRAY, pVariant LPVOID) int3
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayFindANSIString(pArray DTWAIN_ARRAY, pString string) int32 {
     theProc := d.procs["DTWAIN_ArrayFindANSIString"]
-    arg_0 := append([]byte(pString), 0)
+    arg_0 := []byte(pString)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -3518,8 +3491,8 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayFindFloatString(pArray DTWAIN_ARRAY, Val uintpt
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayFindFloatStringA(pArray DTWAIN_ARRAY, Val string, Tolerance string) int32 {
     theProc := d.procs["DTWAIN_ArrayFindFloatStringA"]
-    arg_0 := append([]byte(Val), 0)
-    arg_1 := append([]byte(Tolerance), 0)
+    arg_0 := []byte(Val)
+    arg_1 := []byte(Tolerance)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])))
     return int32(v1)
 }
@@ -3550,7 +3523,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayFindString(pArray DTWAIN_ARRAY, pString uintptr
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayFindStringA(pArray DTWAIN_ARRAY, pString string) int32 {
     theProc := d.procs["DTWAIN_ArrayFindStringA"]
-    arg_0 := append([]byte(pString), 0)
+    arg_0 := []byte(pString)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -3809,14 +3782,14 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAt(pArray DTWAIN_ARRAY, nWhere int32, pVa
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtANSIString(pArray DTWAIN_ARRAY, nWhere int32, pVal string) int32 {
     theProc := d.procs["DTWAIN_ArrayInsertAtANSIString"]
-    arg_0 := append([]byte(pVal), 0)
+    arg_0 := []byte(pVal)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtANSIStringN(pArray DTWAIN_ARRAY, nWhere int32, Val string, num int32) int32 {
     theProc := d.procs["DTWAIN_ArrayInsertAtANSIStringN"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(num))
     return int32(v1)
 }
@@ -3841,7 +3814,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtFloatString(pArray DTWAIN_ARRAY, nWhere
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtFloatStringA(pArray DTWAIN_ARRAY, nWhere int32, Val string) int32 {
     theProc := d.procs["DTWAIN_ArrayInsertAtFloatStringA"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -3854,7 +3827,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtFloatStringN(pArray DTWAIN_ARRAY, nWher
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtFloatStringNA(pArray DTWAIN_ARRAY, nWhere int32, Val string, num int32) int32 {
     theProc := d.procs["DTWAIN_ArrayInsertAtFloatStringNA"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(num))
     return int32(v1)
 }
@@ -3921,7 +3894,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtString(pArray DTWAIN_ARRAY, nWhere int3
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtStringA(pArray DTWAIN_ARRAY, nWhere int32, pVal string) int32 {
     theProc := d.procs["DTWAIN_ArrayInsertAtStringA"]
-    arg_0 := append([]byte(pVal), 0)
+    arg_0 := []byte(pVal)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -3934,7 +3907,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtStringN(pArray DTWAIN_ARRAY, nWhere int
 
 func (d *DTWAIN_DLL) DTWAIN_ArrayInsertAtStringNA(pArray DTWAIN_ARRAY, nWhere int32, Val string, num int32) int32 {
     theProc := d.procs["DTWAIN_ArrayInsertAtStringNA"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(num))
     return int32(v1)
 }
@@ -4001,7 +3974,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArraySetAt(pArray DTWAIN_ARRAY, lPos int32, pVariant
 
 func (d *DTWAIN_DLL) DTWAIN_ArraySetAtANSIString(pArray DTWAIN_ARRAY, nWhere int32, pStr string) int32 {
     theProc := d.procs["DTWAIN_ArraySetAtANSIString"]
-    arg_0 := append([]byte(pStr), 0)
+    arg_0 := []byte(pStr)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -4020,7 +3993,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArraySetAtFloatString(pArray DTWAIN_ARRAY, nWhere in
 
 func (d *DTWAIN_DLL) DTWAIN_ArraySetAtFloatStringA(pArray DTWAIN_ARRAY, nWhere int32, Val string) int32 {
     theProc := d.procs["DTWAIN_ArraySetAtFloatStringA"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -4051,10 +4024,10 @@ func (d *DTWAIN_DLL) DTWAIN_ArraySetAtFrameString(FrameArray DTWAIN_ARRAY, nWher
 
 func (d *DTWAIN_DLL) DTWAIN_ArraySetAtFrameStringA(FrameArray DTWAIN_ARRAY, nWhere int32, left string, top string, right string, bottom string) int32 {
     theProc := d.procs["DTWAIN_ArraySetAtFrameStringA"]
-    arg_0 := append([]byte(left), 0)
-    arg_1 := append([]byte(top), 0)
-    arg_2 := append([]byte(right), 0)
-    arg_3 := append([]byte(bottom), 0)
+    arg_0 := []byte(left)
+    arg_1 := []byte(top)
+    arg_2 := []byte(right)
+    arg_3 := []byte(bottom)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(FrameArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(unsafe.Pointer(&arg_2[0])), uintptr(unsafe.Pointer(&arg_3[0])))
     return int32(v1)
 }
@@ -4085,7 +4058,7 @@ func (d *DTWAIN_DLL) DTWAIN_ArraySetAtString(pArray DTWAIN_ARRAY, nWhere int32, 
 
 func (d *DTWAIN_DLL) DTWAIN_ArraySetAtStringA(pArray DTWAIN_ARRAY, nWhere int32, pStr string) int32 {
     theProc := d.procs["DTWAIN_ArraySetAtStringA"]
-    arg_0 := append([]byte(pStr), 0)
+    arg_0 := []byte(pStr)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhere), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -4206,7 +4179,7 @@ func (d *DTWAIN_DLL) DTWAIN_ConvertToAPIString(lpOrigString uintptr) HANDLE {
 
 func (d *DTWAIN_DLL) DTWAIN_ConvertToAPIStringA(lpOrigString string) HANDLE {
     theProc := d.procs["DTWAIN_ConvertToAPIStringA"]
-    arg_0 := append([]byte(lpOrigString), 0)
+    arg_0 := []byte(lpOrigString)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return HANDLE(v1)
 }
@@ -4219,7 +4192,7 @@ func (d *DTWAIN_DLL) DTWAIN_ConvertToAPIStringEx(lpOrigString uintptr, lpOutStri
 
 func (d *DTWAIN_DLL) DTWAIN_ConvertToAPIStringExA(lpOrigString string, lpOutString []byte, nSize int32) int32 {
     theProc := d.procs["DTWAIN_ConvertToAPIStringExA"]
-    arg_0 := append([]byte(lpOrigString), 0)
+    arg_0 := []byte(lpOrigString)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&lpOutString[0])), uintptr(nSize))
     return int32(v1)
 }
@@ -5036,7 +5009,7 @@ func (d *DTWAIN_DLL) DTWAIN_EnumSourceValues(Source DTWAIN_SOURCE, capName uintp
 
 func (d *DTWAIN_DLL) DTWAIN_EnumSourceValuesA(Source DTWAIN_SOURCE, capName string, values LPDTWAIN_ARRAY, bExpandIfRange int32) int32 {
     theProc := d.procs["DTWAIN_EnumSourceValuesA"]
-    arg_0 := append([]byte(capName), 0)
+    arg_0 := []byte(capName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(values)), uintptr(bExpandIfRange))
     return int32(v1)
 }
@@ -5175,7 +5148,7 @@ func (d *DTWAIN_DLL) DTWAIN_ExecuteOCR(Engine DTWAIN_OCRENGINE, szFileName uintp
 
 func (d *DTWAIN_DLL) DTWAIN_ExecuteOCRA(Engine DTWAIN_OCRENGINE, szFileName string, nStartPage int32, nEndPage int32) int32 {
     theProc := d.procs["DTWAIN_ExecuteOCRA"]
-    arg_0 := append([]byte(szFileName), 0)
+    arg_0 := []byte(szFileName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Engine), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(nStartPage), uintptr(nEndPage))
     return int32(v1)
 }
@@ -5218,10 +5191,10 @@ func (d *DTWAIN_DLL) DTWAIN_FrameCreateString(Left uintptr, Top uintptr, Right u
 
 func (d *DTWAIN_DLL) DTWAIN_FrameCreateStringA(Left string, Top string, Right string, Bottom string) DTWAIN_FRAME {
     theProc := d.procs["DTWAIN_FrameCreateStringA"]
-    arg_0 := append([]byte(Left), 0)
-    arg_1 := append([]byte(Top), 0)
-    arg_2 := append([]byte(Right), 0)
-    arg_3 := append([]byte(Bottom), 0)
+    arg_0 := []byte(Left)
+    arg_1 := []byte(Top)
+    arg_2 := []byte(Right)
+    arg_3 := []byte(Bottom)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(unsafe.Pointer(&arg_2[0])), uintptr(unsafe.Pointer(&arg_3[0])))
     return DTWAIN_FRAME(v1)
 }
@@ -5306,10 +5279,10 @@ func (d *DTWAIN_DLL) DTWAIN_FrameSetAllString(Frame DTWAIN_FRAME, Left uintptr, 
 
 func (d *DTWAIN_DLL) DTWAIN_FrameSetAllStringA(Frame DTWAIN_FRAME, Left string, Top string, Right string, Bottom string) int32 {
     theProc := d.procs["DTWAIN_FrameSetAllStringA"]
-    arg_0 := append([]byte(Left), 0)
-    arg_1 := append([]byte(Top), 0)
-    arg_2 := append([]byte(Right), 0)
-    arg_3 := append([]byte(Bottom), 0)
+    arg_0 := []byte(Left)
+    arg_1 := []byte(Top)
+    arg_2 := []byte(Right)
+    arg_3 := []byte(Bottom)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Frame), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(unsafe.Pointer(&arg_2[0])), uintptr(unsafe.Pointer(&arg_3[0])))
     return int32(v1)
 }
@@ -5334,7 +5307,7 @@ func (d *DTWAIN_DLL) DTWAIN_FrameSetValueString(Frame DTWAIN_FRAME, nWhich int32
 
 func (d *DTWAIN_DLL) DTWAIN_FrameSetValueStringA(Frame DTWAIN_FRAME, nWhich int32, Value string) int32 {
     theProc := d.procs["DTWAIN_FrameSetValueStringA"]
-    arg_0 := append([]byte(Value), 0)
+    arg_0 := []byte(Value)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Frame), uintptr(nWhich), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -5713,7 +5686,7 @@ func (d *DTWAIN_DLL) DTWAIN_GetCapFromName(szName uintptr) int32 {
 
 func (d *DTWAIN_DLL) DTWAIN_GetCapFromNameA(szName string) int32 {
     theProc := d.procs["DTWAIN_GetCapFromNameA"]
-    arg_0 := append([]byte(szName), 0)
+    arg_0 := []byte(szName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -5870,7 +5843,7 @@ func (d *DTWAIN_DLL) DTWAIN_GetConstantFromTwainName(lpszBuffer uintptr) int32 {
 
 func (d *DTWAIN_DLL) DTWAIN_GetConstantFromTwainNameA(lpszBuffer string) int32 {
     theProc := d.procs["DTWAIN_GetConstantFromTwainNameA"]
-    arg_0 := append([]byte(lpszBuffer), 0)
+    arg_0 := []byte(lpszBuffer)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -6153,7 +6126,7 @@ func (d *DTWAIN_DLL) DTWAIN_GetExtCapFromName(szName uintptr) int32 {
 
 func (d *DTWAIN_DLL) DTWAIN_GetExtCapFromNameA(szName string) int32 {
     theProc := d.procs["DTWAIN_GetExtCapFromNameA"]
-    arg_0 := append([]byte(szName), 0)
+    arg_0 := []byte(szName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -7096,7 +7069,7 @@ func (d *DTWAIN_DLL) DTWAIN_GetSourceDetails(szSources uintptr, szBuf []uint16, 
 
 func (d *DTWAIN_DLL) DTWAIN_GetSourceDetailsA(szSources string, szBuf []byte, nSize int32, indentFactor int32, bRefresh int32) int32 {
     theProc := d.procs["DTWAIN_GetSourceDetailsA"]
-    arg_0 := append([]byte(szSources), 0)
+    arg_0 := []byte(szSources)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&szBuf[0])), uintptr(nSize), uintptr(indentFactor), uintptr(bRefresh))
     return int32(v1)
 }
@@ -7661,7 +7634,7 @@ func (d *DTWAIN_DLL) DTWAIN_IsDIBBlankString(hDib HANDLE, threshold uintptr) int
 
 func (d *DTWAIN_DLL) DTWAIN_IsDIBBlankStringA(hDib HANDLE, threshold string) int32 {
     theProc := d.procs["DTWAIN_IsDIBBlankStringA"]
-    arg_0 := append([]byte(threshold), 0)
+    arg_0 := []byte(threshold)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(hDib), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -8164,41 +8137,41 @@ func (d *DTWAIN_DLL) DTWAIN_IsWindowMsgNotifyEnabled() int32 {
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResources(sLanguage uintptr) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResources(sLangDLL uintptr) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResources"]
-    v1, _, _ := syscall.SyscallN(theProc, sLanguage)
+    v1, _, _ := syscall.SyscallN(theProc, sLangDLL)
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesA(sLanguage string) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesA(sLangDLL string) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesA"]
-    arg_0 := append([]byte(sLanguage), 0)
+    arg_0 := []byte(sLangDLL)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesEx(sLanguage uintptr, bClear int32) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesEx(sLangDLL uintptr, bClear int32) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesEx"]
-    v1, _, _ := syscall.SyscallN(theProc, sLanguage, uintptr(bClear))
+    v1, _, _ := syscall.SyscallN(theProc, sLangDLL, uintptr(bClear))
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesExA(sLanguage string, bClear int32) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesExA(sLangDLL string, bClear int32) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesExA"]
-    arg_0 := append([]byte(sLanguage), 0)
+    arg_0 := []byte(sLangDLL)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(bClear))
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesExW(sLanguage uintptr, bClear int32) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesExW(sLangDLL uintptr, bClear int32) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesExW"]
-    v1, _, _ := syscall.SyscallN(theProc, sLanguage, uintptr(bClear))
+    v1, _, _ := syscall.SyscallN(theProc, sLangDLL, uintptr(bClear))
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesW(sLanguage uintptr) int32 {
+func (d *DTWAIN_DLL) DTWAIN_LoadCustomStringResourcesW(sLangDLL uintptr) int32 {
     theProc := d.procs["DTWAIN_LoadCustomStringResourcesW"]
-    v1, _, _ := syscall.SyscallN(theProc, sLanguage)
+    v1, _, _ := syscall.SyscallN(theProc, sLangDLL)
     return int32(v1)
 }
 
@@ -8228,7 +8201,7 @@ func (d *DTWAIN_DLL) DTWAIN_LogMessage(message uintptr) int32 {
 
 func (d *DTWAIN_DLL) DTWAIN_LogMessageA(message string) int32 {
     theProc := d.procs["DTWAIN_LogMessageA"]
-    arg_0 := append([]byte(message), 0)
+    arg_0 := []byte(message)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -8385,7 +8358,7 @@ func (d *DTWAIN_DLL) DTWAIN_RangeGetNearestValueFloatString(pArray DTWAIN_RANGE,
 
 func (d *DTWAIN_DLL) DTWAIN_RangeGetNearestValueFloatStringA(pArray DTWAIN_RANGE, dIn string, dOut []byte, RoundType int32) int32 {
     theProc := d.procs["DTWAIN_RangeGetNearestValueFloatStringA"]
-    arg_0 := append([]byte(dIn), 0)
+    arg_0 := []byte(dIn)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&dOut[0])), uintptr(RoundType))
     return int32(v1)
 }
@@ -8422,7 +8395,7 @@ func (d *DTWAIN_DLL) DTWAIN_RangeGetPosFloatString(pArray DTWAIN_RANGE, Val uint
 
 func (d *DTWAIN_DLL) DTWAIN_RangeGetPosFloatStringA(pArray DTWAIN_RANGE, Val string, pPos *int32) int32 {
     theProc := d.procs["DTWAIN_RangeGetPosFloatStringA"]
-    arg_0 := append([]byte(Val), 0)
+    arg_0 := []byte(Val)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(pPos)))
     return int32(v1)
 }
@@ -8501,11 +8474,11 @@ func (d *DTWAIN_DLL) DTWAIN_RangeSetAllFloatString(pArray DTWAIN_RANGE, dLow uin
 
 func (d *DTWAIN_DLL) DTWAIN_RangeSetAllFloatStringA(pArray DTWAIN_RANGE, dLow string, dUp string, dStep string, dDefault string, dCurrent string) int32 {
     theProc := d.procs["DTWAIN_RangeSetAllFloatStringA"]
-    arg_0 := append([]byte(dLow), 0)
-    arg_1 := append([]byte(dUp), 0)
-    arg_2 := append([]byte(dStep), 0)
-    arg_3 := append([]byte(dDefault), 0)
-    arg_4 := append([]byte(dCurrent), 0)
+    arg_0 := []byte(dLow)
+    arg_1 := []byte(dUp)
+    arg_2 := []byte(dStep)
+    arg_3 := []byte(dDefault)
+    arg_4 := []byte(dCurrent)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(unsafe.Pointer(&arg_2[0])), uintptr(unsafe.Pointer(&arg_3[0])), uintptr(unsafe.Pointer(&arg_4[0])))
     return int32(v1)
 }
@@ -8542,7 +8515,7 @@ func (d *DTWAIN_DLL) DTWAIN_RangeSetValueFloatString(pArray DTWAIN_RANGE, nWhich
 
 func (d *DTWAIN_DLL) DTWAIN_RangeSetValueFloatStringA(pArray DTWAIN_RANGE, nWhich int32, dValue string) int32 {
     theProc := d.procs["DTWAIN_RangeSetValueFloatStringA"]
-    arg_0 := append([]byte(dValue), 0)
+    arg_0 := []byte(dValue)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(pArray), uintptr(nWhich), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -8591,7 +8564,7 @@ func (d *DTWAIN_DLL) DTWAIN_RotateImageString(hDib HANDLE, rotationAngle uintptr
 
 func (d *DTWAIN_DLL) DTWAIN_RotateImageStringA(hDib HANDLE, rotationAngle string) HANDLE {
     theProc := d.procs["DTWAIN_RotateImageStringA"]
-    arg_0 := append([]byte(rotationAngle), 0)
+    arg_0 := []byte(rotationAngle)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(hDib), uintptr(unsafe.Pointer(&arg_0[0])))
     return HANDLE(v1)
 }
@@ -8634,7 +8607,7 @@ func (d *DTWAIN_DLL) DTWAIN_SelectOCREngine2(hWndParent HWND, szTitle uintptr, x
 
 func (d *DTWAIN_DLL) DTWAIN_SelectOCREngine2A(hWndParent HWND, szTitle string, xPos int32, yPos int32, nOptions int32) DTWAIN_OCRENGINE {
     theProc := d.procs["DTWAIN_SelectOCREngine2A"]
-    arg_0 := append([]byte(szTitle), 0)
+    arg_0 := []byte(szTitle)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(hWndParent), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(xPos), uintptr(yPos), uintptr(nOptions))
     return DTWAIN_OCRENGINE(v1)
 }
@@ -8647,10 +8620,10 @@ func (d *DTWAIN_DLL) DTWAIN_SelectOCREngine2Ex(hWndParent HWND, szTitle uintptr,
 
 func (d *DTWAIN_DLL) DTWAIN_SelectOCREngine2ExA(hWndParent HWND, szTitle string, xPos int32, yPos int32, szIncludeNames string, szExcludeNames string, szNameMapping string, nOptions int32) DTWAIN_OCRENGINE {
     theProc := d.procs["DTWAIN_SelectOCREngine2ExA"]
-    arg_0 := append([]byte(szTitle), 0)
-    arg_1 := append([]byte(szIncludeNames), 0)
-    arg_2 := append([]byte(szExcludeNames), 0)
-    arg_3 := append([]byte(szNameMapping), 0)
+    arg_0 := []byte(szTitle)
+    arg_1 := []byte(szIncludeNames)
+    arg_2 := []byte(szExcludeNames)
+    arg_3 := []byte(szNameMapping)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(hWndParent), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(xPos), uintptr(yPos), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(unsafe.Pointer(&arg_2[0])), uintptr(unsafe.Pointer(&arg_3[0])), uintptr(nOptions))
     return DTWAIN_OCRENGINE(v1)
 }
@@ -8675,7 +8648,7 @@ func (d *DTWAIN_DLL) DTWAIN_SelectOCREngineByName(lpszName uintptr) DTWAIN_OCREN
 
 func (d *DTWAIN_DLL) DTWAIN_SelectOCREngineByNameA(lpszName string) DTWAIN_OCRENGINE {
     theProc := d.procs["DTWAIN_SelectOCREngineByNameA"]
-    arg_0 := append([]byte(lpszName), 0)
+    arg_0 := []byte(lpszName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return DTWAIN_OCRENGINE(v1)
 }
@@ -8700,7 +8673,7 @@ func (d *DTWAIN_DLL) DTWAIN_SelectSource2(hWndParent HWND, szTitle uintptr, xPos
 
 func (d *DTWAIN_DLL) DTWAIN_SelectSource2A(hWndParent HWND, szTitle string, xPos int32, yPos int32, nOptions int32) DTWAIN_SOURCE {
     theProc := d.procs["DTWAIN_SelectSource2A"]
-    arg_0 := append([]byte(szTitle), 0)
+    arg_0 := []byte(szTitle)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(hWndParent), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(xPos), uintptr(yPos), uintptr(nOptions))
     return DTWAIN_SOURCE(v1)
 }
@@ -8713,10 +8686,10 @@ func (d *DTWAIN_DLL) DTWAIN_SelectSource2Ex(hWndParent HWND, szTitle uintptr, xP
 
 func (d *DTWAIN_DLL) DTWAIN_SelectSource2ExA(hWndParent HWND, szTitle string, xPos int32, yPos int32, szIncludeNames string, szExcludeNames string, szNameMapping string, nOptions int32) DTWAIN_SOURCE {
     theProc := d.procs["DTWAIN_SelectSource2ExA"]
-    arg_0 := append([]byte(szTitle), 0)
-    arg_1 := append([]byte(szIncludeNames), 0)
-    arg_2 := append([]byte(szExcludeNames), 0)
-    arg_3 := append([]byte(szNameMapping), 0)
+    arg_0 := []byte(szTitle)
+    arg_1 := []byte(szIncludeNames)
+    arg_2 := []byte(szExcludeNames)
+    arg_3 := []byte(szNameMapping)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(hWndParent), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(xPos), uintptr(yPos), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(unsafe.Pointer(&arg_2[0])), uintptr(unsafe.Pointer(&arg_3[0])), uintptr(nOptions))
     return DTWAIN_SOURCE(v1)
 }
@@ -8741,7 +8714,7 @@ func (d *DTWAIN_DLL) DTWAIN_SelectSourceByName(lpszName uintptr) DTWAIN_SOURCE {
 
 func (d *DTWAIN_DLL) DTWAIN_SelectSourceByNameA(lpszName string) DTWAIN_SOURCE {
     theProc := d.procs["DTWAIN_SelectSourceByNameA"]
-    arg_0 := append([]byte(lpszName), 0)
+    arg_0 := []byte(lpszName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return DTWAIN_SOURCE(v1)
 }
@@ -8760,7 +8733,7 @@ func (d *DTWAIN_DLL) DTWAIN_SelectSourceByNameWithOpen(lpszName uintptr, bOpen i
 
 func (d *DTWAIN_DLL) DTWAIN_SelectSourceByNameWithOpenA(lpszName string, bOpen int32) DTWAIN_SOURCE {
     theProc := d.procs["DTWAIN_SelectSourceByNameWithOpenA"]
-    arg_0 := append([]byte(lpszName), 0)
+    arg_0 := []byte(lpszName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(bOpen))
     return DTWAIN_SOURCE(v1)
 }
@@ -8797,10 +8770,10 @@ func (d *DTWAIN_DLL) DTWAIN_SetAcquireArea2String(Source DTWAIN_SOURCE, left uin
 
 func (d *DTWAIN_DLL) DTWAIN_SetAcquireArea2StringA(Source DTWAIN_SOURCE, left string, top string, right string, bottom string, lUnit int32, Flags int32) int32 {
     theProc := d.procs["DTWAIN_SetAcquireArea2StringA"]
-    arg_0 := append([]byte(left), 0)
-    arg_1 := append([]byte(top), 0)
-    arg_2 := append([]byte(right), 0)
-    arg_3 := append([]byte(bottom), 0)
+    arg_0 := []byte(left)
+    arg_1 := []byte(top)
+    arg_2 := []byte(right)
+    arg_3 := []byte(bottom)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(unsafe.Pointer(&arg_2[0])), uintptr(unsafe.Pointer(&arg_3[0])), uintptr(lUnit), uintptr(Flags))
     return int32(v1)
 }
@@ -8831,8 +8804,8 @@ func (d *DTWAIN_DLL) DTWAIN_SetAcquireImageScaleString(Source DTWAIN_SOURCE, xsc
 
 func (d *DTWAIN_DLL) DTWAIN_SetAcquireImageScaleStringA(Source DTWAIN_SOURCE, xscale string, yscale string) int32 {
     theProc := d.procs["DTWAIN_SetAcquireImageScaleStringA"]
-    arg_0 := append([]byte(xscale), 0)
-    arg_1 := append([]byte(yscale), 0)
+    arg_0 := []byte(xscale)
+    arg_1 := []byte(yscale)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])))
     return int32(v1)
 }
@@ -8881,10 +8854,10 @@ func (d *DTWAIN_DLL) DTWAIN_SetAppInfo(szVerStr uintptr, szManu uintptr, szProdF
 
 func (d *DTWAIN_DLL) DTWAIN_SetAppInfoA(szVerStr string, szManu string, szProdFam string, szProdName string) int32 {
     theProc := d.procs["DTWAIN_SetAppInfoA"]
-    arg_0 := append([]byte(szVerStr), 0)
-    arg_1 := append([]byte(szManu), 0)
-    arg_2 := append([]byte(szProdFam), 0)
-    arg_3 := append([]byte(szProdName), 0)
+    arg_0 := []byte(szVerStr)
+    arg_1 := []byte(szManu)
+    arg_2 := []byte(szProdFam)
+    arg_3 := []byte(szProdName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(unsafe.Pointer(&arg_2[0])), uintptr(unsafe.Pointer(&arg_3[0])))
     return int32(v1)
 }
@@ -8903,7 +8876,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetAuthor(Source DTWAIN_SOURCE, szAuthor uintptr) in
 
 func (d *DTWAIN_DLL) DTWAIN_SetAuthorA(Source DTWAIN_SOURCE, szAuthor string) int32 {
     theProc := d.procs["DTWAIN_SetAuthorA"]
-    arg_0 := append([]byte(szAuthor), 0)
+    arg_0 := []byte(szAuthor)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -8982,7 +8955,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetBlankPageDetectionExString(Source DTWAIN_SOURCE, 
 
 func (d *DTWAIN_DLL) DTWAIN_SetBlankPageDetectionExStringA(Source DTWAIN_SOURCE, threshold string, autodetect_option int32, detectOpts int32, bSet int32) int32 {
     theProc := d.procs["DTWAIN_SetBlankPageDetectionExStringA"]
-    arg_0 := append([]byte(threshold), 0)
+    arg_0 := []byte(threshold)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(autodetect_option), uintptr(detectOpts), uintptr(bSet))
     return int32(v1)
 }
@@ -9001,7 +8974,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetBlankPageDetectionString(Source DTWAIN_SOURCE, th
 
 func (d *DTWAIN_DLL) DTWAIN_SetBlankPageDetectionStringA(Source DTWAIN_SOURCE, threshold string, autodetect_option int32, bSet int32) int32 {
     theProc := d.procs["DTWAIN_SetBlankPageDetectionStringA"]
-    arg_0 := append([]byte(threshold), 0)
+    arg_0 := []byte(threshold)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(autodetect_option), uintptr(bSet))
     return int32(v1)
 }
@@ -9026,7 +8999,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetBrightnessString(Source DTWAIN_SOURCE, Brightness
 
 func (d *DTWAIN_DLL) DTWAIN_SetBrightnessStringA(Source DTWAIN_SOURCE, Contrast string) int32 {
     theProc := d.procs["DTWAIN_SetBrightnessStringA"]
-    arg_0 := append([]byte(Contrast), 0)
+    arg_0 := []byte(Contrast)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9063,7 +9036,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetCamera(Source DTWAIN_SOURCE, szCamera uintptr) in
 
 func (d *DTWAIN_DLL) DTWAIN_SetCameraA(Source DTWAIN_SOURCE, szCamera string) int32 {
     theProc := d.procs["DTWAIN_SetCameraA"]
-    arg_0 := append([]byte(szCamera), 0)
+    arg_0 := []byte(szCamera)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9100,7 +9073,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetCaption(Source DTWAIN_SOURCE, Caption uintptr) in
 
 func (d *DTWAIN_DLL) DTWAIN_SetCaptionA(Source DTWAIN_SOURCE, Caption string) int32 {
     theProc := d.procs["DTWAIN_SetCaptionA"]
-    arg_0 := append([]byte(Caption), 0)
+    arg_0 := []byte(Caption)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9119,7 +9092,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetComponentPath(nComponent int32, sFilePath uintptr
 
 func (d *DTWAIN_DLL) DTWAIN_SetComponentPathA(nComponent int32, szFilePath string) int32 {
     theProc := d.procs["DTWAIN_SetComponentPathA"]
-    arg_0 := append([]byte(szFilePath), 0)
+    arg_0 := []byte(szFilePath)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(nComponent), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9150,7 +9123,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetContrastString(Source DTWAIN_SOURCE, Contrast uin
 
 func (d *DTWAIN_DLL) DTWAIN_SetContrastStringA(Source DTWAIN_SOURCE, Contrast string) int32 {
     theProc := d.procs["DTWAIN_SetContrastStringA"]
-    arg_0 := append([]byte(Contrast), 0)
+    arg_0 := []byte(Contrast)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9193,8 +9166,8 @@ func (d *DTWAIN_DLL) DTWAIN_SetDSMSearchOrderEx(SearchOrder uintptr, UserPath ui
 
 func (d *DTWAIN_DLL) DTWAIN_SetDSMSearchOrderExA(SearchOrder string, szUserPath string) int32 {
     theProc := d.procs["DTWAIN_SetDSMSearchOrderExA"]
-    arg_0 := append([]byte(SearchOrder), 0)
-    arg_1 := append([]byte(szUserPath), 0)
+    arg_0 := []byte(SearchOrder)
+    arg_1 := []byte(szUserPath)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])))
     return int32(v1)
 }
@@ -9225,7 +9198,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetDeviceTimeDate(Source DTWAIN_SOURCE, szTimeDate u
 
 func (d *DTWAIN_DLL) DTWAIN_SetDeviceTimeDateA(Source DTWAIN_SOURCE, szTimeDate string) int32 {
     theProc := d.procs["DTWAIN_SetDeviceTimeDateA"]
-    arg_0 := append([]byte(szTimeDate), 0)
+    arg_0 := []byte(szTimeDate)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9250,7 +9223,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetDoubleFeedDetectLengthString(Source DTWAIN_SOURCE
 
 func (d *DTWAIN_DLL) DTWAIN_SetDoubleFeedDetectLengthStringA(Source DTWAIN_SOURCE, szLength string) int32 {
     theProc := d.procs["DTWAIN_SetDoubleFeedDetectLengthStringA"]
-    arg_0 := append([]byte(szLength), 0)
+    arg_0 := []byte(szLength)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9335,7 +9308,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetFileSavePos(hWndParent HWND, szTitle uintptr, xPo
 
 func (d *DTWAIN_DLL) DTWAIN_SetFileSavePosA(hWndParent HWND, szTitle string, xPos int32, yPos int32, nFlags int32) int32 {
     theProc := d.procs["DTWAIN_SetFileSavePosA"]
-    arg_0 := append([]byte(szTitle), 0)
+    arg_0 := []byte(szTitle)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(hWndParent), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(xPos), uintptr(yPos), uintptr(nFlags))
     return int32(v1)
 }
@@ -9360,7 +9333,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetHalftone(Source DTWAIN_SOURCE, lpHalftone uintptr
 
 func (d *DTWAIN_DLL) DTWAIN_SetHalftoneA(Source DTWAIN_SOURCE, lpHalftone string) int32 {
     theProc := d.procs["DTWAIN_SetHalftoneA"]
-    arg_0 := append([]byte(lpHalftone), 0)
+    arg_0 := []byte(lpHalftone)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9385,7 +9358,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetHighlightString(Source DTWAIN_SOURCE, Highlight u
 
 func (d *DTWAIN_DLL) DTWAIN_SetHighlightStringA(Source DTWAIN_SOURCE, Highlight string) int32 {
     theProc := d.procs["DTWAIN_SetHighlightStringA"]
-    arg_0 := append([]byte(Highlight), 0)
+    arg_0 := []byte(Highlight)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9566,7 +9539,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFAuthor(Source DTWAIN_SOURCE, lpAuthor uintptr)
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFAuthorA(Source DTWAIN_SOURCE, lpAuthor string) int32 {
     theProc := d.procs["DTWAIN_SetPDFAuthorA"]
-    arg_0 := append([]byte(lpAuthor), 0)
+    arg_0 := []byte(lpAuthor)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9591,7 +9564,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFCreator(Source DTWAIN_SOURCE, lpCreator uintpt
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFCreatorA(Source DTWAIN_SOURCE, lpCreator string) int32 {
     theProc := d.procs["DTWAIN_SetPDFCreatorA"]
-    arg_0 := append([]byte(lpCreator), 0)
+    arg_0 := []byte(lpCreator)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9610,8 +9583,8 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFEncryption(Source DTWAIN_SOURCE, bUseEncryptio
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFEncryptionA(Source DTWAIN_SOURCE, bUseEncryption int32, lpszUser string, lpszOwner string, Permissions uint32, UseStrongEncryption int32) int32 {
     theProc := d.procs["DTWAIN_SetPDFEncryptionA"]
-    arg_0 := append([]byte(lpszUser), 0)
-    arg_1 := append([]byte(lpszOwner), 0)
+    arg_0 := []byte(lpszUser)
+    arg_1 := []byte(lpszOwner)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(bUseEncryption), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(Permissions), uintptr(UseStrongEncryption))
     return int32(v1)
 }
@@ -9636,7 +9609,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFKeywords(Source DTWAIN_SOURCE, lpKeyWords uint
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFKeywordsA(Source DTWAIN_SOURCE, lpKeyWords string) int32 {
     theProc := d.procs["DTWAIN_SetPDFKeywordsA"]
-    arg_0 := append([]byte(lpKeyWords), 0)
+    arg_0 := []byte(lpKeyWords)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9679,8 +9652,8 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFPageScaleString(Source DTWAIN_SOURCE, nOptions
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFPageScaleStringA(Source DTWAIN_SOURCE, nOptions int32, xScale string, yScale string) int32 {
     theProc := d.procs["DTWAIN_SetPDFPageScaleStringA"]
-    arg_0 := append([]byte(xScale), 0)
-    arg_1 := append([]byte(yScale), 0)
+    arg_0 := []byte(xScale)
+    arg_1 := []byte(yScale)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(nOptions), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])))
     return int32(v1)
 }
@@ -9705,8 +9678,8 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFPageSizeString(Source DTWAIN_SOURCE, PageSize 
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFPageSizeStringA(Source DTWAIN_SOURCE, PageSize int32, CustomWidth string, CustomHeight string) int32 {
     theProc := d.procs["DTWAIN_SetPDFPageSizeStringA"]
-    arg_0 := append([]byte(CustomWidth), 0)
-    arg_1 := append([]byte(CustomHeight), 0)
+    arg_0 := []byte(CustomWidth)
+    arg_1 := []byte(CustomHeight)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(PageSize), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])))
     return int32(v1)
 }
@@ -9731,7 +9704,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFProducer(Source DTWAIN_SOURCE, lpProducer uint
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFProducerA(Source DTWAIN_SOURCE, lpProducer string) int32 {
     theProc := d.procs["DTWAIN_SetPDFProducerA"]
-    arg_0 := append([]byte(lpProducer), 0)
+    arg_0 := []byte(lpProducer)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9750,7 +9723,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFSubject(Source DTWAIN_SOURCE, lpSubject uintpt
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFSubjectA(Source DTWAIN_SOURCE, lpSubject string) int32 {
     theProc := d.procs["DTWAIN_SetPDFSubjectA"]
-    arg_0 := append([]byte(lpSubject), 0)
+    arg_0 := []byte(lpSubject)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9775,8 +9748,8 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFTextElementFloatString(TextElement DTWAIN_PDFT
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFTextElementFloatStringA(TextElement DTWAIN_PDFTEXTELEMENT, val1 string, val2 string, Flags int32) int32 {
     theProc := d.procs["DTWAIN_SetPDFTextElementFloatStringA"]
-    arg_0 := append([]byte(val1), 0)
-    arg_1 := append([]byte(val2), 0)
+    arg_0 := []byte(val1)
+    arg_1 := []byte(val2)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(TextElement), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(unsafe.Pointer(&arg_1[0])), uintptr(Flags))
     return int32(v1)
 }
@@ -9801,7 +9774,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFTextElementString(TextElement DTWAIN_PDFTEXTEL
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFTextElementStringA(TextElement DTWAIN_PDFTEXTELEMENT, szString string, Flags int32) int32 {
     theProc := d.procs["DTWAIN_SetPDFTextElementStringA"]
-    arg_0 := append([]byte(szString), 0)
+    arg_0 := []byte(szString)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(TextElement), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(Flags))
     return int32(v1)
 }
@@ -9820,7 +9793,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetPDFTitle(Source DTWAIN_SOURCE, lpTitle uintptr) i
 
 func (d *DTWAIN_DLL) DTWAIN_SetPDFTitleA(Source DTWAIN_SOURCE, lpTitle string) int32 {
     theProc := d.procs["DTWAIN_SetPDFTitleA"]
-    arg_0 := append([]byte(lpTitle), 0)
+    arg_0 := []byte(lpTitle)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9887,7 +9860,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetPostScriptTitle(Source DTWAIN_SOURCE, szTitle uin
 
 func (d *DTWAIN_DLL) DTWAIN_SetPostScriptTitleA(Source DTWAIN_SOURCE, szTitle string) int32 {
     theProc := d.procs["DTWAIN_SetPostScriptTitleA"]
-    arg_0 := append([]byte(szTitle), 0)
+    arg_0 := []byte(szTitle)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9942,7 +9915,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetPrinterSuffixString(Source DTWAIN_SOURCE, Suffix 
 
 func (d *DTWAIN_DLL) DTWAIN_SetPrinterSuffixStringA(Source DTWAIN_SOURCE, Suffix string) int32 {
     theProc := d.procs["DTWAIN_SetPrinterSuffixStringA"]
-    arg_0 := append([]byte(Suffix), 0)
+    arg_0 := []byte(Suffix)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9967,7 +9940,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetResolutionString(Source DTWAIN_SOURCE, Resolution
 
 func (d *DTWAIN_DLL) DTWAIN_SetResolutionStringA(Source DTWAIN_SOURCE, Resolution string) int32 {
     theProc := d.procs["DTWAIN_SetResolutionStringA"]
-    arg_0 := append([]byte(Resolution), 0)
+    arg_0 := []byte(Resolution)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -9986,7 +9959,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetResourcePath(ResourcePath uintptr) int32 {
 
 func (d *DTWAIN_DLL) DTWAIN_SetResourcePathA(ResourcePath string) int32 {
     theProc := d.procs["DTWAIN_SetResourcePathA"]
-    arg_0 := append([]byte(ResourcePath), 0)
+    arg_0 := []byte(ResourcePath)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -10011,7 +9984,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetRotationString(Source DTWAIN_SOURCE, Rotation uin
 
 func (d *DTWAIN_DLL) DTWAIN_SetRotationStringA(Source DTWAIN_SOURCE, Rotation string) int32 {
     theProc := d.procs["DTWAIN_SetRotationStringA"]
-    arg_0 := append([]byte(Rotation), 0)
+    arg_0 := []byte(Rotation)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -10030,7 +10003,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetSaveFileName(Source DTWAIN_SOURCE, fName uintptr)
 
 func (d *DTWAIN_DLL) DTWAIN_SetSaveFileNameA(Source DTWAIN_SOURCE, fName string) int32 {
     theProc := d.procs["DTWAIN_SetSaveFileNameA"]
-    arg_0 := append([]byte(fName), 0)
+    arg_0 := []byte(fName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -10061,7 +10034,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetShadowString(Source DTWAIN_SOURCE, Shadow uintptr
 
 func (d *DTWAIN_DLL) DTWAIN_SetShadowStringA(Source DTWAIN_SOURCE, Shadow string) int32 {
     theProc := d.procs["DTWAIN_SetShadowStringA"]
-    arg_0 := append([]byte(Shadow), 0)
+    arg_0 := []byte(Shadow)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -10098,7 +10071,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetTempFileDirectory(szFilePath uintptr) int32 {
 
 func (d *DTWAIN_DLL) DTWAIN_SetTempFileDirectoryA(szFilePath string) int32 {
     theProc := d.procs["DTWAIN_SetTempFileDirectoryA"]
-    arg_0 := append([]byte(szFilePath), 0)
+    arg_0 := []byte(szFilePath)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -10111,7 +10084,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetTempFileDirectoryEx(szFilePath uintptr, CreationF
 
 func (d *DTWAIN_DLL) DTWAIN_SetTempFileDirectoryExA(szFilePath string, CreationFlags int32) int32 {
     theProc := d.procs["DTWAIN_SetTempFileDirectoryExA"]
-    arg_0 := append([]byte(szFilePath), 0)
+    arg_0 := []byte(szFilePath)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(CreationFlags))
     return int32(v1)
 }
@@ -10142,7 +10115,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetThresholdString(Source DTWAIN_SOURCE, Threshold u
 
 func (d *DTWAIN_DLL) DTWAIN_SetThresholdStringA(Source DTWAIN_SOURCE, Threshold string, bSetBitDepthReduction int32) int32 {
     theProc := d.procs["DTWAIN_SetThresholdStringA"]
-    arg_0 := append([]byte(Threshold), 0)
+    arg_0 := []byte(Threshold)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])), uintptr(bSetBitDepthReduction))
     return int32(v1)
 }
@@ -10159,31 +10132,6 @@ func (d *DTWAIN_DLL) DTWAIN_SetTwainDSM(DSMType int32) int32 {
     return int32(v1)
 }
 
-func (d *DTWAIN_DLL) DTWAIN_SetTwainDialogFont(font uintptr) int32 {
-    theProc := d.procs["DTWAIN_SetTwainDialogFont"]
-    v1, _, _ := syscall.SyscallN(theProc, font)
-    return int32(v1)
-}
-
-func (d *DTWAIN_DLL) DTWAIN_SetTwainDialogFontEx(lpszFontName uintptr, nPointSize int32, nWeight int32, bItalic int32) int32 {
-    theProc := d.procs["DTWAIN_SetTwainDialogFontEx"]
-    v1, _, _ := syscall.SyscallN(theProc, lpszFontName, uintptr(nPointSize), uintptr(nWeight), uintptr(bItalic))
-    return int32(v1)
-}
-
-func (d *DTWAIN_DLL) DTWAIN_SetTwainDialogFontExA(lpszFontName string, nPointSize int32, nWeight int32, bItalic int32) int32 {
-    theProc := d.procs["DTWAIN_SetTwainDialogFontExA"]
-    arg_0 := append([]byte(lpszFontName), 0)
-    v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])), uintptr(nPointSize), uintptr(nWeight), uintptr(bItalic))
-    return int32(v1)
-}
-
-func (d *DTWAIN_DLL) DTWAIN_SetTwainDialogFontExW(lpszFontName uintptr, nPointSize int32, nWeight int32, bItalic int32) int32 {
-    theProc := d.procs["DTWAIN_SetTwainDialogFontExW"]
-    v1, _, _ := syscall.SyscallN(theProc, lpszFontName, uintptr(nPointSize), uintptr(nWeight), uintptr(bItalic))
-    return int32(v1)
-}
-
 func (d *DTWAIN_DLL) DTWAIN_SetTwainLog(LogFlags uint32, lpszLogFile uintptr) int32 {
     theProc := d.procs["DTWAIN_SetTwainLog"]
     v1, _, _ := syscall.SyscallN(theProc, uintptr(LogFlags), lpszLogFile)
@@ -10192,7 +10140,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetTwainLog(LogFlags uint32, lpszLogFile uintptr) in
 
 func (d *DTWAIN_DLL) DTWAIN_SetTwainLogA(LogFlags uint32, lpszLogFile string) int32 {
     theProc := d.procs["DTWAIN_SetTwainLogA"]
-    arg_0 := append([]byte(lpszLogFile), 0)
+    arg_0 := []byte(lpszLogFile)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(LogFlags), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -10229,7 +10177,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetXResolutionString(Source DTWAIN_SOURCE, Resolutio
 
 func (d *DTWAIN_DLL) DTWAIN_SetXResolutionStringA(Source DTWAIN_SOURCE, Resolution string) int32 {
     theProc := d.procs["DTWAIN_SetXResolutionStringA"]
-    arg_0 := append([]byte(Resolution), 0)
+    arg_0 := []byte(Resolution)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -10254,7 +10202,7 @@ func (d *DTWAIN_DLL) DTWAIN_SetYResolutionString(Source DTWAIN_SOURCE, Resolutio
 
 func (d *DTWAIN_DLL) DTWAIN_SetYResolutionStringA(Source DTWAIN_SOURCE, Resolution string) int32 {
     theProc := d.procs["DTWAIN_SetYResolutionStringA"]
-    arg_0 := append([]byte(Resolution), 0)
+    arg_0 := []byte(Resolution)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -10297,7 +10245,7 @@ func (d *DTWAIN_DLL) DTWAIN_StartTwainSession(hWndMsg HWND, lpszDLLName uintptr)
 
 func (d *DTWAIN_DLL) DTWAIN_StartTwainSessionA(hWndMsg HWND, lpszDLLName string) int32 {
     theProc := d.procs["DTWAIN_StartTwainSessionA"]
-    arg_0 := append([]byte(lpszDLLName), 0)
+    arg_0 := []byte(lpszDLLName)
     v1, _, _ := syscall.SyscallN(theProc, uintptr(hWndMsg), uintptr(unsafe.Pointer(&arg_0[0])))
     return int32(v1)
 }
@@ -10336,25 +10284,6 @@ func (d *DTWAIN_DLL) DTWAIN_TestGetCap(Source DTWAIN_SOURCE, lCapability int32) 
     theProc := d.procs["DTWAIN_TestGetCap"]
     v1, _, _ := syscall.SyscallN(theProc, uintptr(Source), uintptr(lCapability))
     return DTWAIN_ARRAY(v1)
-}
-
-func (d *DTWAIN_DLL) DTWAIN_UnloadCustomStringResources(sLanguage uintptr) int32 {
-    theProc := d.procs["DTWAIN_UnloadCustomStringResources"]
-    v1, _, _ := syscall.SyscallN(theProc, sLanguage)
-    return int32(v1)
-}
-
-func (d *DTWAIN_DLL) DTWAIN_UnloadCustomStringResourcesA(sLanguage string) int32 {
-    theProc := d.procs["DTWAIN_UnloadCustomStringResourcesA"]
-    arg_0 := append([]byte(sLanguage), 0)
-    v1, _, _ := syscall.SyscallN(theProc, uintptr(unsafe.Pointer(&arg_0[0])))
-    return int32(v1)
-}
-
-func (d *DTWAIN_DLL) DTWAIN_UnloadCustomStringResourcesW(sLanguage uintptr) int32 {
-    theProc := d.procs["DTWAIN_UnloadCustomStringResourcesW"]
-    v1, _, _ := syscall.SyscallN(theProc, sLanguage)
-    return int32(v1)
 }
 
 func (d *DTWAIN_DLL) DTWAIN_UnlockMemory(h HANDLE) int32 {

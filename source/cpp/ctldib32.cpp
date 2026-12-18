@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -226,8 +226,6 @@ int CTL_TwainDib::WriteDibBitmap (DTWAINImageInfoEx& ImageInfo,
         case TiffFormatDEFLATE:
         case TiffFormatJPEG:
         case TiffFormatPIXARLOG:
-        case TiffFormatCCITTRLE:
-        case TiffFormatCCITTRLEW:
         case BigTiffFormatLZW:
         case BigTiffFormatNONE:
         case BigTiffFormatPACKBITS:
@@ -235,8 +233,6 @@ int CTL_TwainDib::WriteDibBitmap (DTWAINImageInfoEx& ImageInfo,
         case BigTiffFormatGROUP3:
         case BigTiffFormatGROUP4:
         case BigTiffFormatJPEG:
-        case BigTiffFormatCCITTRLE:
-        case BigTiffFormatCCITTRLEW:
             pHandler = std::make_unique<CTL_TiffIOHandler>( this, nFormat, ImageInfo );
         break;
 
@@ -358,16 +354,12 @@ CTL_ImageIOHandlerPtr CTL_TwainDib::WriteFirstPageDibMulti(DTWAINImageInfoEx& Im
         case TiffFormatDEFLATEMULTI:
         case TiffFormatJPEGMULTI:
         case TiffFormatLZWMULTI:
-        case TiffFormatCCITTRLEMULTI:
-        case TiffFormatCCITTRLEWMULTI:
         case BigTiffFormatLZWMULTI:
         case BigTiffFormatNONEMULTI:
         case BigTiffFormatPACKBITSMULTI:
         case BigTiffFormatDEFLATEMULTI:
         case BigTiffFormatGROUP3MULTI:
         case BigTiffFormatGROUP4MULTI:
-        case BigTiffFormatCCITTRLEMULTI:
-        case BigTiffFormatCCITTRLEWMULTI:
         case BigTiffFormatJPEGMULTI:
         case TiffFormatPIXARLOGMULTI:
             pHandler = std::make_shared<CTL_TiffIOHandler>( this, nFormat, ImageInfo );

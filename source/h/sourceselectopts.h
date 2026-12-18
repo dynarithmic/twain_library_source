@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -34,7 +34,7 @@ namespace dynarithmic
         int nWhich;
         LPCTSTR szProduct;
         HWND hWndParent;
-        LPCWSTR szTitle;
+        LPCTSTR szTitle;
         LONG xPos;
         LONG yPos;
         LPCTSTR szIncludeNames;
@@ -46,7 +46,7 @@ namespace dynarithmic
         std::function<std::vector<CTL_StringType>(SelectStruct&)> getNameListFunc;
         bool setINIToDefault = true;
 
-        SourceSelectionOptions(int n, int resourceID,  LPCTSTR sProd=nullptr, HWND parent=nullptr, LPCWSTR title=nullptr, LONG xP = 0, LONG yP = 0,
+        SourceSelectionOptions(int n, int resourceID,  LPCTSTR sProd=nullptr, HWND parent=nullptr, LPCTSTR title=nullptr, LONG xP = 0, LONG yP = 0,
                                LPCTSTR sIncludeNames=nullptr, LPCTSTR sExcludeNames=nullptr, LPCTSTR sNameMapping=nullptr, LONG opt = 0) :
                                nWhich(n),
                                szProduct(sProd),
@@ -69,7 +69,7 @@ namespace dynarithmic
         strm << ("whichOption=") << src.nWhich
             << (", productName=") << (src.szProduct ? stringconversion::Convert_NativePtr_To_Ansi(src.szProduct) : nuller)
             << (", parentWindow=") << src.hWndParent
-            << (", title=") << (src.szTitle ? stringconversion::FormatWideString<char>(src.szTitle) : nuller)
+            << (", title=") << (src.szTitle ? stringconversion::Convert_NativePtr_To_Ansi(src.szTitle) : nuller)
             << (", xPos=") << src.xPos
             << (", yPos=") << src.yPos
             << (", includeNames=") << (src.szIncludeNames ? stringconversion::Convert_NativePtr_To_Ansi(src.szIncludeNames) : nuller)
@@ -81,17 +81,16 @@ namespace dynarithmic
 
     inline OutputBaseStreamW& operator << (OutputBaseStreamW& strm, const SourceSelectionOptions& src)
     {
-        LPCWSTR nuller = L"null";
-        LPCTSTR nuller2 = _T("null");
+        LPCTSTR nuller = _T("null");
         strm << _T("whichOption=") << src.nWhich
-            << _T(", productName=") << (src.szProduct ? src.szProduct : nuller2)
+            << _T(", productName=") << (src.szProduct ? src.szProduct : nuller)
             << _T(", parentWindow=") << src.hWndParent
-            << _T(", title=") << (src.szTitle ? stringconversion::FormatWideString<wchar_t>(src.szTitle) : nuller)
+            << _T(", title=") << (src.szTitle ? src.szTitle : nuller)
             << _T(", xPos=") << src.xPos
             << _T(", yPos=") << src.yPos
-            << _T(", includeNames=") << (src.szIncludeNames ? src.szIncludeNames : nuller2)
-            << _T(", excludeNames=") << (src.szExcludeNames ? src.szExcludeNames : nuller2)
-            << _T(", nameMapping=") << (src.szNameMapping ? src.szNameMapping : nuller2)
+            << _T(", includeNames=") << (src.szIncludeNames ? src.szIncludeNames : nuller)
+            << _T(", excludeNames=") << (src.szExcludeNames ? src.szExcludeNames : nuller)
+            << _T(", nameMapping=") << (src.szNameMapping ? src.szNameMapping : nuller)
             << _T(", options=") << src.nOptions;
         return strm;
     }

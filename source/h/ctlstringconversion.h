@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -115,21 +115,6 @@ namespace dynarithmic
             if (!pr.second && bMakeAnsiIfError)
                 return { dynarithmic::WideToANSI(utf16), false }; // Right now, only works for Windows
             return pr;
-        }
-        template <typename CharT>
-        std::basic_string<CharT> FormatWideString(LPCWSTR str)
-        {
-            if constexpr (std::is_same_v<CharT, wchar_t>)
-            {
-                return str ? std::wstring(str) : L"(null)";
-            }
-            else
-            {
-                static_assert(std::is_same_v<CharT, char>, "Unsupported character type");
-                return str
-                    ? stringconversion::Convert_UTF16_To_UTF8(str).first
-                    : std::string("(null)");
-            }
         }
     }
 }

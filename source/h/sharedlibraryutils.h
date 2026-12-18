@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -30,8 +30,6 @@
 
 namespace dynarithmic
 {
-    enum { dll_already_loaded, dll_loaded, dll_notfound };
-
     template <typename FuncPtr>
     std::pair<bool, FuncPtr> GetSharedLibraryFunction(const boost::dll::shared_library& library, const char* name, 
                                                       FuncPtr& function)
@@ -42,19 +40,11 @@ namespace dynarithmic
         function = std::addressof(library.get<FuncType>(name));
         return { function != nullptr, function };
     }
-
     namespace fs = std::filesystem;
 
     template <typename ErrorCodeType = std::error_code>
-    std::pair<int, int> LoadSharedLibrary(boost::dll::shared_library& libloader, const std::wstring& fNameTotal)
+    int LoadSharedLibrary(boost::dll::shared_library& libloader, const std::wstring& fNameTotal)
     {
-        HMODULE hMod = ::GetModuleHandleW(fNameTotal.data());
-        if (hMod)
-        {
-            libloader = boost::dll::shared_library(hMod);
-            return { dll_already_loaded, boost::system::errc::success };
-        }
-
         boost::dll::load_mode::type loadingtype = boost::dll::load_mode::search_system_folders;
         fs::path dllPath(fNameTotal);
         if (dllPath.has_parent_path())
@@ -65,10 +55,7 @@ namespace dynarithmic
         dllPath.make_preferred();
         ErrorCodeType ec;
         libloader.load(dllPath.wstring(), ec, loadingtype);
-        int val = ec.value();
-        if (val != boost::system::errc::success)
-            return { dll_notfound, val };
-        return { dll_loaded, val };
+        return ec.value();
     }
 
     class DynamicLibraryLoader

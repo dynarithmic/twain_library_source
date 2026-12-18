@@ -19,7 +19,7 @@ void main() {
 
     final source = dtwain.selectSource2(
       nullptr,
-      null,
+      'This is a test',
       0,
       0,
       DTWAIN_DLG_CENTER_CURRENT_MONITOR  | DTWAIN_DLG_SORTNAMES |

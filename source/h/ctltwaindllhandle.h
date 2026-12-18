@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -72,8 +72,8 @@ namespace dynarithmic
             void    RemoveAllSourceCapInfo();
             void    RemoveAllSourceMaps();
             void    RemoveAllPDFTextElements();
+            void    InitializeResourceRegistry();
             std::pair<CTL_ResourceRegistryMap::iterator, bool> AddResourceToRegistry(LPCSTR pLangDLL, bool bClear);
-            bool RemoveResourceFromRegistry(LPCSTR pLanguage);
             CTL_ResourceRegistryMap& GetResourceRegistry() { return m_ResourceRegistry; }
             CTL_StringType GetVersionString() const { return  m_VersionString; }
             void        SetVersionString(CTL_StringType s) { m_VersionString = std::move(s); }

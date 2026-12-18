@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -174,8 +174,18 @@ namespace
             boost::dll::shared_library libloader;
             libLoadRAII raii(&libloader, &bLeaveLoaded);
 
-            auto loadReturnCode = LoadSharedLibrary(libloader, 
-                stringconversion::Convert_Native_To_Wide(fNameTotal));
+            std::pair<int, int> loadReturnCode;
+
+            if constexpr (boost_version_major == 1 && boost_version_minor >= 88)
+            {
+                // Boost has changed return code status for version 1.88 and higher
+                loadReturnCode = LoadTwainDLL<std::error_code>(libloader, fNameTotal);
+            }
+            else
+            {
+                // Use boost 1.87 and below compatible code
+                loadReturnCode = LoadTwainDLL<boost::system::error_code>(libloader, fNameTotal);
+            }
 
             if (loadReturnCode.second != boost::system::errc::success)
             {

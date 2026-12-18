@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@
 
 #define DTWAIN_VERINFO_COMMENTS             DTWAIN_VERINFO_FILEVERSION 
 #define DTWAIN_VERINFO_COMPANYNAME          "Dynarithmic Software\0"
-#define DTWAIN_VERINFO_LEGALCOPYRIGHT       "Copyright © 2020-2027\0"
+#define DTWAIN_VERINFO_LEGALCOPYRIGHT       "Copyright © 2020-2026\0"
 #define DTWAIN_VERINFO_PRODUCTNAME          "Dynarithmic Software Twain Library " UNICODE_VERSION "\0"
 #define DTWAIN_VERINFO_INTERNALNAME         DTWAIN_DLLNAME
 #define DTWAIN_VERINFO_ORIGINALFILENAME     DTWAIN_DLLNAME
@@ -51,7 +51,7 @@
 
 #define DTWAIN_NUMERIC_FILE_VERSION         DTWAIN_MAJOR_VERSION, DTWAIN_MINOR_VERSION, DTWAIN_PATCHLEVEL_VERSION, DTWAIN_BUILDNUMBER_VERSION
 #define DTWAIN_NUMERIC_PRODUCT_VERSION      DTWAIN_NUMERIC_FILE_VERSION
-#define DTWAIN_VERINFO_LEGALCOPYRIGHT_HTML  "Copyright &#169; 2020-2027"
+#define DTWAIN_VERINFO_LEGALCOPYRIGHT_HTML  "Copyright &#169; 2020-2026"
 
 #define PDF_STRING_VERSION "PDF "
 #define DEVELOP_DLL_VERSION ""

@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -147,7 +147,7 @@ namespace
         return;
     }
 
-    std::pair<bool, int> LoadLanguageResourceFromFileA(const char* szLangName, std::string_view sPath, bool clearEntry, bool bIsCustom)
+    bool LoadLanguageResourceFromFileA(const char* szLangName, std::string_view sPath, bool clearEntry, bool bIsCustom)
     {
         auto& allLanguages = CTL_StaticData::GetAllLanguagesResourceMap();
 
@@ -161,8 +161,8 @@ namespace
             if (clearEntry)
                 ClearMapEntries(iterLang->second, DTWAIN_USERRES_START, !bIsCustom);
             else
-            if (!bIsCustom)
-                return { true, DTWAIN_NO_ERROR };
+                if (!bIsCustom)
+                    return true;
         }
 
         // Create an empty map
@@ -190,7 +190,6 @@ namespace
                 std::istringstream strm(line);
                 while (strm >> resourceID)
                 {
-                    descr.clear();
                     getline(strm, descr);
                     if (resourceID == IDS_DTWAIN_APPTITLE || resourceID == IDS_DTWAIN_APPTITLE_HTML)
                         descr = stringconversion::Convert_Native_To_Ansi(
@@ -209,12 +208,10 @@ namespace
             allLanguages[szLangName].insert(resourceMap.begin(), resourceMap.end());
             CTL_StaticData::SetCurrentLanguageResourceKey(szLangName);
             auto& info = CTL_StaticData::GetGeneralResourceInfo();
-            info.sResourceName = szLangName;
+            info.sResourceName = stringconversion::Convert_AnsiPtr_To_Native(szLangName);
             info.bIsFromRC = false;
         }
-        else
-            return { false, DTWAIN_ERR_FILEOPEN };
-        return { true, DTWAIN_NO_ERROR };
+        return open;
     }
 
     bool ReadResources(std::istream& ifs, const std::string& strResources, ResourceLoadingInfo& retValue)
@@ -693,6 +690,9 @@ namespace dynarithmic
         {
             resourceStatus.first = false; // Not using embedded resources
             CTL_TWAINDecoderStruct ErrorStruct;
+            TW_UINT32 dg;
+            TW_UINT16 dat, msg;
+            int structtype, retcode, successcode;
             auto sPath = CreateResourceFileName(DTWAINRESOURCEINFOFILE);
             retValue.resourcePath = sPath;
             auto sPathA = stringconversion::Convert_Native_To_Ansi(sPath, sPath.length());
@@ -802,10 +802,10 @@ namespace dynarithmic
     }
 
 
-    // Only works for english language and embedded resource
+    // Only works for english language
     bool LoadLanguageResourceFromRC()
     {
-        const char* lang = "<english>";
+        const char* lang = "english";
         auto& allLanguages = CTL_StaticData::GetAllLanguagesResourceMap();
 
         // Search for language already loaded
@@ -854,7 +854,7 @@ namespace dynarithmic
         allLanguages.insert({ lang, resourceMap});
         CTL_StaticData::SetCurrentLanguageResourceKey(lang);
         auto& info = CTL_StaticData::GetGeneralResourceInfo();
-        info.sResourceName = lang;
+        info.sResourceName = _T("english");
         info.bIsFromRC = true;
 
         // Regenerate version information
@@ -870,16 +870,17 @@ namespace dynarithmic
         return sPathA + lpszName + static_cast<std::string>(".txt");
     }
 
-    std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)
+    bool LoadLanguageResourceA(const char* lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)
     {
+        LOG_FUNC_ENTRY_PARAMS((lpszName))
         const auto iter = registryMap.find(lpszName);
         if (iter != registryMap.end())
         {
             if ( !iter->second )
-                return { false, DTWAIN_ERR_LANGRESOURCENOTLOADED };
+                LOG_FUNC_EXIT_NONAME_PARAMS(false)
         }
-        auto retVal = LoadLanguageResourceA(lpszName, bClear);
-        if (!retVal.first)
+        const bool retVal = LoadLanguageResourceA(lpszName, bClear);
+        if (!retVal)
         {
             auto& info = CTL_StaticData::GetGeneralResourceInfo();
             info.sResourceName = {};
@@ -887,25 +888,28 @@ namespace dynarithmic
         }
 
         // Regenerate the cached version information, since the language has changed
-        if (retVal.first)
-        {
-            CTL_StaticData::GetVersionString().clear();
-            GetVersionString();
-        }
-        return retVal;
+        CTL_StaticData::GetVersionString().clear();
+        GetVersionString();
+
+        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        CATCH_BLOCK(false)
     }
 
-    std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, bool bClear)
+    bool LoadLanguageResourceA(const char* lpszName, bool bClear)
     {
-        return LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINLANGRESOURCEFILE), bClear, false);
+        LOG_FUNC_ENTRY_PARAMS((lpszName))
+        bool bReturn = LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINLANGRESOURCEFILE), bClear, false);
+        LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINCUSTOMRESOURCESFILE), bClear, true);
+        LOG_FUNC_EXIT_NONAME_PARAMS(bReturn)
+        CATCH_BLOCK(false)
     }
 
-    std::pair<bool, int> LoadLanguageResourceA(std::string_view lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)
+    bool LoadLanguageResourceA(std::string_view lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)
     {
         return LoadLanguageResourceA(lpszName.data(), registryMap, bClear);
     }
 
-    std::pair<bool, int> LoadLanguageResourceA(std::string_view lpszName, bool bClear)
+    bool LoadLanguageResourceA(std::string_view lpszName, bool bClear)
     {
         return LoadLanguageResourceA(lpszName.data(), bClear);
     }

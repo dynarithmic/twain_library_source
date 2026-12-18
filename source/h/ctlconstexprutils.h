@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2027 Dynarithmic Software.
+    Copyright (c) 2002-2026 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -232,8 +232,6 @@ namespace dynarithmic
             FileType == TWAINFileFormat_POSTSCRIPT3MULTI ||
             FileType == TWAINFileFormat_TIFFLZWMULTI ||
             FileType == TWAINFileFormat_TIFFPIXARLOGMULTI ||
-            FileType == TWAINFileFormat_TIFFCCITTRLEMULTI ||
-            FileType == TWAINFileFormat_TIFFCCITTRLEWMULTI ||
             FileType == TWAINFileFormat_DCX ||
             FileType == TWAINFileFormat_TEXTMULTI ||
             FileType == TWAINFileFormat_BIGTIFFLZWMULTI ||
@@ -242,15 +240,13 @@ namespace dynarithmic
             FileType == TWAINFileFormat_BIGTIFFDEFLATEMULTI ||
             FileType == TWAINFileFormat_BIGTIFFGROUP3MULTI ||
             FileType == TWAINFileFormat_BIGTIFFGROUP4MULTI ||
-            FileType == TWAINFileFormat_BIGTIFFCCITTRLEMULTI ||
-            FileType == TWAINFileFormat_BIGTIFFCCITTRLEWMULTI ||
             FileType == TWAINFileFormat_BIGTIFFJPEGMULTI ||
             FileType == DTWAIN_FF_TIFFMULTI;
     }
 
     constexpr bool IsFileTypeTIFF(CTL_TwainFileFormatEnum FileType)
     {
-        constexpr std::array<CTL_TwainFileFormatEnum,37> setInfo = {
+        constexpr std::array<CTL_TwainFileFormatEnum,29> setInfo = {
                                 TWAINFileFormat_TIFFGROUP3MULTI,
                                 TWAINFileFormat_TIFFGROUP4MULTI,
                                 TWAINFileFormat_TIFFNONEMULTI,
@@ -266,10 +262,6 @@ namespace dynarithmic
                                 TWAINFileFormat_TIFFDEFLATE,
                                 TWAINFileFormat_TIFFPIXARLOG,
                                 TWAINFileFormat_TIFFLZW,
-                                TWAINFileFormat_TIFFCCITTRLE,
-                                TWAINFileFormat_TIFFCCITTRLEW,
-                                TWAINFileFormat_TIFFCCITTRLEMULTI,
-                                TWAINFileFormat_TIFFCCITTRLEWMULTI,
                                 TWAINFileFormat_BIGTIFFLZW,
                                 TWAINFileFormat_BIGTIFFLZWMULTI,
                                 TWAINFileFormat_BIGTIFFNONE,
@@ -282,10 +274,6 @@ namespace dynarithmic
                                 TWAINFileFormat_BIGTIFFGROUP3MULTI,
                                 TWAINFileFormat_BIGTIFFGROUP4,
                                 TWAINFileFormat_BIGTIFFGROUP4MULTI,
-                                TWAINFileFormat_BIGTIFFCCITTRLE,
-                                TWAINFileFormat_BIGTIFFCCITTRLEW,
-                                TWAINFileFormat_BIGTIFFCCITTRLEMULTI,
-                                TWAINFileFormat_BIGTIFFCCITTRLEWMULTI,
                                 TWAINFileFormat_BIGTIFFJPEG,
                                 TWAINFileFormat_BIGTIFFJPEGMULTI };
         return generic_array_finder(setInfo, FileType).first;
@@ -293,7 +281,7 @@ namespace dynarithmic
 
     constexpr bool IsFileTypeBigTiff(CTL_TwainFileFormatEnum FileType)
     {
-        constexpr std::array<CTL_TwainFileFormatEnum, 18> setInfo = {
+        constexpr std::array<CTL_TwainFileFormatEnum, 14> setInfo = {
                                 TWAINFileFormat_BIGTIFFLZWMULTI,
                                 TWAINFileFormat_BIGTIFFLZW,
                                 TWAINFileFormat_BIGTIFFNONEMULTI,
@@ -306,10 +294,6 @@ namespace dynarithmic
                                 TWAINFileFormat_BIGTIFFGROUP3MULTI,
                                 TWAINFileFormat_BIGTIFFGROUP4,
                                 TWAINFileFormat_BIGTIFFGROUP4MULTI,
-                                TWAINFileFormat_BIGTIFFCCITTRLE,
-                                TWAINFileFormat_BIGTIFFCCITTRLEMULTI,
-                                TWAINFileFormat_BIGTIFFCCITTRLEW,
-                                TWAINFileFormat_BIGTIFFCCITTRLEWMULTI,
                                 TWAINFileFormat_BIGTIFFJPEG,
                                 TWAINFileFormat_BIGTIFFJPEGMULTI };
         return generic_array_finder(setInfo, FileType).first;
@@ -327,12 +311,11 @@ namespace dynarithmic
 
     constexpr CTL_TwainFileFormatEnum GetMultiPageType(CTL_TwainFileFormatEnum FileType)
     {
-        constexpr std::array<std::pair<CTL_TwainFileFormatEnum, CTL_TwainFileFormatEnum>, 24> pageMap =
+        constexpr std::array<std::pair<CTL_TwainFileFormatEnum, CTL_TwainFileFormatEnum>, 21> pageMap =
         { {
             { TWAINFileFormat_TIFFGROUP3,      TWAINFileFormat_TIFFGROUP3MULTI },
             { TWAINFileFormat_TIFFGROUP4,      TWAINFileFormat_TIFFGROUP4MULTI },
-            { TWAINFileFormat_TIFFCCITTRLE,    TWAINFileFormat_TIFFCCITTRLEMULTI },
-            { TWAINFileFormat_TIFFCCITTRLEW,   TWAINFileFormat_TIFFCCITTRLEWMULTI },
+            { TWAINFileFormat_TIFFNONE,        TWAINFileFormat_TIFFNONEMULTI },
             { TWAINFileFormat_TIFFJPEG,        TWAINFileFormat_TIFFJPEGMULTI },
             { TWAINFileFormat_TIFFPACKBITS,    TWAINFileFormat_TIFFPACKBITSMULTI },
             { TWAINFileFormat_TIFFDEFLATE,     TWAINFileFormat_TIFFDEFLATEMULTI },
@@ -347,8 +330,6 @@ namespace dynarithmic
             { TWAINFileFormat_BIGTIFFDEFLATE,  TWAINFileFormat_BIGTIFFDEFLATEMULTI },
             { TWAINFileFormat_BIGTIFFGROUP3,   TWAINFileFormat_BIGTIFFGROUP3MULTI },
             { TWAINFileFormat_BIGTIFFGROUP4,   TWAINFileFormat_BIGTIFFGROUP4MULTI },
-            { TWAINFileFormat_BIGTIFFCCITTRLE, TWAINFileFormat_BIGTIFFCCITTRLEMULTI },
-            { TWAINFileFormat_BIGTIFFCCITTRLEW, TWAINFileFormat_BIGTIFFCCITTRLEWMULTI },
             { TWAINFileFormat_BIGTIFFJPEG,     TWAINFileFormat_BIGTIFFJPEGMULTI },
             { TWAINFileFormat_TIFFPIXARLOG,    TWAINFileFormat_TIFFPIXARLOGMULTI },
             { TWAINFileFormat_PCX,             TWAINFileFormat_DCX },
@@ -364,7 +345,7 @@ namespace dynarithmic
     /////////////// Supported formats for File transfers ////////////////
     constexpr auto EnumTwainFileFormats()
     {
-        constexpr std::array<int, 70> ca = {
+        constexpr std::array<int, 62> ca = {
             TWAINFileFormat_BMP, TWAINFileFormat_BMPRLE, TWAINFileFormat_PCX, TWAINFileFormat_DCX, TWAINFileFormat_TIFFLZW,
             TWAINFileFormat_PDF, TWAINFileFormat_PDFMULTI, TWAINFileFormat_TIFFNONE, TWAINFileFormat_TIFFGROUP3,TWAINFileFormat_TIFFGROUP4,
             TWAINFileFormat_TIFFPACKBITS, TWAINFileFormat_TIFFDEFLATE, TWAINFileFormat_TIFFJPEG, TWAINFileFormat_TIFFNONEMULTI,
@@ -377,10 +358,7 @@ namespace dynarithmic
             TWAINFileFormat_BIGTIFFNONE, TWAINFileFormat_BIGTIFFNONEMULTI, TWAINFileFormat_BIGTIFFPACKBITS, TWAINFileFormat_BIGTIFFPACKBITSMULTI,
             TWAINFileFormat_BIGTIFFDEFLATE, TWAINFileFormat_BIGTIFFDEFLATEMULTI, TWAINFileFormat_BIGTIFFGROUP3, TWAINFileFormat_BIGTIFFGROUP3MULTI,
             TWAINFileFormat_BIGTIFFGROUP4, TWAINFileFormat_BIGTIFFGROUP4MULTI, TWAINFileFormat_BIGTIFFJPEG, TWAINFileFormat_BIGTIFFJPEGMULTI,
-            TWAINFileFormat_JPEGXR, TWAINFileFormat_SVG, TWAINFileFormat_SVGZ, TWAINFileFormat_JPEGXL,
-            TWAINFileFormat_TIFFCCITTRLE, TWAINFileFormat_TIFFCCITTRLEW, TWAINFileFormat_TIFFCCITTRLEMULTI, TWAINFileFormat_TIFFCCITTRLEWMULTI,
-            TWAINFileFormat_BIGTIFFCCITTRLE, TWAINFileFormat_BIGTIFFCCITTRLEW, TWAINFileFormat_BIGTIFFCCITTRLEMULTI, TWAINFileFormat_BIGTIFFCCITTRLEWMULTI
-        };
+            TWAINFileFormat_JPEGXR, TWAINFileFormat_SVG, TWAINFileFormat_SVGZ, TWAINFileFormat_JPEGXL};
         return ca;
     }
 

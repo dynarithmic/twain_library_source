@@ -1,4 +1,6 @@
-﻿#ifdef _MSC_VER
+// Example1.c : Acquires an image from a TWAIN Source
+//
+#ifdef _MSC_VER
     #define _CRT_SECURE_NO_WARNINGS
 #endif
 #include <windows.h>
@@ -28,7 +30,7 @@ BOOL                InitInstance(HINSTANCE, int);
 LRESULT CALLBACK    WndProc(HWND, UINT, WPARAM, LPARAM);
 LRESULT CALLBACK    About(HWND, UINT, WPARAM, LPARAM);
 LRESULT CALLBACK DisplayOptionsProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
-void ReloadCustomStrings();
+
 
 // Global Variables
 DTWAIN_SOURCE g_CurrentSource=NULL;
@@ -42,17 +44,6 @@ TCHAR         g_FileName[256];
 int           g_LogType;
 TCHAR         g_LogFileName[MAX_PATH];
 LRESULT       g_StampPages;
-
-// resource texts
-wchar_t errorText[100];
-wchar_t infoText[100];
-wchar_t blankNameText[100];
-wchar_t imagesAcquiredText[100];
-wchar_t blankPageDiscardedText[100];
-wchar_t imagePageSaveErrorText[100];
-wchar_t imageFileSaveErrorText[100];
-wchar_t imageBarCodesErrorText[100];
-wchar_t sourceAcquiringErrorText[100];
 
 void SelectTheSource(int nWhich);
 void EnableSourceItems(BOOL bEnable);
@@ -105,7 +96,7 @@ LRESULT CALLBACK DisplayTestCapProc(HWND hDlg, UINT message, WPARAM wParam, LPAR
 LRESULT CALLBACK EnterFileNameProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK PDFSettingsProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
 INT_PTR DisplayOneDibPage(HINSTANCE hInstance, HANDLE hDib, UINT resID, HWND wndHandle);
-void PromptUserToCorrectJxlInstallation(LONG lastError);
+void PromptUserToCorrectJxlInstallation();
 
 
 // File types structure
@@ -186,8 +177,6 @@ AllFileTypes g_allDTWAINFileTypes[] = {
         {IDM_ACQUIREFILE_BIGTIFF_JPEG           ,  DTWAIN_BIGTIFFJPEGMULTI },
         {IDM_ACQUIREFILE_BIGTIFF_LZW            ,  DTWAIN_BIGTIFFLZWMULTI },
         {IDM_ACQUIREFILE_BIGTIFF_PACKBITS       ,  DTWAIN_BIGTIFFPACKBITS },
-        {IDM_ACQUIREFILE_BIGTIFF_CCITTRLE       ,  DTWAIN_BIGTIFFCCITTRLEMULTI},
-        {IDM_ACQUIREFILE_BIGTIFF_CCITTRLEW      ,  DTWAIN_BIGTIFFCCITTRLEWMULTI},
         {IDM_ACQUIREFILE_BMP                    ,  DTWAIN_BMP },
         {IDM_ACQUIREFILE_BMPRLE                 ,  DTWAIN_BMP_RLE },
         {IDM_ACQUIREFILE_DCX                    ,  DTWAIN_DCX },
@@ -226,15 +215,13 @@ AllFileTypes g_allDTWAINFileTypes[] = {
         {IDM_ACQUIREFILE_WEBP                   ,  DTWAIN_WEBP },
         {IDM_ACQUIREFILE_WINDOWSMETAFILE        ,  DTWAIN_WMF },
         {IDM_ACQUIREFILE_WIRELESSBITMAP         ,  DTWAIN_WBMP_RESIZED },
-        {IDM_ACQUIREFILE_TIFF_CCITTRLE          ,  DTWAIN_TIFFCCITTRLEMULTI},
-        {IDM_ACQUIREFILE_TIFF_CCITTRLEW         ,  DTWAIN_TIFFCCITTRLEWMULTI},
     };
 
 const UINT nFirstAcquireSourceID = IDM_ACQUIREFILESOURCE_WINDOWSBMP;
 const UINT nLastAcquireSourceID = IDM_ACQUIREFILESOURCE_DEJAVU;
 
 const UINT nFirstAcquireFileID = IDM_ACQUIREFILE_BIGTIFF_NOCOMPRESSION;
-const UINT nLastAcquireFileID = IDM_ACQUIREFILE_BIGTIFF_CCITTRLEW;
+const UINT nLastAcquireFileID = IDM_ACQUIREFILE_JPEGXL;
 const UINT numDTWAINFileTypes = sizeof(g_allDTWAINFileTypes) / sizeof(g_allDTWAINFileTypes[0]);
 
 
@@ -301,8 +288,6 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
         else
             return 0;
     }
-
-    ReloadCustomStrings();
 
     g_JPEGXLPath[0] = 0;
 
@@ -426,7 +411,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                             {
                                 // Display a dialog explaining that the JPEG XL
                                 // components are unavailable.
-                                PromptUserToCorrectJxlInstallation(DTWAIN_GetLastError());
+                                PromptUserToCorrectJxlInstallation();
                                 EnableAllMenuItems(TRUE);
                                 return 0;
                             }
@@ -438,9 +423,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                             /* Initialize the OCR engine if it's available */
                             if (!DTWAIN_IsFileTypeSupported(DTWAIN_TEXTMULTI) )
                             {
-                                wchar_t szErr[1024], szErr2[100];
-                                DTWAIN_GetErrorStringW(DTWAIN_ERR_OCR_NOTACTIVE, szErr, 1024);
-                                MessageBoxW(g_hWnd, szErr, errorText, MB_ICONSTOP);
+                                MessageBox(g_hWnd, _T("Text mode requires OCR engine installed"), _T("No OCR engines detected"), MB_ICONSTOP);
                                 EnableAllMenuItems(TRUE);
                                 return 0;
                             }
@@ -561,7 +544,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                     if (!DTWAIN_IsAcquiring())
                         DestroyWindow(hWnd);
                     else
-                        MessageBoxW(NULL, sourceAcquiringErrorText, errorText, MB_OK);
+                        MessageBox(NULL, _T("Cannot close application.  Images are still being acquired.\r\nPlease close the device user interface."), _T("Device is acquiring"), MB_OK);
                     return 0;
                 default:
                    return DefWindowProc(hWnd, message, wParam, lParam);
@@ -571,7 +554,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             if (!DTWAIN_IsAcquiring())
                 DestroyWindow(hWnd);
             else
-                MessageBoxW(NULL, sourceAcquiringErrorText, infoText, MB_OK);
+                MessageBox(NULL, _T("Cannot close application.  Images are still being acquired.\r\nPlease close the device user interface."), _T("Device is acquiring"), MB_OK);
             return 0;
         break;
 
@@ -596,12 +579,12 @@ void LoadLanguage(int message)
             return;
         }
     }
+    MessageBox(NULL, _T("Could not load language resource"), _T("Language Resource Error"), MB_ICONSTOP);
 }
 
 void LoadLanguageStrings(LPCTSTR szLang)
 {
-    const char* szPath[] = { "",  ALTERNATE_RESOURCE_PATH };
-
+    const char* szPath[] = { "", ALTERNATE_RESOURCE_PATH };
     int i;
     for (i = 0; i < 2; ++i)
     {
@@ -609,19 +592,13 @@ void LoadLanguageStrings(LPCTSTR szLang)
         BOOL bRet = DTWAIN_LoadCustomStringResources(szLang);
         if (bRet)
         {
-            wchar_t szText1[100], szText2[100];
-            DTWAIN_GetResourceStringW(DTWAIN_RESOURCE_LANGRESOURCELOADED_TEXT, szText1, 100);
-            DTWAIN_GetResourceStringW(DTWAIN_RESOURCE_SUCCESS_TEXT, szText2, 100);
-            MessageBoxW(g_hWnd, szText1, szText2, MB_OK);
-            ReloadCustomStrings();
+            MessageBox(g_hWnd, _T("Custom resource loaded.  Select a Source or choose Logging to see the new language being used"), _T("Success"), MB_OK);
             break;
         }
         else
         if (i == 1)
         {
-            wchar_t szLastError[1024];
-            DTWAIN_GetErrorStringW(DTWAIN_GetLastError(), szLastError, 1024);
-            MessageBoxW(NULL, szLastError, errorText, MB_ICONSTOP);
+            MessageBox(NULL, _T("Could not load language resource"), _T("Language Resource Error"), MB_ICONSTOP);
             break;
         }
     }
@@ -659,8 +636,8 @@ void SelectTheSource(int nWhich)
     LONG customSelectionRetCode = 0;
     if ( g_CurrentSource )
     {
-        int nReturn = MessageBoxW(g_hWnd, L"For this demo, only one Source can be opened.\r\n"
-                                          L"Close current Source?", infoText, MB_YESNO);
+        int nReturn = MessageBox(g_hWnd, _T("For this demo, only one Source can be opened.\r\n")
+                                          _T("Close current Source?"), _T("DTWAIN Message"), MB_YESNO);
         if (nReturn == IDYES)
         {
             DTWAIN_CloseSource(g_CurrentSource);
@@ -718,12 +695,7 @@ void SelectTheSource(int nWhich)
             DTWAIN_EnablePeekMessageLoop(tempSource, !GetToggleMenuState(IDM_ACQUIRETEST_USEGETMESSAGE));
         }
         else
-        {
-            LONG lastError = DTWAIN_GetLastError();
-            wchar_t sMsg[1024];
-            DTWAIN_GetErrorStringW(lastError, sMsg, 1024);
-            MessageBoxW(g_hWnd, sMsg,infoText, MB_ICONSTOP);
-        }
+            MessageBox(g_hWnd, _T("Error Opening Source"), _T("TWAIN Error"), MB_ICONSTOP);
     }
     else
     {
@@ -734,9 +706,12 @@ void SelectTheSource(int nWhich)
         if ( lastError == DTWAIN_ERR_SOURCESELECTION_CANCELED || customSelectionRetCode == IDCANCEL)
         {
             lastError = DTWAIN_ERR_SOURCESELECTION_CANCELED;
-            wchar_t sMsg[1024];
-            DTWAIN_GetErrorStringW(lastError, sMsg, 1024);
-            MessageBoxW(g_hWnd, sMsg,infoText, MB_ICONINFORMATION);
+            TCHAR sMsg[1024];
+            LONG len = DTWAIN_GetErrorString(lastError, sMsg, 1024);
+            if ( len == 0 )
+                MessageBox(g_hWnd, _T("Source selection cancelled"),_T("Information"), MB_ICONINFORMATION);
+            else
+                MessageBox(g_hWnd, sMsg,_T("Information"), MB_ICONINFORMATION);
         }
         else
         {
@@ -744,7 +719,7 @@ void SelectTheSource(int nWhich)
 
             // We will use the wide version, to ensure we get the proper UTF-8 string
             DTWAIN_GetErrorStringW(lastError, szCancelMsg, 256);
-            MessageBoxW(g_hWnd, szCancelMsg, infoText, MB_ICONSTOP);
+            MessageBoxW(g_hWnd, szCancelMsg, L"Information", MB_ICONSTOP);
         }
     }
 }
@@ -816,17 +791,17 @@ void GenericAcquire(LONG nWhichOne)
     if (!bRet)
     {
         LONG lastError = DTWAIN_GetLastError();
-        wchar_t szError[1024];
+        char szError[1024];
         if (ErrStatus == DTWAIN_TN_ACQUIRECANCELED)
         {
-            wchar_t szErrorW[1024];
-            DTWAIN_GetResourceStringW(DTWAIN_ERR_ACQUISITION_CANCELED, szErrorW, 1023);
-            MessageBoxW(NULL, szErrorW, infoText, MB_ICONSTOP);
+            TCHAR szErrorW[1024];
+            DTWAIN_GetResourceString(DTWAIN_ERR_ACQUISITION_CANCELED, szErrorW, 1023);
+            MessageBox(NULL, szErrorW, _T("Information"), MB_ICONSTOP);
         }
         else
         {
-            DTWAIN_GetErrorStringW(lastError, szError, 1023);
-            MessageBoxW(NULL, szError, errorText, MB_ICONSTOP);
+            DTWAIN_GetErrorStringA(lastError, szError, 1023);
+            MessageBoxA(NULL, szError, "TWAIN Error", MB_ICONSTOP);
         }
         DTWAIN_DestroyAcquisitionArray(g_AcquireArray, FALSE);
         EnableSourceItems(TRUE);
@@ -836,10 +811,7 @@ void GenericAcquire(LONG nWhichOne)
     WaitLoop();
     if ( DTWAIN_ArrayGetCount(g_AcquireArray) == 0 )
     {
-        wchar_t pageCountText[200];
-        wsprintfW(pageCountText, L"No ");
-        wcscat(pageCountText, imagesAcquiredText);
-        MessageBoxW(g_hWnd, pageCountText, L"", MB_ICONSTOP);
+        MessageBox(g_hWnd, _T("No Images Acquired"), _T(""), MB_ICONSTOP);
         DTWAIN_DestroyAcquisitionArray(g_AcquireArray, FALSE);
         EnableSourceItems(TRUE);
         return;
@@ -866,12 +838,12 @@ void AcquireFile(BOOL bUseSource, LONG resourceID, LONG fileType)
     BOOL bAcquireOK = TRUE;
     DTWAIN_ARRAY AFileNames = 0;
     BOOL UseUI;
-    wchar_t szError[256];
+    TCHAR szError[256];
     INT_PTR retValue;
 
     if (bUseSource)
     {
-        MessageBoxW(g_hWnd, L"Note: Image preview is not available when acquiring files using Source Mode", infoText, MB_ICONSTOP);
+        MessageBox(g_hWnd, _T("Note: Image preview is not available when acquiring files using Source Mode"), _T("Image Preview not available"), MB_ICONSTOP);
         FileFlags |= DTWAIN_USESOURCEMODE;
     }
     else
@@ -921,7 +893,7 @@ void AcquireFile(BOOL bUseSource, LONG resourceID, LONG fileType)
     retValue = DisplayGetFileNameDlg();
     if (g_FileName[0] == 0 && retValue != IDCANCEL)
     {
-        MessageBoxW(g_hWnd, blankNameText, errorText, MB_ICONSTOP);
+        MessageBox(g_hWnd, _T("Cannot enter a blank image file name"), _T("Error"), MB_ICONSTOP);
         return;
     }
     if (retValue == IDCANCEL)
@@ -937,10 +909,7 @@ void AcquireFile(BOOL bUseSource, LONG resourceID, LONG fileType)
     {
         if ( !DTWAIN_SelectDefaultOCREngine() )
         {
-            wchar_t lastErrorText[1024];
-            wchar_t errorText[100];
-            DTWAIN_GetErrorStringW(DTWAIN_GetLastError(), lastErrorText, 1024);
-            MessageBoxW(g_hWnd, lastErrorText, errorText, MB_ICONSTOP);
+            MessageBox(g_hWnd, _T("OCR engine could not be selected"), _T("OCR engine error"), MB_ICONSTOP);
             return;
         }
     }
@@ -962,26 +931,24 @@ void AcquireFile(BOOL bUseSource, LONG resourceID, LONG fileType)
                                   );
     if (!bAcquireOK)
     {
-        DTWAIN_GetErrorStringW(DTWAIN_GetLastError(), szError, 255);
+        DTWAIN_GetErrorString(DTWAIN_GetLastError(), szError, 255);
     }
     WaitLoop();
     EnableWindow(g_hWnd, TRUE);
     EnableSourceItems(TRUE);
-    wchar_t pageCountText[256];
+
     LONG pageCount = DTWAIN_GetFileSavePageCount(g_CurrentSource);
-    wsprintfW(pageCountText, L"%d ", pageCount);
-    wcscat(pageCountText, imagesAcquiredText);
-    if ( !bAcquireOK  || !bPageOK )
+    if ( !bAcquireOK || pageCount == 0 || !bPageOK )
     {
         if ( !bAcquireOK)
-            MessageBoxW(g_hWnd, szError, errorText, MB_ICONSTOP);
+            MessageBox(g_hWnd, szError, _T(""), MB_ICONSTOP);
         else
-            MessageBoxW(g_hWnd, pageCountText, L"", MB_OK);
+            MessageBox(g_hWnd, _T("No Images Acquired"), _T(""), MB_OK);
         return;
     }
     else
     {
-        MessageBoxW(g_hWnd, pageCountText, L"", MB_OK);
+        MessageBox(g_hWnd, _T("Images Acquired"), _T(""), MB_OK);
     }
 }
 
@@ -1170,9 +1137,7 @@ LRESULT CALLBACK EnterSourceNameProc(HWND hDlg, UINT message, WPARAM wParam, LPA
                     }
                     else
                     {
-                        wchar_t lastErrorText[1024];
-                        DTWAIN_GetErrorStringW(DTWAIN_GetLastError(), lastErrorText, 1024);
-                        MessageBoxW(g_hWnd, lastErrorText, errorText, MB_ICONSTOP);
+                        MessageBox(g_hWnd, _T("Could not select Source"), _T("Error"), MB_ICONSTOP);
                     }
                 }
                 break;
@@ -1488,7 +1453,7 @@ LRESULT CALLBACK DisplayBarCodeInfoProc(HWND hDlg, UINT message, WPARAM wParam, 
             }
             else
             {
-                MessageBoxW(NULL, imageBarCodesErrorText, errorText, MB_OK);
+                MessageBoxA(NULL, "No Barcodes available.  Source does not support TWEI_BARCODECOUNT or barcode count is 0.", "Barcode error", MB_OK);
                 EndDialog(hDlg, 0);
                 DTWAIN_FreeExtImageInfo(g_CurrentSource);
                 return FALSE;
@@ -1621,9 +1586,7 @@ LRESULT CALLBACK DisplayCustomSelectProc(HWND hDlg, UINT message, WPARAM wParam,
                     }
                     else
                     {
-                        wchar_t lastErrorText[1024];
-                        DTWAIN_GetErrorStringW(DTWAIN_GetLastError(), lastErrorText, 1024);
-                        MessageBoxW(g_hWnd, lastErrorText, errorText, MB_ICONSTOP);
+                        MessageBox(g_hWnd, _T("Could not select Source"), _T("Error"), MB_ICONSTOP);
                     }
                 }
                 break;
@@ -1741,13 +1704,10 @@ void WaitLoop()
     }
 }
 
-void PromptUserToCorrectJxlInstallation(LONG lastError)
+void PromptUserToCorrectJxlInstallation()
 {
-    wchar_t jxlError[2048] = {0};
-    wchar_t* extraText = L"\r\n\r\nPlease install JPEG-XL components now (choose Help -> Options...) and select JPEG-XL again...";
-    DTWAIN_GetErrorStringW(lastError, jxlError, 1024);
-    wcscat(jxlError, extraText);
-    MessageBoxW(g_hWnd, jxlError, errorText, MB_OKCANCEL);
+    MessageBox(g_hWnd, _T("JPEG-XL library not found or one or more JPEG-XL dependencies were not found.\r\n\r\nPlease install JPEG-XL components now (choose Help -> Options...) and select JPEG-XL again..."), 
+             _T("JPEG-XL error"), MB_OKCANCEL);
 }
 
 LRESULT CALLBACK TwainCallbackProc(WPARAM wParam, LPARAM lParam, LONG_PTR UserData)
@@ -1803,23 +1763,26 @@ LRESULT CALLBACK TwainCallbackProc(WPARAM wParam, LPARAM lParam, LONG_PTR UserDa
             return 1;
         }
 
-    case DTWAIN_TN_FILEPAGESAVEERROR:
-            MessageBoxW(NULL, imagePageSaveErrorText, errorText, MB_ICONSTOP);
+        case DTWAIN_TN_FILEPAGESAVEERROR:
+            MessageBox(NULL, _T("Could not save image page.\nPlease try acquiring image using a different color")
+                             _T(" type selection, or check to make sure the file is not already opened"), _T("Page save error"),
+                             MB_ICONSTOP);
             bPageOK = FALSE;
             return 1;
         break;
 
         case DTWAIN_TN_FILESAVEERROR:
-            MessageBoxW(NULL, imageFileSaveErrorText, errorText, MB_ICONSTOP);
+            MessageBox(NULL, _T("Could not save image file.\nPlease check to make sure the file is not already opened"), _T("File Save Error"),
+                             MB_ICONSTOP);
             return 1;
         break;
 
         case DTWAIN_TN_BLANKPAGEDISCARDED1:
-            MessageBoxW(NULL, blankPageDiscardedText, infoText, MB_ICONSTOP);
+            MessageBox(NULL, _T("Blank page was discarded"), _T("Blank page alert!"), MB_ICONSTOP);
         break;
 
         case DTWAIN_TN_BLANKPAGEDISCARDED2:
-            MessageBoxW(NULL, blankPageDiscardedText, infoText, MB_ICONSTOP);
+            MessageBox(NULL, _T("Blank page was discarded"), _T("Blank page alert!"), MB_ICONSTOP);
         break;
 
         case DTWAIN_TN_FILESAVEOK:
@@ -1829,7 +1792,8 @@ LRESULT CALLBACK TwainCallbackProc(WPARAM wParam, LPARAM lParam, LONG_PTR UserDa
         case DTWAIN_TN_PAGECONTINUE:
             if ( !bPageOK ) 
             {
-                int nAnswer = MessageBoxW(NULL, imageFileSaveErrorText, errorText, MB_YESNO);
+                int nAnswer;
+                nAnswer = MessageBox(NULL, _T("An error occurred saving page.  Continue scanning?"), _T("Error condition"), MB_YESNO);
                 if (nAnswer == IDNO)
                     return FALSE;
                 bPageOK = TRUE;
@@ -1959,17 +1923,4 @@ BOOL IsAcquirePDF(int PDFType)
             return TRUE;
     }
     return FALSE;
-}
-
-void ReloadCustomStrings()
-{
-    DTWAIN_GetResourceStringW(DTWAIN_RESOURCE_ERROR_TEXT, errorText, 100);
-    DTWAIN_GetResourceStringW(DTWAIN_RESOURCE_INFORMATION_TEXT, infoText, 100);
-    DTWAIN_GetResourceStringW(DTWAIN_ERR_BLANKNAMEDETECTED, blankNameText, 100);
-    DTWAIN_GetResourceStringW(DTWAIN_RESOURCE_IMAGESACQUIRED_TEXT, imagesAcquiredText, 100);
-    DTWAIN_GetResourceStringW(DTWAIN_RESOURCE_BLANKPAGEDISCARDED_TEXT, blankPageDiscardedText, 100);
-    DTWAIN_GetResourceStringW(DTWAIN_ERR_IMAGEPAGESAVE, imagePageSaveErrorText, 100);
-    DTWAIN_GetResourceStringW(DTWAIN_ERR_IMAGEFILESAVE, imageFileSaveErrorText, 100);
-    DTWAIN_GetResourceStringW(DTWAIN_ERR_NOBARCODESFOUND, imageBarCodesErrorText, 100);
-    DTWAIN_GetResourceStringW(DTWAIN_ERR_SOURCE_ACQUIRING, sourceAcquiringErrorText, 100);
 }
