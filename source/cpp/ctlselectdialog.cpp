@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -192,8 +192,9 @@ namespace dynarithmic
         selectStruct.getNameListFunc = opts.getNameListFunc;
         selectStruct.nItems = 0;
         selectStruct.pHandle = pHandle;
-        if ( opts.szTitle )
-            selectStruct.CS.sTitle = stringconversion::Convert_Native_To_Wide(opts.szTitle);
+        bool useDefaultTitle = opts.nOptions & DTWAIN_DLG_USEDEFAULTTITLE;
+        if ( !useDefaultTitle && opts.szTitle )
+            selectStruct.CS.sTitle = opts.szTitle;
         else
         {
             if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
@@ -223,7 +224,7 @@ namespace dynarithmic
         }
         if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
             LogWriterUtils::WriteLogInfoIndentedA("Displaying TWAIN Dialog...");
-        const INT_PTR bRet = DialogBoxIndirectParam(dllHandle, lpTemplate, opts.hWndParent,
+        const INT_PTR bRet = DialogBoxIndirectParamW(dllHandle, lpTemplate, opts.hWndParent,
                                                     reinterpret_cast<DLGPROC>(DisplayTwainDlgProc), reinterpret_cast<LPARAM>(&selectStruct));
         if (bRet == -1)
         {

@@ -1,6 +1,6 @@
 /*
 This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-Copyright (c) 2002-2026 Dynarithmic Software.
+Copyright (c) 2002-2027 Dynarithmic Software.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -94,6 +94,8 @@ namespace dynarithmic
                    TiffFormatNONE = DTWAIN_TIFFNONE,
                    TiffFormatGROUP3 = DTWAIN_TIFFG3,
                    TiffFormatGROUP4 = DTWAIN_TIFFG4,
+                   TiffFormatCCITTRLE = DTWAIN_TIFFCCITTRLE,
+                   TiffFormatCCITTRLEW = DTWAIN_TIFFCCITTRLEW,
                    TiffFormatPACKBITS = DTWAIN_TIFFPACKBITS,
                    TiffFormatDEFLATE = DTWAIN_TIFFDEFLATE,
                    TiffFormatJPEG = DTWAIN_TIFFJPEG,
@@ -102,6 +104,8 @@ namespace dynarithmic
                    TiffFormatNONEMULTI = DTWAIN_TIFFNONEMULTI,
                    TiffFormatGROUP3MULTI = DTWAIN_TIFFG3MULTI,
                    TiffFormatGROUP4MULTI  = DTWAIN_TIFFG4MULTI,
+                   TiffFormatCCITTRLEMULTI = DTWAIN_TIFFCCITTRLEMULTI,
+                   TiffFormatCCITTRLEWMULTI = DTWAIN_TIFFCCITTRLEWMULTI,
                    TiffFormatPACKBITSMULTI = DTWAIN_TIFFPACKBITSMULTI,
                    TiffFormatDEFLATEMULTI = DTWAIN_TIFFDEFLATEMULTI,
                    TiffFormatJPEGMULTI = DTWAIN_TIFFJPEGMULTI,
@@ -122,6 +126,10 @@ namespace dynarithmic
                    BigTiffFormatGROUP4MULTI = DTWAIN_BIGTIFFG4MULTI,
                    BigTiffFormatJPEG = DTWAIN_BIGTIFFJPEG,
                    BigTiffFormatJPEGMULTI = DTWAIN_BIGTIFFJPEGMULTI,
+                   BigTiffFormatCCITTRLE = DTWAIN_BIGTIFFCCITTRLE,
+                   BigTiffFormatCCITTRLEMULTI = DTWAIN_BIGTIFFCCITTRLEMULTI,
+                   BigTiffFormatCCITTRLEW = DTWAIN_BIGTIFFCCITTRLEW,
+                   BigTiffFormatCCITTRLEWMULTI = DTWAIN_BIGTIFFCCITTRLEWMULTI,
                    WmfFormat = DTWAIN_WMF,
                    EmfFormat = DTWAIN_EMF,
                    GifFormat = DTWAIN_GIF,

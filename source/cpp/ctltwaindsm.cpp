@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -25,6 +25,7 @@
 #include "ctlstringutils.h"
 #include "ctlstringutilsx.h"
 #include "ctltwainmanager.h"
+#include "ctlwindowsimpl.h"
 #include "errorcheck.h"
 using namespace dynarithmic;
 
@@ -109,19 +110,30 @@ extern "C"
         {
             if (!strValidString.empty())
                 CTL_StaticData::GetStartupDSMSearchOrder() = strValidString;
-            CTL_StaticData::GetStartupDSMSearchOrderDir() = UserDirectory ? UserDirectory : _T("");
+            if (UserDirectory && !basicstringutils::IsAllSpace(UserDirectory))
+            {
+                CTL_StringType userDir = WindowsAPIImplDef::AddBackslashToDirectory(UserDirectory);
+                CTL_StaticData::GetStartupDSMSearchOrderDir() = userDir;
+            }
+            else
+                CTL_StaticData::GetStartupDSMSearchOrderDir() = _T("");
             LOG_FUNC_EXIT_NONAME_PARAMS(TRUE)
         }
         else
         {
             if (!strValidString.empty())
             {
+                CTL_StringType userDir;
+                if (UserDirectory && !basicstringutils::IsAllSpace(UserDirectory))
+                {
+                    userDir = WindowsAPIImplDef::AddBackslashToDirectory(UserDirectory);
+                }
 
                 pHandle->m_TwainDSMSearchOrderStr = strValidString;
-                pHandle->m_TwainDSMUserDirectory = UserDirectory ? UserDirectory : _T("");
+                pHandle->m_TwainDSMUserDirectory = userDir;
                 pHandle->m_TwainDSMSearchOrder = -1;
                 CTL_StaticData::GetStartupDSMSearchOrder() =  strValidString;
-                CTL_StaticData::GetStartupDSMSearchOrderDir() = UserDirectory ? UserDirectory : _T("");
+                CTL_StaticData::GetStartupDSMSearchOrderDir() = userDir;
                 LOG_FUNC_EXIT_NONAME_PARAMS(TRUE)
             }
         }

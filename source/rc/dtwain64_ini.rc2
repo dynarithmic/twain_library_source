@@ -12,7 +12,6 @@ Transym = TOCRDLL.DLL
 [CheckFeederStatus]
 CheckStatus = 0
 [Language]
-default = english
 [ImageFile]
 resample = 1
 [Miscellaneous]
