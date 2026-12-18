@@ -70,7 +70,7 @@ if ( $isAvail == 1 )
 
        my $flags = DTWAIN_DLG_CENTER_CURRENT_MONITOR | DTWAIN_DLG_SORTNAMES | DTWAIN_DLG_HIGHLIGHTFIRST;
        my $TwainSource = $DTWAIN_SelectSource2->Call(0,                  # NULL parent HWND
-                                                     "Select Source\0",  # ANSI title
+                                                     0,             # ANSI title
                                                       0, 0,               # x, y (ignored when centering)
                                                       $flags);
        if ( $TwainSource != 0 )

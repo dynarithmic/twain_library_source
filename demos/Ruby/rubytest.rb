@@ -63,7 +63,7 @@ if __FILE__ == $0
   dtwain_dll.DTWAIN_EnableMsgNotify.call(1)
 
   # Select a TWAIN source
-  twainSource = dtwain_dll.DTWAIN_SelectSource2A.call(nil, "Test From Ruby", 0, 0,
+  twainSource = dtwain_dll.DTWAIN_SelectSource2A.call(nil, nil, 0, 0,
                                                       DTWAINAPI::DTWAIN_DLG_CENTER_SCREEN |
                                                       DTWAINAPI::DTWAIN_DLG_SORTNAMES |
                                                       DTWAINAPI::DTWAIN_DLG_HIGHLIGHTFIRST)

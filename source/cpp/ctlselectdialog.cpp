@@ -192,7 +192,8 @@ namespace dynarithmic
         selectStruct.getNameListFunc = opts.getNameListFunc;
         selectStruct.nItems = 0;
         selectStruct.pHandle = pHandle;
-        if ( opts.szTitle )
+        bool useDefaultTitle = opts.nOptions & DTWAIN_DLG_USEDEFAULTTITLE;
+        if ( !useDefaultTitle && opts.szTitle )
             selectStruct.CS.sTitle = opts.szTitle;
         else
         {
