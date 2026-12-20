@@ -620,7 +620,7 @@ bool CTL_ITwainSource::PixelTypesRetrieved() const
 CTL_StringType CTL_ITwainSource::GetCurrentImageFileName()// const
 {
     // Get the current page number
-    int nCurImage = GetPendingImageNum() - GetBlankPageCount();
+    int nCurImage = GetPendingFileNum();
     nCurImage = std::max(nCurImage, 0);
 
     if ( GetCurrentJobControl() != TWJC_NONE &&

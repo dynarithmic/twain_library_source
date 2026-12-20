@@ -455,6 +455,8 @@ namespace dynarithmic
                     bPassMsg = true;
                 if (wParam == DTWAIN_TN_FILEPAGESAVEOK)
                     acquireFileStatus.SetFileSavePageCount(acquireFileStatus.GetFileSavePageCount() + 1);
+                if (wParam == DTWAIN_TN_FILESAVEOK)
+                    pSource->SetPendingFileNum(pSource->GetPendingFileNum() + 1);
                 DTWAIN_InvokeCallback(DTWAIN_CallbackMESSAGE, pHandle, reinterpret_cast<DTWAIN_SOURCE>(pSource), wParam, reinterpret_cast<LPARAM>(pSource));
             }
             break;
