@@ -52,7 +52,7 @@ wchar_t blankPageDiscardedText[100];
 wchar_t imagePageSaveErrorText[100];
 wchar_t imageFileSaveErrorText[100];
 wchar_t imageBarCodesErrorText[100];
-wchar_t sourceAcquiringErrorText[100];
+wchar_t sourceAcquiringErrorText[256];
 
 void SelectTheSource(int nWhich);
 void EnableSourceItems(BOOL bEnable);
@@ -1971,5 +1971,5 @@ void ReloadCustomStrings()
     DTWAIN_GetResourceStringW(DTWAIN_ERR_IMAGEPAGESAVE, imagePageSaveErrorText, 100);
     DTWAIN_GetResourceStringW(DTWAIN_ERR_IMAGEFILESAVE, imageFileSaveErrorText, 100);
     DTWAIN_GetResourceStringW(DTWAIN_ERR_NOBARCODESFOUND, imageBarCodesErrorText, 100);
-    DTWAIN_GetResourceStringW(DTWAIN_ERR_SOURCE_ACQUIRING, sourceAcquiringErrorText, 100);
+    DTWAIN_GetResourceStringW(DTWAIN_ERR_SOURCE_ACQUIRING, sourceAcquiringErrorText, 256);
 }
