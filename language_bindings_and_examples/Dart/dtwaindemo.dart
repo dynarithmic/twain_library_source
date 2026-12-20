@@ -19,7 +19,7 @@ void main() {
 
     final source = dtwain.selectSource2(
       nullptr,
-      'This is a test',
+      null,
       0,
       0,
       DTWAIN_DLG_CENTER_CURRENT_MONITOR  | DTWAIN_DLG_SORTNAMES |
@@ -91,8 +91,8 @@ void main() {
         );
         final notificationName = length > 0
             ? notificationBuffer.toDartString()
-            : 'DTWAIN internal notification';
-        print('$notificationName ($wParam)');
+            : 'Internal DTWAIN notification ($wParam)';
+        print('Notification=$notificationName, lParam=$lParam');
       } finally {
         calloc.free(notificationBuffer);
       }

@@ -521,7 +521,7 @@ namespace dynarithmic
                 dtwain_transfer_type = DTWAIN_USESOURCEMODE;
             dtwain_transfer_type |= static_cast<LONG>(ftOptions.get_transfer_flags());
 
-            const auto file_type = ftOptions.get_type();
+            auto file_type = ftOptions.get_type();
             if (!file_type_info::is_universal_support(file_type))
             {
                 // Test for file transfer support
@@ -552,6 +552,11 @@ namespace dynarithmic
             {
                 if ( !API_INSTANCE DTWAIN_IsFileXferSupported(m_theSource, file_type) )
                     return { API_INSTANCE DTWAIN_GetLastError(), {} };
+            }
+            else
+            if ( ftOptions.can_multipage() )
+            {
+                file_type = static_cast<uint16_t>(ftOptions.get_multipage_type());
             }
             if (file_type_info::is_multipage_type(file_type))
             {
