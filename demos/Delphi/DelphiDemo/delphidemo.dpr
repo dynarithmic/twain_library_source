@@ -131,7 +131,7 @@ begin
       try
         InitializeConsole;
         SelectedSource := DTWAIN_SelectSource2(0,
-                           DTWAIN_TCHARPTR(DTWAIN_TSTRING('Select Source')), 0, 0,
+                           nil, 0, 0,
                            DTWAIN_DLG_CENTER_CURRENT_MONITOR Or
                            DTWAIN_DLG_SORTNAMES Or DTWAIN_DLG_HIGHLIGHTFIRST);
         if SelectedSource <> 0 then

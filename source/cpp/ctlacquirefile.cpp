@@ -186,7 +186,7 @@ extern "C"
         fOps.fileList = arrayToUse;
         fOps.fileName = nullptr;
         fOps.fileType = lFileType;
-
+        pSource->SetPendingFileNum(0);
         bool bRetval2 = AcquireHelper(pHandle, pSource, ACQUIREFILE, 
                                       false, 0, false, nullptr, PixelType, lMaxPages, bShowUI, &fOps, pStatus).second;
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((pStatus))

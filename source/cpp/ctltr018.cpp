@@ -514,7 +514,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                     {
                         // We can't get here if the file copy did not work, so assume success
                         CTL_TwainAppMgr::SendTwainMsgToWindow(pSession, nullptr, DTWAIN_TN_FILESAVEOK,
-                                                              pSource->GetAcquireNum());
+                                                              reinterpret_cast<LPARAM>(pSource));
                     }
                 }
                 break;
