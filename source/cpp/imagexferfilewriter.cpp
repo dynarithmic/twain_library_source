@@ -131,7 +131,8 @@ int ImageXferFileWriter::CopyDibToFile(CTL_TwainDibPtr pCurDib,
                 {
                     if ( !MultipageOption || MultipageOption == DIB_MULTI_FIRST )
                         acquireFileStatus.SetLastAcquiredFileName( strTempFile );
-                    CTL_TwainAppMgr::SendTwainMsgToWindow(m_pSession, nullptr, DTWAIN_TN_FILESAVEOK, reinterpret_cast<LPARAM>(m_pSource));
+                    CTL_TwainAppMgr::SendTwainMsgToWindow(m_pSession, nullptr, DTWAIN_TN_FILESAVEOK, 
+                                                          reinterpret_cast<LPARAM>(m_pSource));
                     return 0;
                 }
             }
@@ -204,6 +205,11 @@ int ImageXferFileWriter::CopyDibToFileEx(CTL_TwainDibPtr pCurDib,
             CTL_TwainAppMgr::SendTwainMsgToWindow(m_pSession,
                                                   nullptr, DTWAIN_TN_FILEPAGESAVEOK,
                                                   reinterpret_cast<LPARAM>(m_pSource));
+            if ( !MultipageOption )
+            {
+                CTL_TwainAppMgr::SendTwainMsgToWindow(m_pSession, nullptr, DTWAIN_TN_FILESAVEOK,
+                                                      reinterpret_cast<LPARAM>(m_pSource));
+            }
         }
         return retval;
     }
@@ -283,7 +289,7 @@ LONG ImageXferFileWriter::MergeDuplexFiles() const
 //    int nHandle;
     auto& acquireFileStatus = m_pSource->GetAcquireFileStatusRef();
     int MultiPageOption = DIB_MULTI_FIRST;
-    auto strTempFile = acquireFileStatus.GetAcquireFileName();
+    auto strTempFile = m_pSource->GetCurrentImageFileName();
     acquireFileStatus.SetActualFileName(strTempFile);
     CTL_TwainAppMgr::SendTwainMsgToWindow(m_pSource->GetTwainSession(), nullptr, DTWAIN_TN_FILENAMECHANGING, reinterpret_cast<LPARAM>(m_pSource));
     auto strTempFileNew = acquireFileStatus.GetActualFileName();
