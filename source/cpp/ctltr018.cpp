@@ -853,6 +853,7 @@ std::pair<bool, bool> CTL_ImageXferTriplet::AbortTransfer(AbortTraits abortTrait
                 // there was no user interface chosen or if we need to force the UI to be closed
                 bool keepProcessingSinglePage = bProcessSinglePage && (ptrPending->Count > 0);
                 bool forceClose = pSource->IsUseAutocloseUI() && (ptrPending->Count == 0);
+                bool isMultiPageType = IsFileTypeMultiPage(acquireFileStatus.GetAcquireFileFormat());
 
                 // If there are no more images pending for single page image types, and
                 // the device is not showing the user-interface, and there are no pages in 
@@ -867,14 +868,12 @@ std::pair<bool, bool> CTL_ImageXferTriplet::AbortTransfer(AbortTraits abortTrait
                         // Check if we've acquired any pages successfully
                         if ( pSource->GetPendingImageNum() + 1 - pSource->GetBlankPageCount() > 0)
                         {
-                            if ( pSource->IsMultiPageModeSaveAtEnd() &&
-                                 !IsFileTypeMultiPage( acquireFileStatus.GetAcquireFileFormat()))
+                            if ( pSource->IsMultiPageModeSaveAtEnd() && !isMultiPageType)
                             {
                                 pSource->ProcessMultipageFile();
                             }
                             else
-                            if ( (!pSource->IsMultiPageModeContinuous()) ||
-                                 (pSource->IsMultiPageModeContinuous() && !IsFileTypeMultiPage(acquireFileStatus.GetAcquireFileFormat())))
+                            if ( (!pSource->IsMultiPageModeContinuous()) || (pSource->IsMultiPageModeContinuous() && !isMultiPageType))
                             {
                                 if ( !pSource->GetTransferDone())
                                 {
@@ -884,16 +883,13 @@ std::pair<bool, bool> CTL_ImageXferTriplet::AbortTransfer(AbortTraits abortTrait
                                 }
                                 else
                                 {
+                                    if (isMultiPageType)
+                                    {
                                     const int notification = (errFile == 0?DTWAIN_TN_FILESAVEOK:DTWAIN_TN_CLOSEDIBFAILED);
                                     if ( FileWriter.CloseMultiPageDibFile() == 0 )
-                                        CTL_TwainAppMgr::SendTwainMsgToWindow(pSession,
-                                                                              nullptr, notification,
-                                                                              reinterpret_cast<LPARAM>(pSource));
+                                            CTL_TwainAppMgr::SendTwainMsgToWindow(pSession,nullptr, notification,reinterpret_cast<LPARAM>(pSource));
                                   else
-                                  {
-                                    CTL_TwainAppMgr::SendTwainMsgToWindow(pSession,
-                                                                          nullptr, DTWAIN_TN_FILESAVEERROR,
-                                                                          reinterpret_cast<LPARAM>(pSource));
+                                            CTL_TwainAppMgr::SendTwainMsgToWindow(pSession,nullptr, DTWAIN_TN_FILESAVEERROR,reinterpret_cast<LPARAM>(pSource));
                                   }
                               }
                             }

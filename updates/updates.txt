@@ -8,8 +8,13 @@ Overview:
 - Improved Source Selection Dialog Appearance
 - Updated Delphi language bindings to handle dynamic loading of DTWAIN DLL's.
 - Miscellaneous additions and bug fixes:
-  - DTWAIN_SetDSMSearchOrder() and DTWAIN_SetDSMSearchOrderEx() directory adjustments
-  - DTWDEMO32U and DTWDEMO64U demo programs displays additional language-specific text
+  - DTWAIN_SetMultipageScanMode() save to image files has been corrected.
+  - Specifying multiple file names when calling DTWAIN_AcquireFile() and DTWAIN_AcquireFileEx() has
+    been corrected.
+  - The DTWAIN_TN_FILESAVEOK notification was being sent with an incorrect lParam value when acquiring
+    a file using the Source's internal file support.
+  - DTWAIN_SetDSMSearchOrder() and DTWAIN_SetDSMSearchOrderEx() directory adjustments.
+  - DTWDEMO32U and DTWDEMO64U demo programs displays additional language-specific text.
 
 ------------------------------------------------------------------------------------------------------------- 
 ------------------------------------------------------------------------------------------------------------- 
@@ -138,6 +143,22 @@ Details:
 ------------------------------------------------------------------------------------------------------------- 
 
 - Miscellaneous additions and bug fixes:
+
+  - DTWAIN_SetMultipageScanMode() save to image files has been corrected.  Previously, there were
+    scenarios where the DTWAIN_SetMultipageScanMode() would not save the images produced when
+    saving to a multipage image file.  This has been corrected.
+
+  - Specifying multiple file names when calling DTWAIN_AcquireFile() and DTWAIN_AcquireFileEx()
+    and acquiring to multipage image files would in some situations not produce correctly-named
+    image files.  This has been corrected.
+
+    Note:  For the above two bug fixes, the workaround is to handle the DTWAIN_TN_FILENAMECHANGING
+    notification, and call DTWAIN_SetSaveFileName() with the name of the image file to save.
+
+  - The DTWAIN_TN_FILESAVEOK notification was being sent with an incorrect lParam value when acquiring
+    a file using the Source's internal file support (i.e. using the mode DTWAIN_USESOURCEMODE flag when calling 
+    DTWAIN_AcquireFile() or DTWAIN_AcquireFileEx()).  This has been corrected by having the lParam
+    set to the Source handle (the DTWAIN_SOURCE acquiring the image).
 
   - DTWAIN_SetDSMSearchOrder() and DTWAIN_SetDSMSearchOrderEx() directory adjustments.
       - If a directory is specified with a missing ending backslash, these functions will correctly add the missing backslash
