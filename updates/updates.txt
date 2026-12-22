@@ -191,8 +191,9 @@ Details:
     and acquiring to multipage image files would in some situations not produce correctly-named
     image files.  This has been corrected.
 
-    Note:  For the above two bug fixes, the workaround is to handle the DTWAIN_TN_FILENAMECHANGING
-    notification, and call DTWAIN_SetSaveFileName() with the name of the image file to save.
+    Note:  For the above two bug fixes, the workaround prior to version 5.10.2 is to handle the 
+	DTWAIN_TN_FILENAMECHANGING notification, and call DTWAIN_SetSaveFileName() with the name of the 
+	image file to save.  
 
   - The DTWAIN_TN_FILESAVEOK notification was being sent with an incorrect lParam value when acquiring
     a file using the Source's internal file support (i.e. using the mode DTWAIN_USESOURCEMODE flag when calling 
