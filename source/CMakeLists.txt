@@ -653,6 +653,7 @@ set(MAIN_HEADERS
 )
 
 set(MAIN_INL
+  ${PROJECT_SOURCE_DIR}/inl/dtwain_callback.inl
   ${PROJECT_SOURCE_DIR}/inl/windows_info.inl
   ${PROJECT_SOURCE_DIR}/inl/winget_twain.inl
   ${PROJECT_SOURCE_DIR}/inl/winlibraryloader_impl.inl

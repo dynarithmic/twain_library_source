@@ -885,13 +885,13 @@ std::pair<bool, bool> CTL_ImageXferTriplet::AbortTransfer(AbortTraits abortTrait
                                 {
                                     if (isMultiPageType)
                                     {
-                                    const int notification = (errFile == 0?DTWAIN_TN_FILESAVEOK:DTWAIN_TN_CLOSEDIBFAILED);
-                                    if ( FileWriter.CloseMultiPageDibFile() == 0 )
+                                        const int notification = (errFile == 0 ? DTWAIN_TN_FILESAVEOK : DTWAIN_TN_CLOSEDIBFAILED);
+                                        if (FileWriter.CloseMultiPageDibFile() == 0)
                                             CTL_TwainAppMgr::SendTwainMsgToWindow(pSession,nullptr, notification,reinterpret_cast<LPARAM>(pSource));
-                                  else
+                                        else
                                             CTL_TwainAppMgr::SendTwainMsgToWindow(pSession,nullptr, DTWAIN_TN_FILESAVEERROR,reinterpret_cast<LPARAM>(pSource));
-                                  }
-                              }
+                                    }
+                                }
                             }
                         }
                     }

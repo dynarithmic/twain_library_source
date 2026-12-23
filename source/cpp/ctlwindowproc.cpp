@@ -26,74 +26,18 @@
 #include "ctltwainlogging.h"
 #include "windowsinit_impl.h"
 #include "ctltwaindllhandle.h"
+#include "dtwain_callback.inl"
 
 using namespace dynarithmic;
-
-#define CALLBACK32_EXISTS(pHandle) ((pHandle)->m_pCallbackFn != 0)
-#define CALLBACK64_EXISTS(pHandle) ((pHandle)->m_pCallbackFn64 != 0)
-#define CALLBACK_EXISTS(pHandle) (CALLBACK32_EXISTS(pHandle) || CALLBACK64_EXISTS(pHandle))
 
 /////////////////////////////////////////////////////////////////////////
 
 namespace
 {
-    template <typename CallbackType, typename UserType>
-    struct CallbackInfo
-    {
-        CallbackType Fn;
-        UserType UserData;
-        LRESULT retvalue;
-        CallbackInfo(CallbackType theFn=NULL, UserType theUserData=0) :
-        Fn(theFn), UserData(theUserData), retvalue(1)
-        {}
-    };
-
     int SetNotification(bool& notification, DTWAIN_BOOL bSet)
     {
         notification = (bSet ? true : false);
         return DTWAIN_NO_ERROR;
-    }
-
-    template <typename CallbackType, typename UserType>
-    LRESULT CallOneCallback(CallbackType Fn, WPARAM wParam, LPARAM lParam, UserType UserData)
-    {
-        return (*Fn)(wParam, lParam, UserData);
-    }
-
-    template <typename CallbackType, typename UserType>
-    struct CallBatchProcessor
-    {
-        CallBatchProcessor(WPARAM wParam, LPARAM lParam) :thewparm(wParam), thelparm(lParam) {}
-
-        void operator() (CallbackInfo<CallbackType, UserType>& Info)
-        {
-            Info.retvalue = CallOneCallback(Info.Fn, thewparm, thelparm, Info.UserData);
-        }
-
-    private:
-        WPARAM thewparm;
-        LPARAM thelparm;
-    };
-
-    template <typename CallbackType, typename UserType>
-    LRESULT ExecuteCallback(CallbackType Fn, HWND hWnd, UINT uMsg,
-                            WPARAM wParam, LPARAM lParam, UserType uType)
-    {
-        LRESULT lResult = -1;
-        try
-        {
-            LogDTWAINMessage(hWnd, uMsg, wParam, lParam, true);
-            lResult = CallOneCallback(Fn, wParam, lParam, uType);
-        }
-        catch (...)
-        {
-            if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
-            {
-                const std::string sError = "In ExecuteCallback: Exception encountered when logging using callback...";
-                LogWriterUtils::WriteLogInfoIndentedA(sError);
-            }
-        }
-        return lResult;
     }
 
     LRESULT ExecuteDTWAINCallbacks(const CTL_TwainDLLHandle* pHandle, HWND hWnd, UINT uMsg,
@@ -574,6 +518,8 @@ namespace dynarithmic
             case DTWAIN_TN_QUERYUPDATEDIBRESAMPLED:
             case DTWAIN_TN_PENDINGXFERSRETRIEVED:
             case DTWAIN_TN_STRIPALIGNMENTFAILURE:
+            case DTWAIN_TN_DEVICEEVENT:
+            case DTWAIN_TN_DEVICEEVENTFAILED:
             {
                 auto pSource = reinterpret_cast<CTL_ITwainSource*>(lParam);
                 if (pHandle->m_hNotifyWnd || CALLBACK_EXISTS(pHandle))
