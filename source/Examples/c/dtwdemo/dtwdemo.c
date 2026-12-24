@@ -657,26 +657,11 @@ void SelectTheSource(int nWhich)
 {
     DTWAIN_SOURCE tempSource=NULL;
     LONG customSelectionRetCode = 0;
-    if ( g_CurrentSource )
-    {
-        int nReturn = MessageBoxW(g_hWnd, L"For this demo, only one Source can be opened.\r\n"
-                                          L"Close current Source?", infoText, MB_YESNO);
-        if (nReturn == IDYES)
-        {
-            DTWAIN_CloseSource(g_CurrentSource);
-            g_CurrentSource = NULL;
-            SetCaptionToSourceName();
-            EnableSourceItems(FALSE);
-        }
-        else
-            return;
-    }
-
     EnableSelectSourceItems(FALSE);
     switch (nWhich)
     {
         case IDM_SELECT_SOURCE:
-            tempSource = DTWAIN_SelectSource2(NULL, NULL,0,0, 
+            tempSource = DTWAIN_SelectSource2(g_hWnd, NULL,0,0, 
                 DTWAIN_DLG_CENTER_CURRENT_MONITOR | DTWAIN_DLG_SORTNAMES 
                 | DTWAIN_DLG_TOPMOSTWINDOW | DTWAIN_DLG_HIGHLIGHTFIRST);
         break;
