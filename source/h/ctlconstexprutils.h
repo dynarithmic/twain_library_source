@@ -327,20 +327,21 @@ namespace dynarithmic
 
     constexpr CTL_TwainFileFormatEnum GetMultiPageType(CTL_TwainFileFormatEnum FileType)
     {
-        constexpr std::array<std::pair<CTL_TwainFileFormatEnum, CTL_TwainFileFormatEnum>, 24> pageMap =
+        constexpr std::array<std::pair<CTL_TwainFileFormatEnum, CTL_TwainFileFormatEnum>, 25> pageMap =
         { {
+            { TWAINFileFormat_TIFFNONE,        TWAINFileFormat_TIFFNONEMULTI },
             { TWAINFileFormat_TIFFGROUP3,      TWAINFileFormat_TIFFGROUP3MULTI },
             { TWAINFileFormat_TIFFGROUP4,      TWAINFileFormat_TIFFGROUP4MULTI },
-            { TWAINFileFormat_TIFFCCITTRLE,    TWAINFileFormat_TIFFCCITTRLEMULTI },
-            { TWAINFileFormat_TIFFCCITTRLEW,   TWAINFileFormat_TIFFCCITTRLEWMULTI },
             { TWAINFileFormat_TIFFJPEG,        TWAINFileFormat_TIFFJPEGMULTI },
+            { TWAINFileFormat_TIFFLZW,         TWAINFileFormat_TIFFLZWMULTI },
             { TWAINFileFormat_TIFFPACKBITS,    TWAINFileFormat_TIFFPACKBITSMULTI },
             { TWAINFileFormat_TIFFDEFLATE,     TWAINFileFormat_TIFFDEFLATEMULTI },
+            { TWAINFileFormat_TIFFCCITTRLE,    TWAINFileFormat_TIFFCCITTRLEMULTI },
+            { TWAINFileFormat_TIFFCCITTRLEW,   TWAINFileFormat_TIFFCCITTRLEWMULTI },
             { TWAINFileFormat_PDF,             TWAINFileFormat_PDFMULTI },
             { TWAINFileFormat_POSTSCRIPT1,     TWAINFileFormat_POSTSCRIPT1MULTI },
             { TWAINFileFormat_POSTSCRIPT2,     TWAINFileFormat_POSTSCRIPT2MULTI },
             { TWAINFileFormat_POSTSCRIPT3,     TWAINFileFormat_POSTSCRIPT3MULTI },
-            { TWAINFileFormat_TIFFLZW,         TWAINFileFormat_TIFFLZWMULTI },
             { TWAINFileFormat_BIGTIFFLZW,      TWAINFileFormat_BIGTIFFLZWMULTI },
             { TWAINFileFormat_BIGTIFFNONE,     TWAINFileFormat_BIGTIFFNONEMULTI },
             { TWAINFileFormat_BIGTIFFPACKBITS, TWAINFileFormat_BIGTIFFPACKBITSMULTI },
