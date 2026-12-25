@@ -433,7 +433,7 @@ Details:
 
   To re-enable GetMessage() loop detection, this can be done either: 
 
-     a) programatically with the existing API function DTWAIN_EnableGetMessageLoopDetection(TRUE). 
+     a) programatically with the existing API function DTWAIN_EnablePeekMessageLoop(FALSE). 
 
      or
 
@@ -2311,4 +2311,3 @@ For functions that already have an Ex() at the end of the function name, an Ex2(
 - Update LibPNG to version 1.6.37
 - Now requires application to call DTWAIN_UseMultipleThreads if one DTWAIN session will be used across multiple threads.
 - Speed up processing DTWAIN functions when using DTWAIN in a single thread.
-
