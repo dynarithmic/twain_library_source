@@ -1329,6 +1329,7 @@ set(TEXT_RESOURCE_FILES
   ${PROJECT_SOURCE_DIR}/text_resources/twainresourcestrings_cantonese.txt
   ${PROJECT_SOURCE_DIR}/text_resources/twainresourcestrings_dutch.txt
   ${PROJECT_SOURCE_DIR}/text_resources/twainresourcestrings_english.txt
+  ${PROJECT_SOURCE_DIR}/text_resources/twainresourcestrings_english_uk.txt
   ${PROJECT_SOURCE_DIR}/text_resources/twainresourcestrings_french.txt
   ${PROJECT_SOURCE_DIR}/text_resources/twainresourcestrings_german.txt
   ${PROJECT_SOURCE_DIR}/text_resources/twainresourcestrings_greek.txt
