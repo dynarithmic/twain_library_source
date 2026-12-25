@@ -237,28 +237,33 @@ namespace
 {
     struct ContinueLoopTraitsPeek
     {
-        static bool ContinueLoop(MSG* msg)
+        static bool ContinueLoop(MSG* msg, bool& hasMessage)
         {
-            PeekMessage(msg, nullptr, 0, 0, PM_REMOVE);
+            hasMessage = PeekMessage(msg, nullptr, 0, 0, PM_REMOVE) != FALSE;
             return true;
         }
     };
 
     struct ContinueLoopTraitsGet
     {
-        static bool ContinueLoop(MSG* msg)
+        static bool ContinueLoop(MSG* msg, bool& hasMessage)
         {
-            auto bRet = GetMessage(msg, nullptr, 0, 0);
-            return bRet != 0 && bRet != -1;
+            const auto bRet = GetMessage(msg, nullptr, 0, 0);
+            hasMessage = bRet > 0;
+            return hasMessage;
         }
     };
 
     template <typename LoopTraits = ContinueLoopTraitsGet>
     struct ContinueLoopTraits
     {
-        static bool InvokeLoop(TwainMessageLoopImpl* pImpl, CTL_ITwainSource* pSource, bool isUIOnly)
+        static bool InvokeLoop(TwainMessageLoopImpl* pImpl,
+            CTL_ITwainSource* pSource,
+            bool isUIOnly)
         {
-            MSG msg;
+            MSG msg{};
+            bool hasMessage = false;
+
             auto& acquireRef = pImpl->GetAcquireNumRef();
             auto& sOpts = pImpl->GetAcquireOptions();
             bool bInitializeAcquisitionProcess = false;
@@ -275,9 +280,9 @@ namespace
             DWORD lastTwainProgressTick = GetTickCount();
 
             // Start the message loop.
-            while (LoopTraits::ContinueLoop(&msg))
+            while (LoopTraits::ContinueLoop(&msg, hasMessage))
             {
-                // If in UIOnly mode, set it up here
+                // If in UIOnly mode, set it up here.
                 if (isUIOnly && !bInitializeAcquisitionProcess)
                 {
                     LLSetupUIOnly(pSource);
@@ -285,53 +290,39 @@ namespace
                     lastTwainProgressTick = GetTickCount();
                 }
 
-                // If acquire has been terminated, break out of this loop
+                // If acquire has been terminated, break out
+                // of this loop.
                 if (pImpl->IsAcquireTerminated(pSource, isUIOnly))
                 {
                     if (isUIOnly)
                         pSource->SetUIOnly(false);
+
                     lastTwainProgressTick = GetTickCount();
                     break;
                 }
 
-                // If we haven't set up the TWAIN device for the acquisition,
-                // do it now.  The LLAcquireImage() will also eventually show
-                // the user-interface of the device, or acquire immediately if
-                // no user-interface is being used.
+                // Initialize the acquisition process.
                 if (!bInitializeAcquisitionProcess)
                 {
                     acquireRef = LLAcquireImage(sOpts);
                     bInitializeAcquisitionProcess = true;
                     lastTwainProgressTick = GetTickCount();
 
-                    // Didn't get an acquisition number, so something failed
                     if (acquireRef == -1L)
                         break;
                 }
 
-                // This will test for TWAIN messages, Data Source messages or application messages.
-                if (pImpl->CanEnterDispatch(&msg))
+                // Only process a successfully retrieved message.
+                if (hasMessage && pImpl->CanEnterDispatch(&msg))
                 {
                     TranslateMessage(&msg);
                     ::DispatchMessage(&msg);
                 }
 
-#if 0 // Note that this has not been implemented
-                // PeekMessage watchdog
-                if (LoopTraits::isPeekMsg)
-                {
-                    const DWORD timeoutMs = 3000;
-                    if (GetTickCount() - lastTwainProgressTick > timeoutMs)
-                    {
-                        // no progress for timeout, exit loop
-                        wd.triggered = true;
-                        break;
-                    }
-                }
-#endif
-                // Optional throttle to avoid CPU spin 
+                // Optional throttle to avoid CPU spin.
                 Sleep(1);
             }
+
             return wd.triggered;
         }
     };
