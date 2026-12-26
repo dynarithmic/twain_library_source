@@ -108,25 +108,45 @@ namespace dynarithmic
     {
         if (!pHandle)
             return;
-        auto& loggerRef = pHandle->m_LoggerCallbackInfo;
-        if (loggerRef.m_pLoggerCallbackA)
-            loggerRef.m_pLoggerCallbackA(sz, loggerRef.m_pLoggerCallback_UserDataA);
 
+        auto& loggerRef = pHandle->m_LoggerCallbackInfo;
+
+        // Determine whether a UTF-16 conversion is necessary.
+        const bool needsWideConversion = loggerRef.m_pLoggerCallbackW != nullptr
+        #ifdef _UNICODE
+            || loggerRef.m_pLoggerCallback != nullptr
+        #endif
+            ;
+
+        std::wstring wideMsg;
+
+        if (needsWideConversion)
+        {
+            auto [convertedMsg, converted] = stringconversion::Convert_UTF8_To_UTF16(sz);
+
+            if (converted)
+                wideMsg = std::move(convertedMsg);
+            else
+                wideMsg = L"<UTF-8 conversion failed>";
+        }
+
+        // Explicit narrow-string callback
+        if (loggerRef.m_pLoggerCallbackA)
+            loggerRef.m_pLoggerCallbackA(sz,loggerRef.m_pLoggerCallback_UserDataA);
+
+        // Generic callback
         if (loggerRef.m_pLoggerCallback)
+        {
         #ifdef _UNICODE
-            loggerRef.m_pLoggerCallback(stringconversion::Convert_Ansi_To_Native(sz).c_str(),
-                loggerRef.m_pLoggerCallback_UserData);
+            loggerRef.m_pLoggerCallback(wideMsg.c_str(),loggerRef.m_pLoggerCallback_UserData);
         #else
-            loggerRef.m_pLoggerCallback(sz, loggerRef.m_pLoggerCallback_UserData);
+            loggerRef.m_pLoggerCallback(sz,loggerRef.m_pLoggerCallback_UserData);
         #endif
+        }
+
+        // Explicit wide-string callback
         if (loggerRef.m_pLoggerCallbackW)
-        #ifdef _UNICODE
-            loggerRef.m_pLoggerCallbackW(stringconversion::Convert_Ansi_To_Native(sz).c_str(),
-                loggerRef.m_pLoggerCallback_UserDataW);
-        #else
-            loggerRef.m_pLoggerCallbackW(stringconversion::Convert_Native_To_Wide(sz).c_str(),
-                loggerRef.m_pLoggerCallback_UserDataW);
-        #endif
+            loggerRef.m_pLoggerCallbackW(wideMsg.c_str(),loggerRef.m_pLoggerCallback_UserDataW);
     }
 
     void WriteUserDefinedLogMsgW(CTL_TwainDLLHandle* pHandle, LPCWSTR sz)

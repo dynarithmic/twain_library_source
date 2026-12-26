@@ -89,8 +89,16 @@ namespace dynarithmic
 
     #ifdef _WIN32
     void DebugMonitor_Logger::trace(std::string_view msg)
-    { 
-        OutputDebugStringA(applyDecoration(msg).c_str());
+    {
+        const auto decoratedMsg = applyDecoration(msg);
+
+        const auto [wideMsg, converted] =
+            stringconversion::Convert_UTF8_To_UTF16(decoratedMsg);
+
+        if (converted)
+            OutputDebugStringW(wideMsg.c_str());
+        else
+            OutputDebugStringA(decoratedMsg.c_str());
     }
     #else
     void DebugMonitor_Logger::trace(std::string_view ) { generic_outstream(std::cout, applyDecoration()); }
@@ -200,11 +208,11 @@ namespace dynarithmic
 
 void Callback_Logger::trace(std::string_view msg)
 {
-    // We have to convert the string to native format, since the user-defined logger handles both wide and non-wide
-    // character strings
     if (UserDefinedLoggerExists(m_pHandle))
     {
-        auto fullMessage = getTime() + getThreadID() + msg.data();
+        auto fullMessage = getTime() + getThreadID();
+        fullMessage.append(msg);
+
         WriteUserDefinedLogMsgA(m_pHandle, fullMessage.c_str());
     }
 }
