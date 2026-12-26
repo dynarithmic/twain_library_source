@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -620,7 +620,7 @@ bool CTL_ITwainSource::PixelTypesRetrieved() const
 CTL_StringType CTL_ITwainSource::GetCurrentImageFileName()// const
 {
     // Get the current page number
-    int nCurImage = GetPendingImageNum() - GetBlankPageCount();
+    int nCurImage = GetPendingFileNum();
     nCurImage = std::max(nCurImage, 0);
 
     if ( GetCurrentJobControl() != TWJC_NONE &&

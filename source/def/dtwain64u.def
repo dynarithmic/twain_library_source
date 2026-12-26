@@ -1198,4 +1198,9 @@ DTWAIN_EnumOCREnginesEx                           @1194
 DTWAIN_IsOCRInterfaceInitialized                  @1195
 DTWAIN_EnableWindowMsgNotify                      @1196
 DTWAIN_IsWindowMsgNotifyEnabled                   @1197
-
+DTWAIN_UnloadCustomStringResources                @1198
+DTWAIN_UnloadCustomStringResourcesA               @1199
+DTWAIN_UnloadCustomStringResourcesW               @1200
+DTWAIN_SetTwainDialogFontEx                       @1201
+DTWAIN_SetTwainDialogFontExA                      @1202
+DTWAIN_SetTwainDialogFontExW                      @1203

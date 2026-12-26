@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -249,11 +249,10 @@ namespace dynarithmic
         long         GetMaxAcquireCount() const { return m_nAcquireCount; }
         void         SetMaxAcquireCount(int nAcquire) { m_nAcquireCount = nAcquire; }
         CTL_TwainAcquireEnum  GetAcquireType() const { return m_AcquireType; }
-        void         SetPendingImageNum(long nImageNum)
-        {
-            m_nImageNum = nImageNum;
-        }
+        void         SetPendingImageNum(long nImageNum) { m_nImageNum = nImageNum;}
+        void         SetPendingFileNum(long nFileNum) { m_nPendingFileNum = nFileNum; }
         long         GetPendingImageNum() const { return m_nImageNum; }
+        long         GetPendingFileNum() const { return m_nPendingFileNum; }
         void         SetPendingJobNum(int nJobNum)
         {
             m_nJobNum = nJobNum;
@@ -632,6 +631,7 @@ namespace dynarithmic
         bool            m_bDibAutoDelete;
         CTL_TwainAcquireEnum m_AcquireType;
         long            m_nImageNum;
+        long            m_nPendingFileNum;
         int             m_nCurDibPage;
         bool            m_bDeleteOnScan;
         bool            m_bUIOnAcquire;

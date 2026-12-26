@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -31,16 +31,15 @@
 #define DTWAINLANGRESOURCEFILE _T("twainresourcestrings_")
 #define DTWAINRESOURCEINFOFILE _T("twaininfo.txt")
 #define DTWAINLANGRESOURCENAMESFILE  _T("twainlanguage.txt")
-#define DTWAINCUSTOMRESOURCESFILE _T("twaincustomresources_")
 
 namespace dynarithmic
 {
     using CTL_ResourceRegistryMap = BASIC_MAPTYPE_<std::string, bool>;
 
-    bool LoadLanguageResourceA(const char* lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear);
-    bool LoadLanguageResourceA(const char* lpszName, bool bClear);
-    bool LoadLanguageResourceA(std::string_view lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear);
-    bool LoadLanguageResourceA(std::string_view lpszName, bool bClear);
+    std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear);
+    std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, bool bClear);
+    std::pair<bool, int> LoadLanguageResourceA(std::string_view lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear);
+    std::pair<bool, int> LoadLanguageResourceA(std::string_view lpszName, bool bClear);
     bool LoadLanguageResourceFromRC();
     size_t GetResourceStringA(UINT nResNumber, LPSTR buffer, LONG bufSize);
     size_t GetResourceStringW(UINT nResNumber, LPWSTR buffer, LONG bufSize);

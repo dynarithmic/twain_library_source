@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -745,7 +745,7 @@ namespace
 
                         // Get the filetype info
                         tempStrm.str("");
-                        static constexpr std::array<std::string_view, 30> fileTypes = {
+                        static constexpr std::array<std::string_view, 33> fileTypes = {
                                                                 "\"bmp (rle compression)\",",
                                                                 "\"bmp\",",
                                                                 "\"dcx\",",
@@ -761,6 +761,7 @@ namespace
                                                                 "\"png\",",
                                                                 "\"ps1 (Postscript 1)\",",
                                                                 "\"ps2 (Postscript 2)\",",
+                                                                "\"ps3 (Postscript 3)\",",
                                                                 "\"psd\",",
                                                                 "\"svg\",",
                                                                 "\"svgz\",",
@@ -773,6 +774,8 @@ namespace
                                                                 "\"tiff (lzw compression)\",",
                                                                 "\"tiff (no compression)\",",
                                                                 "\"tiff (packbits compression)\",",
+                                                                "\"tiff (ccitt rle compression)\",",
+                                                                "\"tiff (ccitt rlew compression)\",",
                                                                 "\"wbmp\",",
                                                                 "\"webp\",",
                                                                 "\"wmf\"" };

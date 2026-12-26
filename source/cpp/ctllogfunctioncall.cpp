@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -37,10 +37,17 @@ void ParamOutputter::LogType(std::string_view outStr, const wchar_t* ptr)
 {
     // ptr must be a pointer to a valid null terminated string, or nullptr.
     if (ptr)
-        strm << outStr << "=\"" <<
-        TruncateStringWithMore(stringconversion::Convert_WidePtr_To_Ansi(ptr), 256) <<
-        "\" (" << basicstringutils::PointerToString<std::string>(ptr) << ")" << std::dec;
+    {
+        const auto [utf8String, converted] =
+            stringconversion::Convert_UTF16_To_UTF8(
+                TruncateStringWithMore(ptr, 256));
+
+        strm << outStr << "=\""
+            << (converted ? utf8String : "<UTF-16 conversion failed>")
+            << "\" ("
+            << basicstringutils::PointerToString<std::string>(ptr)
+            << ")" << std::dec;
+    }
     else
         strm << outStr << "=(null)";
 }
-

@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -127,20 +127,13 @@ void CTL_TwainDLLHandle::RemoveAllPDFTextElements()
     guidMap.Clear();
 }
 
-void CTL_TwainDLLHandle::InitializeResourceRegistry()
-{
-    auto default_values = GetLangResourceNames();
-    m_ResourceRegistry.clear();
-    for (size_t i = 0; i < default_values.size(); ++i)
-        m_ResourceRegistry.insert({ default_values[i], filesys::exists(GetResourceFileNameA(default_values[i].c_str(), DTWAINLANGRESOURCEFILE)) });
-    }
-
 std::pair<CTL_ResourceRegistryMap::iterator, bool> CTL_TwainDLLHandle::AddResourceToRegistry(LPCSTR pLangDLL, bool bClear)
 {
+    bool fileExists = filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE));
     if (bClear)
     {
         m_ResourceRegistry.erase(pLangDLL);
-        return m_ResourceRegistry.insert({ pLangDLL, filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE)) });
+        return m_ResourceRegistry.insert({ pLangDLL, fileExists });
     }
     auto iter = m_ResourceRegistry.find(pLangDLL);
     if (iter != m_ResourceRegistry.end())
@@ -148,14 +141,19 @@ std::pair<CTL_ResourceRegistryMap::iterator, bool> CTL_TwainDLLHandle::AddResour
         if (!iter->second)
         {
 		    // Check if resource file exists
-            iter->second = filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE));
+            iter->second = fileExists;
         }
         return { iter, true };
     }
     // This is a new resource that may not have shown up in the "official" list of resources
-    return m_ResourceRegistry.insert({ pLangDLL, filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE)) });
+    return m_ResourceRegistry.insert({ pLangDLL, fileExists });
 }
 
+bool CTL_TwainDLLHandle::RemoveResourceFromRegistry(LPCSTR pLanguage)
+{
+    auto extract = m_ResourceRegistry.extract(pLanguage);
+    return true;
+}
 ////////////////////////////////////////////////////////////////////////////////////////
 std::unique_ptr<CSimpleIniA>   CTL_StaticData::s_iniInterface;
 std::mutex                  CTL_StaticData::s_mutexInitDestroy;
@@ -202,6 +200,7 @@ CTL_StaticDataStruct::CTL_StaticDataStruct() :
                 {INI_IMAGELIBRARY_KEY,           "ImageLibraries"},
                 {INI_JXLPATH_ITEM,               "LibJxlPath"  },
                 {INI_TRANSYMPATH_ITEM,           "TransymPath"},
+                {INI_RESOURCEPATH_ITEM,          "path"},
              } }, s_SavedSelectSourcePos{ std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::max() } {}
 
 std::pair<bool, std::string> CTL_StaticData::GetTwainNameFromConstantA(int lConstantType, TwainConstantType lTwainConstant)

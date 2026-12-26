@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -35,6 +35,7 @@ namespace dynarithmic
     // Truncate a string if it goes over maxLen, and replace truncated contents with
     // the text "More".
     std::string TruncateStringWithMore(std::string_view origString, size_t maxLen);
+    std::wstring TruncateStringWithMore(std::wstring_view origString, size_t maxLen);
 
     // Convert a string into a byte array
     std::vector<unsigned char> HexStringToByteArray(std::string_view hexString);

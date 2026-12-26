@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -312,25 +312,4 @@ void CTL_ProcessEventTriplet::DeviceEvent()
         pSource->SetDeviceEvent(DevTrip.GetDeviceEvent());
     }
     CTL_TwainAppMgr::SendTwainMsgToWindow(pSession, nullptr, message ,reinterpret_cast<LPARAM>(pSource));
-
-    const auto pHandle = pSource->GetDTWAINHandle();
-    // if there is a callback, call it now with the error notifications
-    if ( pHandle->m_pCallbackFn )
-    {
-        const UINT uMsg = CTL_StaticData::GetRegisteredMessage();
-        LogDTWAINMessage(nullptr, uMsg, message, 0, true);
-        #ifdef _WIN64
-            (*pHandle->m_pCallbackFn)(message, 0, reinterpret_cast<LONG_PTR>(pSource));
-        #else
-            (*pHandle->m_pCallbackFn)(message, 0, reinterpret_cast<LONG>(pSource));
-        #endif
-    }
-
-    // if there is a 64-bit callback, call it now with the error notifications
-    if ( pHandle->m_pCallbackFn64 )
-    {
-        const UINT uMsg = CTL_StaticData::GetRegisteredMessage();
-        LogDTWAINMessage(nullptr, uMsg, DTWAIN_TN_DEVICEEVENT, 0, true);
-        (*pHandle->m_pCallbackFn64)(DTWAIN_TN_DEVICEEVENT, 0, reinterpret_cast<LONG_PTR>(pSource));
-    }
 }

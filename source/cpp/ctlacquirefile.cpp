@@ -1,6 +1,6 @@
 /*
     This file is part of the Dynarithmic TWAIN Library (DTWAIN).
-    Copyright (c) 2002-2026 Dynarithmic Software.
+    Copyright (c) 2002-2027 Dynarithmic Software.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -186,7 +186,7 @@ extern "C"
         fOps.fileList = arrayToUse;
         fOps.fileName = nullptr;
         fOps.fileType = lFileType;
-
+        pSource->SetPendingFileNum(0);
         bool bRetval2 = AcquireHelper(pHandle, pSource, ACQUIREFILE, 
                                       false, 0, false, nullptr, PixelType, lMaxPages, bShowUI, &fOps, pStatus).second;
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((pStatus))
