@@ -37,10 +37,17 @@ void ParamOutputter::LogType(std::string_view outStr, const wchar_t* ptr)
 {
     // ptr must be a pointer to a valid null terminated string, or nullptr.
     if (ptr)
-        strm << outStr << "=\"" <<
-        TruncateStringWithMore(stringconversion::Convert_WidePtr_To_Ansi(ptr), 256) <<
-        "\" (" << basicstringutils::PointerToString<std::string>(ptr) << ")" << std::dec;
+    {
+        const auto [utf8String, converted] =
+            stringconversion::Convert_UTF16_To_UTF8(
+                TruncateStringWithMore(ptr, 256));
+
+        strm << outStr << "=\""
+            << (converted ? utf8String : "<UTF-16 conversion failed>")
+            << "\" ("
+            << basicstringutils::PointerToString<std::string>(ptr)
+            << ")" << std::dec;
+    }
     else
         strm << outStr << "=(null)";
 }
-

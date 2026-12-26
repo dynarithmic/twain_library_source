@@ -133,26 +133,65 @@ extern "C"
 
 namespace dynarithmic
 {
-    std::string TruncateStringWithMore(std::string_view origString, size_t maxLen)
+    std::wstring TruncateStringWithMore(std::wstring_view origString, size_t maxLen)
     {
         // Truncate if text is too long
         if (origString.size() > maxLen)
         {
-            // Get the "More" text
-            std::string MoreText = "...(" + GetResourceStringFromMap(IDS_LOGMSG_MORETEXT) + ")...";
-            std::string origStringS = origString.data();
+            // Get the localized "More" text
+            std::wstring MoreText =
+                L"...(" +
+                stringconversion::Convert_UTF8_To_UTF16(GetResourceStringFromMap(IDS_LOGMSG_MORETEXT)).first +
+                L")...";
 
-            // Get original string and resize it
-            std::string tempS = origStringS.substr(0, maxLen);
+            size_t truncateLen = maxLen;
+
+            // Avoid splitting a UTF-16 surrogate pair
+            if (truncateLen > 0)
+            {
+                const wchar_t ch = origString[truncateLen - 1];
+
+                if (ch >= 0xD800 && ch <= 0xDBFF)
+                    --truncateLen;
+            }
+
+            // Get the truncated string
+            std::wstring tempS(origString.substr(0, truncateLen));
 
             // Add the "More" text
             tempS += MoreText;
+
             if (tempS.size() < origString.size())
                 return tempS;
         }
 
         // Just return the original string
-        return origString.data();
+        return std::wstring(origString);
+    }
+
+    std::string TruncateStringWithMore(std::string_view origString, size_t maxLen)
+    {
+        // Truncate if text is too long
+        if (origString.size() > maxLen)
+        {
+            // Get the localized "More" text
+            std::string MoreText =
+                "...(" +
+                GetResourceStringFromMap(IDS_LOGMSG_MORETEXT) +
+                ")...";
+
+            // Get the truncated string
+            std::string tempS(origString.substr(0, maxLen));
+
+            // Add the "More" text
+            tempS += MoreText;
+
+            if (tempS.size() < origString.size())
+                return tempS;
+        }
+
+        // Just return the original string
+        return std::string(origString);
     }
 
     // convert a hex string to a byte array
