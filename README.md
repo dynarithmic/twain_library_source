@@ -8,6 +8,7 @@ The DTWAIN library is written in C++ (using language standard C++ 17) with a few
 # Table of Contents
 1. [Obtaining the latest development binaries](#obtain-dev-libraries)
 2. [Building DTWAIN from source](#rebuild-source)
+    * [Current C++ build environment used for official DTWAIN DLLs](#current-build-environment)
     * [Requirements](#rebuild-requirements)
     * [Disk space requirements](#rebuild-disk-space)
     * [Visual Studio requirements](#rebuild-vs-requirements)
@@ -48,6 +49,14 @@ The development binaries are built from the latest source code found in the [dev
 
 ----
 
+## <a name="current-build-environment"></a>Current C++ build environment used for official DTWAIN DLLs
+
+Starting with DTWAIN 5.10.2, the official DTWAIN DLLs are built using Microsoft Visual Studio 2022 (v143 platform toolset) with the C++17 language standard.
+
+For the time being, the DTWAIN source code will also continue to be built using Visual Studio 2019 (v142 platform toolset) to maintain and verify source-level compatibility.
+
+Visual Studio 2019 build compatibility may be discontinued in a future release. No specific date has been established for its discontinuation.
+
 ## <a name="rebuild-source"></a> Building the Dynarithmic TWAIN Library from Source
 
 Beginning with **DTWAIN 5.9.1**, rebuilding DTWAIN from source has transitioned from pre-generated Visual Studio solution files to a **CMake-based build system**.
@@ -69,7 +78,7 @@ Users who only consume the prebuilt DTWAIN binaries are unaffected.
 
 ## <a name="rebuild-requirements"></a> Requirements
 
-The first step in building DTWAIN from source is to either clone the Git repository (this requires an installation of [Git for Windows](https://git-scm.com/install/windows)):<br><br>
+The first step in building DTWAIN from source is to either clone the Git repository (this requires an installation of [Git for Windows](https://git-scm.com/install/windows)):<br>
 `git clone https://github.com/dynarithmic/twain_library_source.git`
 
 or 
@@ -84,7 +93,7 @@ After cloning the repository or obtaining the zip file(s) above, there are furth
 
 #### Required
 
-* Visual Studio 2019 or later (see below for the exact Visual Studio requirements)
+* Visual Studio 2019 or later, with a preference to Visual Studio 2022 or above (see below for the exact Visual Studio requirements)
 * [CMake 3.25 or later (including CMake 4.x)](https://cmake.org/download/).  
    *  Note: For Visual Studio 2026, CMake 4.2 or later is required.
 #### Optional
@@ -124,7 +133,7 @@ If Visual Studio is not already installed:
 Visual Studio Community (free):
 https://visualstudio.microsoft.com/vs/community/
 
-Install Visual Studio 2019 or later.
+Install Visual Studio 2019 or later (preference should be Visual Studio 2022 or above).
 
 During installation, ensure that the following workload is selected:
 
@@ -235,7 +244,7 @@ Running one (or more) of the batch files will build all the configurations of DT
 ### <a name="boost-library-configuration"></a> Boost Library Configuration
 When building the source code, you have an option of automatically downloading the Boost Library components, or use an existing Boost library installation.
 
-The default tested Boost version used by the CMake presets is `1.91.0`. 
+The default tested Boost version used by the CMake presets is `1.93.0`. 
 
 Advanced users may change `DTWAIN_BOOST_VERSION` in `CMakePresets.json`, provided the matching Boost binary package exists for their Visual Studio compiler.  For example:
 
