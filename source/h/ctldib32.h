@@ -50,7 +50,7 @@ namespace dynarithmic
             CTL_ImageIOHandler( CTL_TwainDib *pDib );
             virtual ~CTL_ImageIOHandler() = default;
             void    SetDib( CTL_TwainDib *pDib ) { m_pDib = pDib; }
-            virtual int WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pMultiDibStruct = nullptr) = 0;
+            virtual int WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pMultiDibStruct = nullptr) = 0;
             std::shared_ptr<DibMultiPageData> GetMultiDibData() const { return pMultiDibData; }
             void SetMultiDibData(std::shared_ptr<DibMultiPageData> pData) { pMultiDibData = std::move(pData);  }
             void SetMultiDibInfo(const DibMultiPageStruct &s);
@@ -65,7 +65,7 @@ namespace dynarithmic
             CTL_TwainDib* GetDib() const { return m_pDib; }
             static bool IsValidBitDepth(LONG FileType, LONG bitDepth);
             const std::string& GetCopyrightString() const { return m_sCopyright; }
-            int WriteBitmapImpl(LPCTSTR szFile, int nFormat, bool bOpenFile, int fh, DibMultiPageStruct* pMultiDibStruct = nullptr);
+            int WriteBitmapImpl(LPCWSTR szFile, int nFormat, bool bOpenFile, int fh, DibMultiPageStruct* pMultiDibStruct = nullptr);
 
         protected:
             void SetPageWriteStatus(int nFormat, int Stage);

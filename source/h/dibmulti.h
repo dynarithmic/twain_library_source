@@ -39,7 +39,7 @@ namespace dynarithmic
         int Stage = 0;
         int Page = 0;
         std::shared_ptr<DibMultiPageData> pUserData;
-        CTL_StringType strName;
+        std::wstring strName;
         DibMultiPageStruct() = default;
     };
 }

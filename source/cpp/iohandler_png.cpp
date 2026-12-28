@@ -29,7 +29,7 @@
 
 using namespace dynarithmic;
 
-int CTL_PngIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
+int CTL_PngIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
 {
     struct PngWriterRAII
     {
@@ -51,7 +51,7 @@ int CTL_PngIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFi
     LockedDibPage lockedPage(hDib);
     if (!lockedPage.IsValid())
         return DTWAIN_ERR_FILEWRITE;
-    std::wstring sFileName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring sFileName = szFile;
 
     PngSessionOptions sessionOptions;
 

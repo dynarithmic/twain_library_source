@@ -35,7 +35,7 @@ namespace dynarithmic
     class CTL_TwainDLLHandle;
     struct LoggingTraits
     {
-        CTL_StringType m_filename;
+        std::wstring m_filename;
         bool m_bAppend = false;
         bool m_bCreateDirectory = false;
         bool m_bSetConsoleHandler = false;
@@ -73,7 +73,7 @@ namespace dynarithmic
 
     class File_Logger final : public CBaseLogger
     {
-        std::string m_fileName;
+        std::wstring m_fileName;
         std::ofstream m_ostr;
         bool m_bFileCreated = false;
         int64_t m_autoSaveThreshold = -1;
@@ -83,10 +83,10 @@ namespace dynarithmic
             void checkAutoCount();
 
         public:
-            File_Logger(const LPCSTR filename, const LoggingTraits& fTraits);
+            File_Logger(const LPCWSTR filename, const LoggingTraits& fTraits);
             ~File_Logger() override;
             bool isFileCreated() const { return m_bFileCreated; }
-            std::string getFileName() const { return m_fileName; }
+            std::wstring getFileName() const { return m_fileName; }
             int64_t getAutoSaveThreshold() const { return m_autoSaveThreshold; }
             void setAutoSaveThreshold(int64_t count);
             void trace(std::string_view msg) override;
@@ -111,7 +111,7 @@ namespace dynarithmic
        ~CLogSystem() = default;
 
        /////////////////////////////////////////////////////////////////////////////
-       bool     InitFileLogging(LPCTSTR pOutputFilename, HINSTANCE hInst, const LoggingTraits& fTraits);
+       bool     InitFileLogging(LPCWSTR pOutputFilename, HINSTANCE hInst, const LoggingTraits& fTraits);
        bool     InitConsoleLogging(HINSTANCE hInst, const LoggingTraits& lTraits); // adds console.
        bool     InitDebugWindowLogging(HINSTANCE hInst); // adds win debug logging.
        bool     InitCallbackLogging(HINSTANCE hInst);
@@ -181,7 +181,7 @@ namespace dynarithmic
        bool WriteOnDemand(std::string_view fmt) const;
 
        private:
-           bool InitLogger(int loggerType, LPCTSTR pOutputFilename, HINSTANCE hInst, const LoggingTraits& fTraits = {});
+           bool InitLogger(int loggerType, LPCWSTR pOutputFilename, HINSTANCE hInst, const LoggingTraits& fTraits = {});
            static std::mutex s_logMutex;
     };
 }

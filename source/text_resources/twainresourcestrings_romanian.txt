@@ -242,6 +242,8 @@
 2107 Eroare de recunoaștere OCR
 2108 Unul sau mai multe motoare OCR au întâmpinat o eroare la oprire
 2109 Eșec la inițializarea motorului OCR
+2110 Nu s-a putut încărca motorul OCR
+2111 Nu s-a putut porni motorul OCR
 2500 Nu s-a putut deschide sursa TWAIN
 2501 Nu s-a putut închide sursa TWAIN
 2502 Informații invalide despre imagine în timpul achiziției

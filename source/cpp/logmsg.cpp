@@ -104,7 +104,7 @@ namespace dynarithmic
     void DebugMonitor_Logger::trace(std::string_view ) { generic_outstream(std::cout, applyDecoration()); }
     #endif
 
-    File_Logger::File_Logger(const LPCSTR filename, const LoggingTraits& fTraits)
+    File_Logger::File_Logger(const LPCWSTR filename, const LoggingTraits& fTraits)
     {
         if (fTraits.m_bCreateDirectory)
         {
@@ -149,9 +149,9 @@ namespace dynarithmic
 
                 if (m_ostr.fail()) 
                 {
-                    std::ostringstream strm;
-                    strm << "Error closing log file " << m_fileName;
-                    OutputDebugStringA(strm.str().c_str());
+                    std::wostringstream strm;
+                    strm << L"Error closing log file " << m_fileName;
+                    OutputDebugStringW(strm.str().c_str());
                 }
                 else
                     m_ostr.open(m_fileName, std::ios::app);
@@ -251,7 +251,7 @@ bool CLogSystem::SetLogSaveThreshold(int64_t lineCount)
     return false;
 }
 
-bool CLogSystem::InitLogger(int loggerType, LPCTSTR pOutputFilename, HINSTANCE hInst, const LoggingTraits& lTraits)
+bool CLogSystem::InitLogger(int loggerType, LPCWSTR pOutputFilename, HINSTANCE hInst, const LoggingTraits& lTraits)
 {
     bool loggerSet = false;
     GetModuleName(hInst);
@@ -270,7 +270,7 @@ bool CLogSystem::InitLogger(int loggerType, LPCTSTR pOutputFilename, HINSTANCE h
             break;
             case FILE_LOGGING:
             {
-                auto filelogging = std::make_shared<File_Logger>(stringconversion::Convert_NativePtr_To_Ansi(pOutputFilename).c_str(), lTraits);
+                auto filelogging = std::make_shared<File_Logger>(pOutputFilename, lTraits);
                 if (filelogging->isFileCreated())
                 {
                     app_logger_map[FILE_LOGGING] = filelogging;
@@ -333,7 +333,7 @@ bool  CLogSystem::InitCallbackLogging(HINSTANCE hInst)
     return true;
 }
 
-bool CLogSystem::InitFileLogging(LPCTSTR pOutputFilename, HINSTANCE hInst, const LoggingTraits& fTraits)
+bool CLogSystem::InitFileLogging(LPCWSTR pOutputFilename, HINSTANCE hInst, const LoggingTraits& fTraits)
 {
     bool bLogOpen = false;
     if (pOutputFilename)

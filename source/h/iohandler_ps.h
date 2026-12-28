@@ -30,7 +30,7 @@ namespace dynarithmic
     {
     public:
         CTL_PSIOHandler(CTL_TwainDib* pDib, int nFormat, const DTWAINImageInfoEx& ImageInfoEx);
-        int WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
+        int WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
         ~CTL_PSIOHandler() override = default;
 
     private:

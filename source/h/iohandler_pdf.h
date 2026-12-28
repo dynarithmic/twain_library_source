@@ -31,7 +31,7 @@ namespace dynarithmic
     {
         public:
             CTL_PDFIOHandler(CTL_TwainDib* pDib, int nFormat, const DTWAINImageInfoEx& ImageInfoEx);
-            int WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
+            int WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
             ~CTL_PDFIOHandler() override = default;
 
             void SetImageInfo(const DTWAINImageInfoEx& ImageInfo) override
@@ -40,7 +40,7 @@ namespace dynarithmic
             }
 
         private:
-            int GetOCRText(LPCTSTR szFileName, int pageType, std::string& sText);
+            int GetOCRText(LPCWSTR szFileName, int pageType, std::string& sText);
             static bool CheckValidConvertType(int fileType, int pageType);
             int m_nFormat;
             DTWAINImageInfoEx m_ImageInfoEx;

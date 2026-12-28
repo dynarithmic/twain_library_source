@@ -28,9 +28,9 @@ using namespace dynarithmic;
 
 namespace
 {
-    std::pair<bool, int> SaveBMPRLE(LPCTSTR szFile, HANDLE hDib)
+    std::pair<bool, int> SaveBMPRLE(LPCWSTR szFile, HANDLE hDib)
     {
-        std::wstring filename = stringconversion::Convert_NativePtr_To_Wide(szFile);
+        std::wstring filename = szFile;
         LockedDibPage lockedPage(hDib);
         if (!lockedPage.IsValid())
             return { false, DTWAIN_ERR_DIB };
@@ -54,7 +54,7 @@ namespace
     }
 }
 
-int CTL_BmpIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct*)
+int CTL_BmpIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct*)
 {
     HANDLE hDib = m_pDib->GetHandle();
 
@@ -71,7 +71,7 @@ int CTL_BmpIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFi
     {
         auto pBytes = static_cast<char *>(ImageMemoryHandler::GlobalLock(hHandleToWrite));
         DTWAINGlobalHandleUnlockFree_RAII raii(hHandleToWrite);
-        std::ofstream ofs(stringconversion::Convert_NativePtr_To_Ansi(szFile), std::ios::binary);
+        std::ofstream ofs(szFile, std::ios::binary);
         if (!ofs)
             return DTWAIN_ERR_FILEWRITE;
         auto nBytes = ImageMemoryHandler::GlobalSize(hHandleToWrite);

@@ -33,7 +33,7 @@ CTL_PSIOHandler::CTL_PSIOHandler(CTL_TwainDib* pDib, int /*nFormat*/, const DTWA
 {
 }
 
-int CTL_PSIOHandler::WriteBitmap(LPCTSTR szFile, bool bOpenFile, int /*fhFile*/, DibMultiPageStruct* pMultiPageStruct)
+int CTL_PSIOHandler::WriteBitmap(LPCWSTR szFile, bool bOpenFile, int /*fhFile*/, DibMultiPageStruct* pMultiPageStruct)
 {
     // Now add this to PDF page
     bool isFirstPage = (!pMultiPageStruct || pMultiPageStruct->Stage == 0 || pMultiPageStruct->Stage == DIB_MULTI_FIRST);
@@ -70,7 +70,7 @@ int CTL_PSIOHandler::WriteBitmap(LPCTSTR szFile, bool bOpenFile, int /*fhFile*/,
                 break;
         }
 
-        std::wstring fName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+        std::wstring fName = szFile;
 
         opts.creator = GetCopyrightString();
 

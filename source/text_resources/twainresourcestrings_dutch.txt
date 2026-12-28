@@ -242,6 +242,8 @@
 2107 OCR-herkenningsfout
 2108 Een of meer OCR-engines konden niet worden afgesloten
 2109 Initialisatie van de OCR-engine mislukt
+2110 Kan de OCR-engine niet laden
+2111 Kan de OCR-engine niet starten
 2500 Kan TWAIN-bron niet openen
 2501 Kan TWAIN-bron niet sluiten
 2502 Ongeldige afbeeldingsinformatie bij het verwerven van de afbeelding

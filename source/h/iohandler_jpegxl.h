@@ -49,7 +49,7 @@ namespace dynarithmic
             }
 
             bool IsJxlAvailable() const { return m_bJxlAvailable; }
-            int WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
+            int WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
             JxlLoadError GetJXLLoadError() const { return jxlError; }
 
         private:

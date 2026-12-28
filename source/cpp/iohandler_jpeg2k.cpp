@@ -68,7 +68,7 @@ CTL_Jpeg2KIOHandler::CTL_Jpeg2KIOHandler(CTL_TwainDib* pDib, const DTWAINImageIn
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-int CTL_Jpeg2KIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
+int CTL_Jpeg2KIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
 {
     HANDLE hDib = {};
     if (!m_pDib || !((hDib = m_pDib->GetHandle())))
@@ -81,7 +81,7 @@ int CTL_Jpeg2KIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*f
     opts.useJP2Container = false;   // J2K codestream
     opts.compressionRate = 16.0f;   // match FreeImage default
 
-    std::wstring fName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring fName = szFile;
 
     opts.text.copyright = GetCopyrightString();
 

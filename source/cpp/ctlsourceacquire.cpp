@@ -642,7 +642,7 @@ namespace dynarithmic
         if (opts.getActualAcquireType() == TWAINAcquireType_File)
         {
             auto& acquireFileStatus = pSource->GetAcquireFileStatusRef();
-            CTL_StringType strFile;
+            std::wstring strFile;
             int nFileType;
             LONG lFileFlags = opts.getFileFlags();
             const LONG lFileType = opts.getFileType();
@@ -678,7 +678,7 @@ namespace dynarithmic
 
             nFileType = lFileType;
 
-            if (bUseSourceMode || IsSupportedFileFormat(nFileType))
+            if (bUseSourceMode || IsSupportedFileFormatEx(nFileType))
             {
                 opts.setActualAcquireType(CTL_TwainAppMgr::GetCompatibleFileTransferType(pSource));
                 if (!bUseSourceMode)

@@ -35,8 +35,8 @@
 
 using namespace dynarithmic;
 
-CPDFImageHandler::CPDFImageHandler(CTL_StringType sFileName, DTWAINImageInfoEx ImageInfoEx) :
-        CDibInterface(), m_ImageInfoEx(std::move(ImageInfoEx)),
+CPDFImageHandler::CPDFImageHandler(std::wstring sFileName, DTWAINImageInfoEx ImageInfoEx) :
+    m_ImageInfoEx(std::move(ImageInfoEx)),
         m_sFileName(std::move(sFileName)),
         m_sAuthor("(None)"),
         m_sProducer("(None)"),
@@ -62,7 +62,7 @@ bool CPDFImageHandler::OpenOutputFile(LPCTSTR /*pFileName*/)
     return true;
 }
 
-int CPDFImageHandler::WriteGraphicFile(CTL_ImageIOHandler* ptrHandler, LPCTSTR path, HANDLE bitmap, void *pUserInfo)
+int CPDFImageHandler::WriteGraphicFile(CTL_ImageIOHandler* ptrHandler, LPCWSTR path, HANDLE bitmap, void *pUserInfo)
 {
     int retval = 0;
     std::shared_ptr<PDFINFO> pPDFInfo;

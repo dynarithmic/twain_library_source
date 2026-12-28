@@ -52,7 +52,7 @@ namespace
     }
 }
 
-int CTL_PsdIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
+int CTL_PsdIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
 {
     HANDLE hDib = m_pDib->GetHandle();
 
@@ -61,7 +61,7 @@ int CTL_PsdIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFi
 
     opts.comment = GetCopyrightString();
 
-    std::wstring fName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring fName = szFile;
 
     if (!WriteOneDibHandleToPsd(fName, opts, hDib))
         return DTWAIN_ERR_FILEWRITE;

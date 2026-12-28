@@ -29,7 +29,7 @@ namespace dynarithmic
     {
         public:
             CTL_JpegXRIOHandler(CTL_TwainDib* pDib, const DTWAINImageInfoEx& ImageInfoEx);
-            int WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
+            int WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
             ~CTL_JpegXRIOHandler() override = default;
 
         private:

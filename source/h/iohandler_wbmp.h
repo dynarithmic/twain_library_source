@@ -32,7 +32,7 @@ namespace dynarithmic
                 m_ImageInfoEx(ImageInfoEx)
             {
             }
-            int WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
+            int WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
 
         private:
             DTWAINImageInfoEx m_ImageInfoEx;

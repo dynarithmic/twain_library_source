@@ -398,6 +398,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
 
             // Use for native and native/file transfers
             auto& acquireFileStatus = pSource->GetAcquireFileStatusRef();
+            auto sFile = stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName());
             switch( pSource->GetAcquireType() )
             {
                 // Check if source acquire is file using native mode
@@ -482,12 +483,12 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
 
                     if ( lFlags & TWAINFileFlag_PROMPT )
                     {
-                        CTL_StringType strTempFile = PromptForFileName(pSource->GetDTWAINHandle(), acquireFileStatus.GetAcquireFileFormat());
+                        auto strTempFile = PromptForFileName(pSource->GetDTWAINHandle(), acquireFileStatus.GetAcquireFileFormat());
                         stringutils::TrimAll(strTempFile);
                         if ( strTempFile.empty())
                         {
                             SendFileAcquireError(pSource, pSession, DTWAIN_ERR_BAD_FILENAME, DTWAIN_TN_FILESAVECANCELLED,
-                                                 stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                                           sFile.c_str());
                             acquireFileStatus.SetLastAcquiredFileName({});
                         }
                         else
@@ -497,7 +498,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                             {
                                 // Error in copying the file
                                 SendFileAcquireError(pSource, pSession, DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR,
-                                                     stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                                                     stringconversion::Convert_Native_To_Ansi(sFile.c_str()));
                                 acquireFileStatus.SetLastAcquiredFileName({});
                             }
                             else
@@ -523,8 +524,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                     break;
             }
             if ( errfile != 0 )
-               SendFileAcquireError(pSource, pSession, errfile, DTWAIN_TN_FILESAVEERROR, 
-                                    stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+               SendFileAcquireError(pSource, pSession, errfile, DTWAIN_TN_FILESAVEERROR, sFile.c_str());
             break;
         }
 
@@ -1109,23 +1109,22 @@ int CTL_ImageXferTriplet::PromptAndSaveImage(size_t nImageNum)
             break;
     }
 
-    CTL_StringType strTempFile;
+    std::wstring strTempFile;
+    auto sFile = stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName());
     if ( nMultiStage == 0 || nMultiStage == DIB_MULTI_FIRST)
     {
         strTempFile = PromptForFileName(pSource->GetDTWAINHandle(), acquireFileStatus.GetAcquireFileFormat());
         if ( strTempFile.empty() )
         {
             SendFileAcquireError(pSource, pSession,
-                                 DTWAIN_ERR_BAD_FILENAME, DTWAIN_TN_FILESAVECANCELLED,
-                                 stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                DTWAIN_ERR_BAD_FILENAME, DTWAIN_TN_FILESAVECANCELLED, sFile.c_str()); 
             return 0;
         }
         const filesys::path p{ strTempFile };
         std::ofstream ofs(p.c_str());
         if ( !ofs )
         {
-            SendFileAcquireError(pSource, pSession, DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR,
-                                 stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+            SendFileAcquireError(pSource, pSession, DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR, sFile.c_str());
             return 0;
         }
         ofs.close();
@@ -1170,7 +1169,7 @@ int CTL_ImageXferTriplet::PromptAndSaveImage(size_t nImageNum)
             if (!CurDib)
             {
                 SendFileAcquireError(pSource, pSession, DTWAIN_ERR_INVALIDBMP, DTWAIN_TN_FILEPAGESAVEERROR,
-                                     stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                                     sFile.c_str());
                 return DTWAIN_ERR_INVALIDBMP;
             }
 
@@ -1190,14 +1189,11 @@ int CTL_ImageXferTriplet::PromptAndSaveImage(size_t nImageNum)
 
             if ( retval != 0)
             {
-                SendFileAcquireError(pSource, pSession, retval, DTWAIN_TN_INVALIDIMAGEFORMAT,
-                                     stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                SendFileAcquireError(pSource, pSession, retval, DTWAIN_TN_INVALIDIMAGEFORMAT,sFile.c_str());
                 if ( nMultiStage )
-                    SendFileAcquireError(pSource, pSession, retval, DTWAIN_TN_FILEPAGESAVEERROR,
-                                         stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                    SendFileAcquireError(pSource, pSession, retval, DTWAIN_TN_FILEPAGESAVEERROR,sFile.c_str());
                 else
-                    SendFileAcquireError(pSource, pSession, retval, DTWAIN_TN_FILESAVEERROR,
-                                         stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                    SendFileAcquireError(pSource, pSession, retval, DTWAIN_TN_FILESAVEERROR, sFile.c_str());
             }
             else
             {

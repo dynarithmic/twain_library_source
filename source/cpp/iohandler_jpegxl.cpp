@@ -51,7 +51,7 @@ void CTL_JPegXLIOHandler::InitializeJXLSupport()
     }
 }
 
-int CTL_JPegXLIOHandler::WriteBitmap(LPCTSTR szFile, bool, int, DibMultiPageStruct*) 
+int CTL_JPegXLIOHandler::WriteBitmap(LPCWSTR szFile, bool, int, DibMultiPageStruct*) 
 {
     if (!m_bJxlAvailable)
         return DTWAIN_ERR_JXL_NOTAVAILABLE;
@@ -66,7 +66,7 @@ int CTL_JPegXLIOHandler::WriteBitmap(LPCTSTR szFile, bool, int, DibMultiPageStru
     const auto page = JxlSessionWriter::MakePreparedJxlPage(locked.GetView());
     if (!page) 
         return DTWAIN_ERR_FILEWRITE;
-    const std::wstring filename = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    const std::wstring filename = szFile;
     JxlSessionWriter writer;
     if (m_ImageInfoEx.nJpegXLQuality < 100)
     {

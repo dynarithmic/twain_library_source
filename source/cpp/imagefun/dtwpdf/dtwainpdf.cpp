@@ -448,13 +448,13 @@ bool PdfDocument::WriteHeaderInfo()
 }
 
 
-bool PdfDocument::OpenNewPDFFile(CTL_StringType sFile)
+bool PdfDocument::OpenNewPDFFile(std::wstring sFile)
 {
     // Open the file here
     {
-        CTL_StringStreamType strm;
-        strm << _T("File name to be saved: ") << sFile;
-        LogWriterUtils::WriteLogInfo(strm.str());
+        std::wostringstream strm;
+        strm << L"File name to be saved: " << sFile;
+        LogWriterUtils::WriteLogInfoW(strm.str());
     }
 
     m_outFile.open(sFile, std::ios::binary|std::ios::out);

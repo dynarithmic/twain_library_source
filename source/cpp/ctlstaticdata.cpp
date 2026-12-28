@@ -33,7 +33,7 @@ namespace dynarithmic
         return static_data;
     }
 
-    CTL_StringType& CTL_StaticData::GetComponentPath(int nComponent)
+   std::wstring& CTL_StaticData::GetComponentPath(int nComponent)
     {
         return Get().s_mapComponentPaths[nComponent];
     }

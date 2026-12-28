@@ -85,7 +85,7 @@ namespace dynarithmic
 
         s += _T(DTWAIN_BUILD_LOGGINGNAME);
         s += _T(DTWAIN_VCRUNTIME_BUILDNAME);
-        s += _T(" ");
+        s += _T(' ');
         s += sBits;
 
         auto appName = CTL_StaticData::GetApplicationName();
@@ -94,12 +94,22 @@ namespace dynarithmic
         sOut += _T("Dynarithmic TWAIN Library, Version ");
         sOut += _T(DTWAIN_VERINFO_FILEVERSION);
         sOut += _T(' ') + s + _T('\n');
-        sOut += _T("Shared Library path : ") + GetDTWAINDLLPath();
+        #ifdef _UNICODE
+        std::wstring wResPath = CTL_StaticData::GetResourcePath();
+            sOut += L"Shared Library path : " + GetDTWAINDLLPath();
+        #else
+            const auto [wResPath, converted2] =
+                stringconversion::Convert_UTF16_To_UTF8(CTL_StaticData::GetResourcePath());
+            const auto [utf8Path, converted] =
+                stringconversion::Convert_UTF16_To_UTF8(GetDTWAINDLLPath());
+            sOut += "Shared Library path : ";
+            sOut += converted ? utf8Path : "<UTF-16 conversion failed>";
+        #endif
         if (!embeddedResource)
         {
             sOut += _T("\nUsing Resource file (twaininfo.txt) version: ");
             sOut += _T(DTWAIN_TEXTRESOURCE_FILEVERSION);
-            sOut += _T("\nResource file path: ") + CTL_StaticData::GetResourcePath();
+            sOut += _T("\nResource file path: ") + wResPath;
         }
         else
         {
@@ -208,7 +218,13 @@ extern "C"
     LONG DLLENTRY_DEF DTWAIN_GetLibraryPath(LPTSTR lpszVer, LONG nLength)
     {
         LOG_FUNC_ENTRY_PARAMS((lpszVer, nLength))
+    #ifdef _UNICODE
         const LONG RetVal = CopyInfoToCString(GetDTWAINDLLPath(), lpszVer, nLength);
+    #else
+        const auto [utf8Path, converted] =
+            stringconversion::Convert_UTF16_To_UTF8(GetDTWAINDLLPath());
+        const LONG RetVal = CopyInfoToCString(utf8Path, lpszVer, nLength);
+    #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszVer))
         LOG_FUNC_EXIT_NONAME_PARAMS(RetVal)
         CATCH_BLOCK(-1)

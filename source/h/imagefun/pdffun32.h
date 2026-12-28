@@ -41,7 +41,7 @@ namespace dynarithmic
     {
         public:
             static PdfDocumentPtr DTWLIB_PDFGetNewDocument();
-            static bool DTWLIB_PDFOpenNewFile(const PdfDocumentPtr& pDoc, LPCTSTR szFile);
+            static bool DTWLIB_PDFOpenNewFile(const PdfDocumentPtr& pDoc, LPCWSTR szFile);
             static void DTWLIB_PDFSetCompression(const PdfDocumentPtr& pDoc, bool bCompress);
             static void DTWLIB_PDFSetNameField(const PdfDocumentPtr& pDoc, int32_t nWhich, const char* szName);
             static bool DTWLIB_PDFStartCreation(const PdfDocumentPtr& pDoc, int majorv, int minorv);
@@ -94,12 +94,12 @@ namespace dynarithmic
             DTWAINImageInfoEx m_ImageInfoEx;
 
         public:
-            CPDFImageHandler(CTL_StringType sFileName, DTWAINImageInfoEx ImageInfoEx);
+            CPDFImageHandler(std::wstring sFileName, DTWAINImageInfoEx ImageInfoEx);
 
             LONG GetErrorCode() const { return m_nError; }
 
             // Virtual interface
-            int WriteGraphicFile(CTL_ImageIOHandler* ptrHandler, LPCTSTR path, HANDLE bitmap, void *pUserInfo= nullptr) override;
+            int WriteGraphicFile(CTL_ImageIOHandler* ptrHandler, LPCWSTR path, HANDLE bitmap, void *pUserInfo= nullptr) override;
             int WriteImage(CTL_ImageIOHandler* ptrHandler, BYTE *pImage2, UINT32 wid, UINT32 ht, UINT32 bpp, UINT32 cpal, RGBQUAD *pPal, void *pUserInfo= nullptr) override;
 
             void SetMultiPageStatus(DibMultiPageStruct *pStruct) override;
@@ -127,7 +127,7 @@ namespace dynarithmic
 
         private:
 
-            CTL_StringType m_sFileName;
+            std::wstring m_sFileName;
             std::string m_sAuthor;
             std::string m_sProducer;
             std::string m_sTitle;

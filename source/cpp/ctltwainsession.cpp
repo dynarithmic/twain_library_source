@@ -568,7 +568,7 @@ extern "C"
         HWND hWndMsg;
     #endif
 
-        const CTL_StringType szName = GetDTWAINExecutionPath(); // ::dll::symbol_location(DTWAIN_DLLNAME).wstring();
+        const auto szName = GetDTWAINExecutionPath(); 
 
         // See if we need to create a TWAIN application manager
         if ( !CTL_TwainAppMgr::GetInstance() )

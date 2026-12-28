@@ -22,6 +22,7 @@
 #include "ctltwainmanager.h"
 #include "ctlstringutilsx.h"
 #include "ctldtwainhandle.h"
+#include "errorcheck.h"
 
 #ifdef _MSC_VER
 #pragma warning (disable:4702)
@@ -36,7 +37,15 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((Source, fileName))
         auto [pHandle, pSource] = VerifyHandles(Source);
-        pSource->GetAcquireFileStatusRef().SetActualFileName(fileName);
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return !fileName; },
+            DTWAIN_ERR_INVALID_PARAM, false, FUNC_MACRO);
+        #ifdef _UNICODE
+            std::wstring sFileName = fileName;
+        #else
+            const auto [sFileName, converted] =
+                stringconversion::Convert_UTF8_To_UTF16(fileName);
+        #endif
+        pSource->GetAcquireFileStatusRef().SetActualFileName(sFileName);
         LOG_FUNC_EXIT_NONAME_PARAMS(true)
         CATCH_BLOCK_LOG_PARAMS(-1)
     }
@@ -45,7 +54,13 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((Source, fileName, nMaxLen))
         auto [pHandle, pSource] = VerifyHandles(Source);
-        const LONG nTotalBytes = CopyInfoToCString(pSource->GetAcquireFileStatusRef().GetActualFileName(), fileName, nMaxLen);
+        auto sFileName = pSource->GetAcquireFileStatusRef().GetActualFileName();
+        #ifdef _UNICODE
+            const LONG nTotalBytes = CopyInfoToCString(sFileName, fileName, nMaxLen);
+        #else
+            const auto [sFileNameA, converted] = stringconversion::Convert_UTF16_To_UTF8(sFileName);
+            const LONG nTotalBytes = CopyInfoToCString(sFileNameA, fileName, nMaxLen);
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((fileName))
         LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
         CATCH_BLOCK_LOG_PARAMS(-1)
@@ -55,10 +70,15 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((Source, szName, MaxLen))
         auto [pHandle, pSource] = VerifyHandles(Source);
-        const CTL_StringType s = pSource->GetAcquireFileStatusRef().GetLastAcquiredFileName();
-        auto sLen = CopyInfoToCString(s, szName, MaxLen);
+        auto sFileName = pSource->GetAcquireFileStatusRef().GetLastAcquiredFileName();
+        #ifdef _UNICODE
+            const LONG nTotalBytes = CopyInfoToCString(sFileName, szName, nMaxLen);
+        #else
+            const auto [sFileNameA, converted] = stringconversion::Convert_UTF16_To_UTF8(sFileName);
+            const LONG nTotalBytes = CopyInfoToCString(sFileNameA, szName, MaxLen);
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szName))
-        LOG_FUNC_EXIT_NONAME_PARAMS((LONG)sLen)
+        LOG_FUNC_EXIT_NONAME_PARAMS((LONG)nTotalBytes)
         CATCH_BLOCK_LOG_PARAMS(-1L)
     }
 }

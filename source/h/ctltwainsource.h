@@ -85,8 +85,8 @@ namespace dynarithmic
 
     struct sDuplexFileData
     {
-        CTL_StringType sFileName;
-        CTL_StringType sRealFileName;
+        std::wstring sFileName;
+        std::wstring sRealFileName;
         uint64_t nBytes;
         bool bIsJobControlPage;
         CTL_ITwainSource* m_pSource;
@@ -102,27 +102,27 @@ namespace dynarithmic
     struct AcquireFileStatus
     {
         private:
-            CTL_StringType  m_strAcquireFile;
-            CTL_StringType  m_strLastAcquiredFile;
-            CTL_StringType  m_ActualFileName;
+            std::wstring m_strAcquireFile;
+            std::wstring m_strLastAcquiredFile;
+            std::wstring m_ActualFileName;
             long m_lFileFlags = 0;
             long m_FileSavePageCount = 0;
             CTL_TwainFileFormatEnum m_nFileFormat = TWAINFileFormat_Invalid;
 
         public:
-            CTL_StringType GetAcquireFileName() const { return m_strAcquireFile; }
-            CTL_StringType& GetAcquireFileNameRef() { return m_strAcquireFile; }
-            CTL_StringType GetActualFileName() const { return m_ActualFileName; }
-            CTL_StringType& GetActualFileNameRef() { return m_ActualFileName; }
-            CTL_StringType GetLastAcquiredFileName() const { return m_strLastAcquiredFile; }
-            CTL_StringType& GetLastAcquiredFileNameRef() { return m_strLastAcquiredFile; }
-            void  SetActualFileName(CTL_StringType szFile) { m_ActualFileName = std::move(szFile); }
-            void  SetAcquireFileName(CTL_StringType szFile) { m_strAcquireFile = std::move(szFile); }
+            auto GetAcquireFileName() const { return m_strAcquireFile; }
+            auto& GetAcquireFileNameRef() { return m_strAcquireFile; }
+            auto GetActualFileName() const { return m_ActualFileName; }
+            auto& GetActualFileNameRef() { return m_ActualFileName; }
+            auto GetLastAcquiredFileName() const { return m_strLastAcquiredFile; }
+            auto& GetLastAcquiredFileNameRef() { return m_strLastAcquiredFile; }
+            void  SetActualFileName(const std::wstring& szFile) { m_ActualFileName = std::move(szFile); }
+            void  SetAcquireFileName(const std::wstring& szFile) { m_strAcquireFile = std::move(szFile); }
             long  GetAcquireFileFlags() const { return m_lFileFlags; }
             void  SetAcquireFileFlags(long lFileFlags) { m_lFileFlags = lFileFlags; }
             void  SetFileSavePageCount(long pageCount) { m_FileSavePageCount = pageCount; }
             long  GetFileSavePageCount() const { return m_FileSavePageCount; }
-            void  SetLastAcquiredFileName(CTL_StringType szFile) { m_strLastAcquiredFile = std::move(szFile); }
+            void  SetLastAcquiredFileName(const std::wstring& szFile) { m_strLastAcquiredFile = std::move(szFile); }
             CTL_TwainFileFormatEnum GetAcquireFileFormat() const { return m_nFileFormat; }
             void  SetAcquireFileFormat(CTL_TwainFileFormatEnum file_format) { m_nFileFormat = file_format; }
     };
@@ -243,7 +243,7 @@ namespace dynarithmic
         bool         IsDeleteDibOnScan() const { return m_bDeleteOnScan; }
         void         SetDeleteDibOnScan(bool bSet = true) { m_bDeleteOnScan = bSet; }
         bool         SetDibAutoDelete(bool bSet = true);
-        void         SetAcquireType(CTL_TwainAcquireEnum AcquireType, LPCTSTR lpszFile = nullptr);
+        void         SetAcquireType(CTL_TwainAcquireEnum AcquireType, LPCWSTR lpszFile = nullptr);
         void         SetAcquireNum(LONG_PTR lNum) { m_lAcquireNum = lNum; }
         LONG_PTR     GetAcquireNum() const { return m_lAcquireNum; }
         long         GetMaxAcquireCount() const { return m_nAcquireCount; }
@@ -278,8 +278,8 @@ namespace dynarithmic
         bool         IsAcquireAttempt() const { return m_bAcquireAttempt; }
         bool         IsSourceCompliant(CTL_EnumTwainVersion TVersion, CTL_TwainCapArray& rArray) const;
         void         RemoveAllDibs() const;
-        CTL_StringType GetCurrentImageFileName();
-        CTL_StringType GetImageFileName(int curFile = 0) const;
+        std::wstring GetCurrentImageFileName();
+        std::wstring GetImageFileName(int curFile = 0) const;
         void         SetFileEnumerator(DTWAIN_ARRAY pDTWAINArray) { m_pFileEnumerator = pDTWAINArray; }
         DTWAIN_ARRAY GetFileEnumerator() const { return m_pFileEnumerator; }
         void         SetTransferDone(bool bDone) { m_bTransferDone = bDone; }
@@ -495,8 +495,8 @@ namespace dynarithmic
         void         SetTileMode(bool bSet) { m_bTileMode = bSet; }
         bool         IsTileModeOn() const { return m_bTileMode; }
 
-        void         AddDuplexFileData(CTL_StringType fName, uint64_t nBytes, int nWhich,
-            CTL_StringType RealName = {}, bool bIsJobControl = false);
+        void         AddDuplexFileData(std::wstring fName, uint64_t nBytes, int nWhich,
+                                       std::wstring RealName = {}, bool bIsJobControl = false);
         sDuplexFileData GetDuplexFileData(int nPage, int nWhich) const;
         unsigned long GetNumDuplexFiles(int nWhich) const;
         void         RemoveDuplexFileData();

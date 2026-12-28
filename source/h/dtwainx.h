@@ -626,7 +626,7 @@ DTWAIN_BOOL DLLENTRY_DEF DTWAIN_FlushAcquiredPages(DTWAIN_SOURCE Source);
 
 /*************************** Functions to control the Save As dialog  *****************/
 #ifdef _WIN32
-DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetCustomFileSave(OPENFILENAME* lpOpenFileStruct);
+DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetCustomFileSave(OPENFILENAMEW* lpOpenFileStruct);
 #endif
 /*************************************************************************************/
 /* Miscellaneous DIB functions */

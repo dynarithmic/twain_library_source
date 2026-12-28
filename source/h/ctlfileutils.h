@@ -39,14 +39,16 @@ namespace dynarithmic
 {
     namespace fileutils
     {
-        bool delete_file(LPCTSTR filename);
-        std::uintmax_t delete_directory(LPCTSTR directory);
-        std::pair<bool, std::string> parent_directory_exists(LPCTSTR filename);
-        bool file_exists(LPCTSTR filename);
-        std::pair<bool, std::string> create_directory(LPCTSTR dirName);
-        CTL_StringType temp_directory_path(bool bWithSeparator = true);
-        CTL_StringType get_parent_directory(LPCTSTR filename, bool bAddBackSlash = true);
-        bool directory_writeable(LPCTSTR filename);
+        bool delete_file(const wchar_t* filename);
+        std::uintmax_t delete_directory(const wchar_t* directory);
+        std::pair<bool, std::wstring> parent_directory_exists(const wchar_t* filename);
+        bool file_exists(const wchar_t* filename);
+        std::pair<bool, std::wstring> create_directory(const wchar_t* dirName);
+        std::wstring temp_directory_path(bool bWithSeparator = true);
+        std::wstring get_parent_directory(const wchar_t* filename, bool bAddBackSlash = true);
+        bool directory_writeable(const wchar_t* filename);
+        bool copy_file(const wchar_t* strIn, const wchar_t* strOut, 
+                       filesys::copy_options opts = filesys::copy_options::overwrite_existing);
     }
 
     namespace filenameutils
@@ -120,7 +122,7 @@ namespace dynarithmic
             const filesys::path dir(rArray[DIRECTORY_POS]);
             const filesys::path file = s;
             filesys::path full_path = dir / file;
-            return PathGenericString(full_path);
+            return PathGenericString<StringType>(full_path);
         }
 
         inline std::string CreateFileNameWithDateTime_Impl(std::string_view prefix, std::string_view ext, bool useUTC)
@@ -245,7 +247,7 @@ namespace dynarithmic
         StringType GetPageFileName(const StringType& strBase, int nCurImage, bool bUseLongNames)
         {
             StringType strFormat;
-            strFormat = basicstringutils::ToString(nCurImage); 
+            strFormat = basicstringutils::ToString<StringType>(nCurImage); 
             const int nLenFormat = static_cast<int>(strFormat.length());
 
             std::vector<StringType> rName = {};
@@ -260,7 +262,7 @@ namespace dynarithmic
                 if ((strName + strFormat).length() > 8)
                 {
                     int nBase = 8 - nLenFormat;
-                    strName = basicstringutils::Left(strName, nBase) + strFormat;
+                    strName = basicstringutils::Left<std::wstring>(strName, nBase) + strFormat;
                 }
                 else
                     strName += strFormat;

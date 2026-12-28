@@ -31,7 +31,7 @@ namespace dynarithmic
             CTL_SVGIOHandler() = default;
             CTL_SVGIOHandler(CTL_TwainDib* pDib, bool isSVGZ) : CTL_ImageIOHandler(pDib), m_isSVGZ(isSVGZ) {}
             bool IsFormatSVGZ() const { return m_isSVGZ; }
-            int WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
+            int WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
         private:
             bool m_isSVGZ = false;
     };

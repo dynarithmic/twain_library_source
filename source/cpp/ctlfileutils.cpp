@@ -27,7 +27,7 @@ namespace dynarithmic
 {
     namespace fileutils
     {
-        bool delete_file(LPCTSTR filename)
+        bool delete_file(const wchar_t* filename)
         {
             try
             {
@@ -40,83 +40,79 @@ namespace dynarithmic
             return true;
         }
 
-        std::uintmax_t delete_directory(LPCTSTR directory)
+        std::uintmax_t delete_directory(const wchar_t* directory)
         {
             auto p = filesys::path(directory);
             return filesys::remove_all(p);
         }
 
-        CTL_StringType get_parent_directory(LPCTSTR filename, bool bAddBackSlash)
+        std::wstring get_parent_directory(const wchar_t* filename, bool bAddBackSlash)
         {
             auto p = filesys::path(filename);
             const auto& p2 = p.remove_filename();
-            #ifdef _UNICODE
             auto str = p2.wstring();
-            #else
-            auto str = p2.string();
-            #endif
             if (!bAddBackSlash)
-                str = WindowsAPIImplDef::RemoveBackslashFromDirectory(str);
+                str = WindowsAPIImplW::RemoveBackslashFromDirectory(str);
             else
-                str = WindowsAPIImplDef::AddBackslashToDirectory(str);
+                str = WindowsAPIImplW::AddBackslashToDirectory(str);
             return str;
         }
 
-        std::pair<bool, std::string> parent_directory_exists(LPCTSTR filename)
+        std::pair<bool, std::wstring> parent_directory_exists(const wchar_t* filename)
         {
             try
             {
                 const auto str = get_parent_directory(filename);
                 if (str.empty())
-                    return { true, "" };
+                    return { true, {} };
                 if (filesys::exists(str))
-                    return { true, "" };
-                return { false,"" };
+                    return { true, {} };
+                return { false, {} };
             }
             catch (filesys::filesystem_error& e)
             {
-                return { false, e.what() };
+                return { false, stringconversion::Convert_AnsiPtr_To_Wide(e.what()) };
             }
         }
 
-        bool file_exists(LPCTSTR filename)
+        bool file_exists(const wchar_t* filename)
         {
             return filesys::exists(filename);
         }
 
-        CTL_StringType temp_directory_path(bool bWithSeparator)
+        std::wstring temp_directory_path(bool bWithSeparator)
         {
             auto retVal = filesys::temp_directory_path().string();
             if (bWithSeparator && !retVal.empty())
             {
-                CTL_StringType tempStr(retVal.begin(), retVal.end());
-                tempStr = WindowsAPIImplDef::AddBackslashToDirectory(tempStr);
+                std::wstring tempStr(retVal.begin(), retVal.end());
+                tempStr = WindowsAPIImplW::AddBackslashToDirectory(tempStr);
                 return tempStr;
             }
             return { retVal.begin(), retVal.end() };
         }
 
-        std::pair<bool, std::string> create_directory(LPCTSTR directory)
+        std::pair<bool, std::wstring> create_directory(const wchar_t* directory)
         {
             try
             {
                 std::error_code eCode;
                 bool directory_created = filesys::create_directories(directory, eCode);
                 if (eCode.value() == 0 || directory_created)
-                    return { true, "" };
-                return { false, eCode.message() };
+                    return { true, {} };
+                return { false, stringconversion::Convert_Ansi_To_Wide(eCode.message()) };
             }
             catch (std::exception& e)
             {
-                return { false, e.what() };
+                return { false, stringconversion::Convert_AnsiPtr_To_Wide(e.what()) };
             }
         }
 
-        bool directory_writeable(LPCTSTR filename)
+        bool directory_writeable(const wchar_t* filename)
         {
             auto parentDir = get_parent_directory(filename);
-            auto guidName = parentDir + GetGUID();
-            std::ofstream testStream(stringconversion::Convert_Native_To_Ansi(guidName, guidName.length()));
+            auto guidName = parentDir + GetGUIDImpl<std::wstring>();
+            std::ofstream testStream(guidName); 
             if (testStream.is_open())
             {
                 testStream.close();

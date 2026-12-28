@@ -57,7 +57,7 @@ namespace dynarithmic
               DTWAIN_RESLOAD_EXCEPTION_OK};
         std::array<bool, 6> errorValue;
         CTL_StringType errorMessage;
-        CTL_StringType resourcePath;
+        std::wstring   resourcePath;
         struct DuplicateInfo
         {
             int lineNumber = -1;
@@ -73,11 +73,12 @@ namespace dynarithmic
     void UnloadStringResources();
     void UnloadErrorResources();
     std::vector<std::string> GetLangResourceNames();
-    std::string GetResourceFileNameA(LPCSTR lpszName, LPCTSTR szPrefix);
+    std::wstring GetResourceFileNameA(LPCSTR lpszName, const wchar_t* szPrefix);
     std::string GetCustomResourceFileNameA(LPCSTR lpszName);
     std::string& GetResourceStringFromMap(LONG resourceNum);
+    std::wstring GetResourceStringFromMapW(LONG nResourceID);
     CTL_StringType GetResourceStringFromMap_Native(LONG resourceNum);
-    CTL_StringType CreateResourceFileName(LPCTSTR resName);
-    CTL_StringType CreateResourcePathName();
+    std::wstring CreateResourceFileName(const wchar_t* resName);
+    std::wstring CreateResourcePathName();
 }
 #endif

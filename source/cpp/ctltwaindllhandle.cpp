@@ -129,7 +129,7 @@ void CTL_TwainDLLHandle::RemoveAllPDFTextElements()
 
 std::pair<CTL_ResourceRegistryMap::iterator, bool> CTL_TwainDLLHandle::AddResourceToRegistry(LPCSTR pLangDLL, bool bClear)
 {
-    bool fileExists = filesys::exists(GetResourceFileNameA(pLangDLL, DTWAINLANGRESOURCEFILE));
+    bool fileExists = filesys::exists(GetResourceFileNameA(pLangDLL, WIDEN(DTWAINLANGRESOURCEFILE)));
     if (bClear)
     {
         m_ResourceRegistry.erase(pLangDLL);
@@ -155,52 +155,52 @@ bool CTL_TwainDLLHandle::RemoveResourceFromRegistry(LPCSTR pLanguage)
     return true;
 }
 ////////////////////////////////////////////////////////////////////////////////////////
-std::unique_ptr<CSimpleIniA>   CTL_StaticData::s_iniInterface;
+std::unique_ptr<CSimpleIniW>   CTL_StaticData::s_iniInterface;
 std::mutex                  CTL_StaticData::s_mutexInitDestroy;
 
 FileSaveNode::FileSaveNode() : m_FileType(0) {}
 
-FileSaveNode::FileSaveNode(int fType, const CTL_StringType& filter1, const CTL_StringType& filter2, CTL_StringType ext) :
+FileSaveNode::FileSaveNode(int fType, const std::wstring& filter1, const std::wstring& filter2, std::wstring ext) :
                             m_FileType(fType), m_sTotalFilter(filter1), m_sExtension(ext)
 {
-    m_sTotalFilter += _T('\0');
+    m_sTotalFilter += L'\0';
     m_sTotalFilter += filter2;
-    m_sTotalFilter.append(_T("\0\0"), 2);
+    m_sTotalFilter.append(L"\0\0", 2);
 }
 
 CTL_StaticDataStruct::CTL_StaticDataStruct() : 
     s_aINIKeys{ 
-                {{INI_SOURCEXFERWAITINFO_KEY,    "SourceXferWaitInfo",   },
-                {INI_TWAINLOOPPEEK_KEY,          "TwainLoopPeek",        },
-                {INI_PAPERDETECTIONSTATUS_KEY,   "PaperDetectionStatus", },
-                {INI_FLATBEDONLY_KEY,            "FlatbedOnly",          },
-                {INI_SOURCEOPENPROPS_KEY,        "SourceOpenProps",      },
-                {INI_CHECKFEEDERSTATUS_ITEM,     "CheckFeederStatus",    },
-                {INI_QUERYBESTCAPCONTAINER_ITEM, "QueryBestCapContainer",},
-                {INI_QUERYCAPOPERATIONS_ITEM,    "QueryCapOperations",   },
-                {INI_IMAGEGILE_KEY,              "ImageFile",            },
-                {INI_MISCELLANEOUS_KEY,          "Miscellaneous",        },
-                {INI_RESOURCECHECK_ITEM,         "resourcecheck",        },
-                {INI_RESAMPLE_ITEM,              "resample",             },
-                {INI_OCRLIBRARY_KEY,             "OCRLibrary",           },
-                {INI_LANGUAGE_KEY,               "language",             },
-                {INI_DEFAULT_ITEM,               "default",              },
-                {INI_SOURCES_KEY,                "Sources",              },
-                {INI_DSMERRORLOGGING_KEY,        "DSMErrorLogging"       },
-                {INI_ALLOWDUP_RESOURCE,          "allowduplicateresource"},
-                {INI_SOURCE_SAVEDEFAULT,         "savedefault"},
-                {INI_SELECTSOURCEPOS_KEY,        "selectsourcepos"},
-                {INI_SAVESELECTSOURCEPOS_KEY,    "saveselectsourcepos"},
-                {INI_TWAINLOOPGETMSG_KEY,        "TwainLoopGetMsg"},
-                {INI_SHEETCOUNT_KEY,             "SheetCount"},
-                {INI_TESTGET_ITEM,               "Testget"},
-                {INI_AUTOCLOSEUI_KEY,            "AutocloseUI"},
-                {INI_PARSEDELIMS_ITEM,           "parsedelims"},
-                {INI_USEEXTERNALRC_ITEM,         "useexternalresource" },
-                {INI_IMAGELIBRARY_KEY,           "ImageLibraries"},
-                {INI_JXLPATH_ITEM,               "LibJxlPath"  },
-                {INI_TRANSYMPATH_ITEM,           "TransymPath"},
-                {INI_RESOURCEPATH_ITEM,          "path"},
+                {{INI_SOURCEXFERWAITINFO_KEY,    L"SourceXferWaitInfo",   },
+                {INI_TWAINLOOPPEEK_KEY,          L"TwainLoopPeek",        },
+                {INI_PAPERDETECTIONSTATUS_KEY,   L"PaperDetectionStatus", },
+                {INI_FLATBEDONLY_KEY,            L"FlatbedOnly",          },
+                {INI_SOURCEOPENPROPS_KEY,        L"SourceOpenProps",      },
+                {INI_CHECKFEEDERSTATUS_ITEM,     L"CheckFeederStatus",    },
+                {INI_QUERYBESTCAPCONTAINER_ITEM, L"QueryBestCapContainer",},
+                {INI_QUERYCAPOPERATIONS_ITEM,    L"QueryCapOperations",   },
+                {INI_IMAGEGILE_KEY,              L"ImageFile",            },
+                {INI_MISCELLANEOUS_KEY,          L"Miscellaneous",        },
+                {INI_RESOURCECHECK_ITEM,         L"resourcecheck",        },
+                {INI_RESAMPLE_ITEM,              L"resample",             },
+                {INI_OCRLIBRARY_KEY,             L"OCRLibrary",           },
+                {INI_LANGUAGE_KEY,               L"language",             },
+                {INI_DEFAULT_ITEM,               L"default",              },
+                {INI_SOURCES_KEY,                L"Sources",              },
+                {INI_DSMERRORLOGGING_KEY,        L"DSMErrorLogging"       },
+                {INI_ALLOWDUP_RESOURCE,          L"allowduplicateresource"},
+                {INI_SOURCE_SAVEDEFAULT,         L"savedefault"},
+                {INI_SELECTSOURCEPOS_KEY,        L"selectsourcepos"},
+                {INI_SAVESELECTSOURCEPOS_KEY,    L"saveselectsourcepos"},
+                {INI_TWAINLOOPGETMSG_KEY,        L"TwainLoopGetMsg"},
+                {INI_SHEETCOUNT_KEY,             L"SheetCount"},
+                {INI_TESTGET_ITEM,               L"Testget"},
+                {INI_AUTOCLOSEUI_KEY,            L"AutocloseUI"},
+                {INI_PARSEDELIMS_ITEM,           L"parsedelims"},
+                {INI_USEEXTERNALRC_ITEM,         L"useexternalresource" },
+                {INI_IMAGELIBRARY_KEY,           L"ImageLibraries"},
+                {INI_JXLPATH_ITEM,               L"LibJxlPath"  },
+                {INI_TRANSYMPATH_ITEM,           L"TransymPath"},
+                {INI_RESOURCEPATH_ITEM,          L"path"},
              } }, s_SavedSelectSourcePos{ std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::max() } {}
 
 std::pair<bool, std::string> CTL_StaticData::GetTwainNameFromConstantA(int lConstantType, TwainConstantType lTwainConstant)

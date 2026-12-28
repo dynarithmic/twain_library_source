@@ -52,6 +52,78 @@ namespace
         return bRet;
     }
 
+    int SetJXLComponent(CTL_TwainDLLHandle* pHandle, const wchar_t* szPath)
+    {
+        auto& jxlLoader = CTL_StaticData::GetJPEGXLLoader();
+
+        // Reject changes after JPEG XL has been loaded.
+        if ( jxlLoader.IsLoaded() )
+            return DTWAIN_ERR_JXL_ALREADYLOADED;
+
+        auto& jxlPath = CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_JPEGXL);
+
+        std::wstring sPath;
+        if (szPath)
+        {
+            sPath = szPath;
+        }
+
+        std::filesystem::path directory(sPath);
+
+        // An empty path is valid and means default Windows DLL search.
+        if (!directory.empty())
+        {
+            if (!directory.is_absolute())
+            {
+                return DTWAIN_ERR_INVALID_PATH;
+            }
+
+            if (!std::filesystem::is_directory(directory))
+            {
+                return DTWAIN_ERR_INVALID_PATH;
+            }
+        }
+
+        // Save the directory for the JPEG XL loader.
+        #ifdef UNICODE
+        jxlPath = directory.wstring();
+        #else
+        jxlPath = stringconversion::Convert_Ansi_To_Wide(directory.string());
+        #endif
+        return DTWAIN_NO_ERROR;
+    }
+
+    std::pair<bool, int> ReloadLanguageResource(CTL_TwainDLLHandle* pHandle, LPCTSTR language)
+    {
+        auto& resourceCache = CTL_StaticData::GetAllLanguagesResourceMap();
+
+        // Preserve the existing cached resources, if any.
+        std::string sLanguage = stringconversion::Convert_NativePtr_To_Ansi(language);
+        auto oldResources = resourceCache.extract(sLanguage);
+
+        // Load the resource file.
+        std::pair<bool, int> bRet = { false, DTWAIN_ERR_LANGRESOURCENOTLOADED };
+        try
+        {
+            bRet = GenericResourceLoader(pHandle, language, true);
+        }
+        catch (...)
+        {}
+
+        if (!bRet.first)
+        {
+            // Remove any partially loaded resources.
+            resourceCache.erase(sLanguage);
+
+            // Restore the previous resources, if any.
+            resourceCache.insert(std::move(oldResources));
+        }
+        return bRet;
+    }
+}
+
+namespace dynarithmic
+{
     LONG GetResourceStringInternal(LONG resourceID, LPTSTR lpszBuffer, LONG nMaxLen)
     {
         auto actualResourceID = std::abs(resourceID);
@@ -99,79 +171,7 @@ namespace
         return CopyInfoToCString(sCopy, lpszBuffer, nMaxLen);
     }
 
-    int SetJXLComponent(CTL_TwainDLLHandle* pHandle, LPCTSTR szPath)
-    {
-        auto& jxlLoader = CTL_StaticData::GetJPEGXLLoader();
-
-        // Reject changes after JPEG XL has been loaded.
-        if ( jxlLoader.IsLoaded() )
-            return DTWAIN_ERR_JXL_ALREADYLOADED;
-
-        auto& jxlPath = CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_JPEGXL);
-
-        CTL_StringType sPath;
-        if (szPath)
-        {
-            sPath = szPath;
-        }
-
-        std::filesystem::path directory(sPath);
-
-        // An empty path is valid and means default Windows DLL search.
-        if (!directory.empty())
-        {
-            if (!directory.is_absolute())
-            {
-                return DTWAIN_ERR_INVALID_PATH;
-            }
-
-            if (!std::filesystem::is_directory(directory))
-            {
-                return DTWAIN_ERR_INVALID_PATH;
-            }
-        }
-
-        // Save the directory for the JPEG XL loader.
-        #ifdef UNICODE
-        jxlPath = directory.wstring();
-        #else
-        jxlPath = directory.string();
-        #endif
-        return DTWAIN_NO_ERROR;
-    }
-
-    std::pair<bool, int> ReloadLanguageResource(CTL_TwainDLLHandle* pHandle, LPCTSTR language)
-    {
-        auto& resourceCache = CTL_StaticData::GetAllLanguagesResourceMap();
-
-        // Preserve the existing cached resources, if any.
-        std::string sLanguage = stringconversion::Convert_NativePtr_To_Ansi(language);
-        auto oldResources = resourceCache.extract(sLanguage);
-
-        // Load the resource file.
-        std::pair<bool, int> bRet = { false, DTWAIN_ERR_LANGRESOURCENOTLOADED };
-        try
-        {
-            bRet = GenericResourceLoader(pHandle, language, true);
-        }
-        catch (...)
-        {}
-
-        if (!bRet.first)
-        {
-            // Remove any partially loaded resources.
-            resourceCache.erase(sLanguage);
-
-            // Restore the previous resources, if any.
-            resourceCache.insert(std::move(oldResources));
-        }
-        return bRet;
-    }
-}
-
-namespace dynarithmic
-{
-    std::pair<bool, int> SetComponentPath(CTL_TwainDLLHandle* pHandle, int nComponent, const CTL_StringType& szPathToUse)
+    std::pair<bool, int> SetComponentPath(CTL_TwainDLLHandle* pHandle, int nComponent, const std::wstring& szPathToUse)
     {
         switch (nComponent)
         {
@@ -183,7 +183,7 @@ namespace dynarithmic
             break;
             case DTWAIN_COMPONENT_RESOURCES:
             {
-                DTWAIN_SetResourcePath(szPathToUse.c_str());
+                DTWAIN_SetResourcePathW(szPathToUse.c_str());
                 return { true, DTWAIN_NO_ERROR };
             }
             break;
@@ -335,7 +335,11 @@ extern "C"
         LOG_FUNC_ENTRY_PARAMS((ResourcePath))
         auto& resourcePath = CTL_StaticData::GetResourcePath();
         if (ResourcePath)
+        #ifdef _UNICODE
             resourcePath = ResourcePath;
+        #else
+            resourcePath = stringconversion::Convert_AnsiPtr_To_Wide(ResourcePath);
+        #endif
         else
             resourcePath = {};
         if ( !DTWAIN_IsInitialized() ) 
@@ -391,8 +395,13 @@ extern "C"
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return !bRet; }, DTWAIN_ERR_INVALID_PARAM, -1, FUNC_MACRO);
         LPCTSTR szPathToUse = szPath;
         if (!szPath)
-            szPathToUse = _T("");
-        auto retValue = SetComponentPath(pHandle, nComponent, szPathToUse);
+            szPathToUse = {};
+        #ifdef _UNICODE
+        std::wstring sPathToUse = szPathToUse;
+        #else
+        auto sPathToUse = stringconversion::Convert_AnsiPtr_To_Wide(szPathToUse);
+        #endif
+        auto retValue = SetComponentPath(pHandle, nComponent, sPathToUse);
         pHandle->m_lLastError = retValue.second;
         LOG_FUNC_EXIT_PARAMS(retValue.first);
         CATCH_BLOCK(FALSE)
@@ -405,7 +414,12 @@ extern "C"
         bool bRet = IsValidComponent(nComponent);
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return !bRet; }, DTWAIN_ERR_INVALID_PARAM, -1, FUNC_MACRO);
         auto thePath = CTL_StaticData::GetComponentPath(nComponent);
-        auto numChars = CopyInfoToCString(thePath, lpszOut, nMaxLen);
+        #ifdef _UNICODE
+        auto sActualPath = thePath;
+        #else
+        auto sActualPath = stringconversion::Convert_Wide_To_Ansi(thePath);
+        #endif
+        auto numChars = CopyInfoToCString(sActualPath, lpszOut, nMaxLen);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszOut))
         LOG_FUNC_EXIT_NONAME_PARAMS(numChars)
         CATCH_BLOCK(-1)

@@ -37,7 +37,7 @@ namespace dynarithmic
     {
     }
 
-    bool PDFInterface::DTWLIB_PDFOpenNewFile(const PdfDocumentPtr& pDoc, LPCTSTR szFile)
+    bool PDFInterface::DTWLIB_PDFOpenNewFile(const PdfDocumentPtr& pDoc, LPCWSTR szFile)
     {
         return pDoc->OpenNewPDFFile(szFile);
     }

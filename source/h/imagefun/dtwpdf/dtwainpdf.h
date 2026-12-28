@@ -333,7 +333,7 @@ namespace dynarithmic
             void SetPDFHeader(std::string_view sHeader) { m_sPDFHeader = sHeader; }
             std::string GetPDFHeader() const { return m_sPDFHeader; }
 
-            bool OpenNewPDFFile(CTL_StringType sFile);
+            bool OpenNewPDFFile(std::wstring sFile);
             void SetPolarity(int PolarityType) { m_nPolarity = PolarityType; }
             int GetPolarity() const { return m_nPolarity; }
             bool SetImageFileName(std::string_view sImgName);

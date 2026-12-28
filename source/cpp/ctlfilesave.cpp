@@ -26,10 +26,10 @@
 
 namespace dynarithmic
 {
-    CTL_StringType PromptForFileName(CTL_TwainDLLHandle* pHandle, CTL_TwainFileFormatEnum nFileAcquireType)
+    std::wstring PromptForFileName(CTL_TwainDLLHandle* pHandle, CTL_TwainFileFormatEnum nFileAcquireType)
     {
-        CTL_StringType szFilter;
-        LPCTSTR szExt = nullptr;
+        std::wstring szFilter;
+        LPCWSTR szExt = nullptr;
 
         auto& filesaveMap = CTL_StaticData::GetFileSaveMap();
         const auto it = filesaveMap.find(nFileAcquireType);
@@ -40,26 +40,25 @@ namespace dynarithmic
         }
         else
         {
-            CTL_StringStreamType strm;
-            strm << nFileAcquireType << _T(" format");
+            std::wostringstream strm;
+            strm << nFileAcquireType << L" format";
             szFilter = strm.str();
-            szFilter.append(_T("*\0\0"), 3);
-            szExt = _T(".");
+            szFilter.append(L"*\0\0", 3);
+            szExt = L".";
         }
 #ifdef _WIN32
-        TCHAR szFile[1024] = {};
+        wchar_t szFile[1024] = {};
         // prompt for filename
-
-        OPENFILENAME ofn = {};
-        OPENFILENAME* pOfn = &ofn;
+        OPENFILENAMEW ofn = {};
+        OPENFILENAMEW* pOfn = &ofn;
 
         if (pHandle->m_pofn)
             pOfn = pHandle->m_pofn.get();
-        szFile[0] = _T('\0');
-        pOfn->lStructSize = sizeof(OPENFILENAME);
+        szFile[0] = 0;
+        pOfn->lStructSize = sizeof(OPENFILENAMEW);
         const auto sTitle = pHandle->m_CustomPlacement.sTitle;
-        auto sTitleAnsi = basicstringutils::Narrow(sTitle);
-        CTL_StringType sActualTitle;
+        auto sTitleAnsi = sTitle;
+        std::wstring sActualTitle;
         if (pOfn == &ofn)
         {
             pOfn->hwndOwner = nullptr;
@@ -75,25 +74,26 @@ namespace dynarithmic
                 pOfn->lCustData = reinterpret_cast<LPARAM>(&pHandle->m_CustomPlacement);
                 if (!sTitleAnsi.empty())
                 {
-                    sActualTitle = stringconversion::Convert_Ansi_To_Native(sTitleAnsi);
+                    sActualTitle = sTitleAnsi;
                     pOfn->lpstrTitle = sActualTitle.c_str();
                 }
             }
         }
 
-        if (!GetSaveFileName(pOfn))
+        if (!GetSaveFileNameW(pOfn))
         {
             return {};                    // user canceled dialog
         }
 
         // supply default extension - GetOpenFileName doesn't seem to do it!
         int nExt = pOfn->nFileExtension;
+        std::wstring szOutFile = szFile;
         if (nExt && !szFile[nExt])
         {
             // no extension
-            lstrcat(szFile, szExt);
+            szOutFile += szExt;
         }
-        return szFile;
+        return szOutFile;
 #else
         return {};
 #endif
@@ -127,14 +127,14 @@ extern "C"
     }
 
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetCustomFileSave(OPENFILENAME* lpOpenFileName)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetCustomFileSave(OPENFILENAMEW* lpOpenFileName)
     {
         LOG_FUNC_ENTRY_PARAMS((lpOpenFileName))
         // See if DLL Handle exists
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
 
-        pHandle->m_pofn = std::make_unique<OPENFILENAME>();
-        memcpy(pHandle->m_pofn.get(), lpOpenFileName, sizeof(OPENFILENAME));
+        pHandle->m_pofn = std::make_unique<OPENFILENAMEW>();
+        memcpy(pHandle->m_pofn.get(), lpOpenFileName, sizeof(OPENFILENAMEW));
         LOG_FUNC_EXIT_NONAME_PARAMS(true)
         CATCH_BLOCK(false)
     }

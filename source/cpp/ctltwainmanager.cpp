@@ -284,10 +284,9 @@ bool CTL_TwainAppMgr::IsVersion2DSMUsed()
     return pHandle->m_nDSMVersion == DTWAIN_TWAINDSM_VERSION2;
 }
 
-int CTL_TwainAppMgr::CopyFile(CTL_StringType strIn, CTL_StringType strOut)
+bool CTL_TwainAppMgr::CopyFile(std::wstring_view strIn, std::wstring_view strOut)
 {
-    copy_file(strIn, strOut, filesys::copy_options::overwrite_existing);
-    return 1;
+    return copy_file(strIn, strOut, filesys::copy_options::overwrite_existing);
 }
 
 const CTL_ITwainSource* CTL_TwainAppMgr::SelectSourceDlg(  CTL_ITwainSession *pSession, LPCTSTR pProduct/*=nullptr*/)
@@ -949,18 +948,17 @@ int  CTL_TwainAppMgr::FileTransfer( CTL_ITwainSession *pSession,
 {
     auto& acquireFileStatus = pSource->GetAcquireFileStatusRef();
     // Set the file type
-    CTL_StringType sFileName;
+    std::wstring sFileName;
     long lFlags = pSource->GetAcquireFileStatus().GetAcquireFileFlags();
     if ( lFlags & DTWAIN_USEPROMPT)
     {
-        CTL_StringType szTempPath;
         // Set the temp file name here
-        szTempPath = GetDTWAINTempFilePath(pSource->GetDTWAINHandle());
+        auto szTempPath = GetDTWAINTempFilePath(pSource->GetDTWAINHandle());
         if ( szTempPath.empty() )
             return 0;
 
-        auto sGUID = GetGUID();
-        szTempPath += sGUID + _T(".IDT");
+        auto sGUID = GetGUIDImpl<std::pmr::wstring>();
+        szTempPath += sGUID + L".IDT";
         stringutils::TrimAll(szTempPath);
         pSource->GetAcquireFileStatus().SetAcquireFileName(szTempPath);
     }

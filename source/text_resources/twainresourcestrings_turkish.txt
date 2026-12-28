@@ -241,6 +241,8 @@
 2107 OCR Tanıma hatası
 2108 Bir veya daha fazla OCR motoru kapatılamadı
 2109 OCR motoru başlatma hatası
+2110 OCR motoru yüklenemedi
+2111 OCR motoru başlatılamadı
 2500 TWAIN kaynağı açılamadı
 2501 TWAIN kaynağı kapatılamadı
 2502 Görüntü alınırken geçersiz görüntü bilgisi

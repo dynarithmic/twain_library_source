@@ -20,12 +20,14 @@
  */
 #include "ctliface.h"
 #include "transym_ocrinterface.h"
+#include "tesseract_ocrinterface.h"
 #include "errorcheck.h"
 #include "ctlstringdefs.h"
 #include "ctlstringutilsx.h"
 #include "ctldtwainhandle.h"
 #include "dtwainx.h"
 #include "capconst.h"
+#include "ctltwainlogging.h"
 
 #ifdef _MSC_VER
 #pragma warning (disable:4505)
@@ -50,79 +52,107 @@ namespace
         return pEngine->IsActivated();
     }
 
-    void ReportOCRLoadError(const CTL_TwainDLLHandle* pHandle, int errorCode)
-    {
-        try
-        {
-            auto ocrError = CTL_StaticData::GetTwainNameFromConstant(DTWAIN_CONSTANT_ERROR_NAMES, pHandle->m_lLastError);
-            if (ocrError.first)
-                LogWriterUtils::WriteLogInfoIndented(ocrError.second);
-            else
-                LogWriterUtils::WriteLogInfoIndented(_T("Unknown OCR initialization error"));
-        }
-        catch (...)
-        {}
-    }
-
     LONG GetOCRTextSupport(OCREngine* pEngine, LONG fileType, LONG pixelType, LONG bitDepth);
 
+    using OCRFactory = OCREnginePtr (*)(CTL_TwainDLLHandle*);
+
+    struct OCREngineFactory
+    {
+        const char* name;
+        OCRFactory create;
+    };
+
+    template <typename T>
+    OCREnginePtr CreateOCREngine(CTL_TwainDLLHandle* h)
+    {
+        auto ptr = std::make_unique<T>(h);
+        return std::move(ptr);
+    }
+}
+
+namespace dynarithmic
+{
     bool LoadOCRInterfaces(CTL_TwainDLLHandle *pHandle)
     {
+        bool anyLogFlags = CTL_StaticData::GetLogFilterFlags() != 0;
+
         pHandle->m_OCRProdNameToEngine.clear();
-        try
+
+        const std::array<OCREngineFactory, 2> OCRFactories =
+        {{
+            { "Transym OCR",   &CreateOCREngine<TransymOCR> },
+            { "Tesseract OCR", &CreateOCREngine<TesseractOCR> }
+        }};
+
+        for (const auto& factory: OCRFactories)
         {
-            OCREnginePtr pInterface = std::make_unique<TransymOCR>(pHandle);
-            auto actualPointer = pInterface.get();
-
-            if (pInterface->IsInitialized())
-                pHandle->m_OCRInterfaceArray.push_back(std::move(pInterface));
-
-            // Add other engines here.
-
-            // Call virtuals to set up the product names.
-            auto it = pHandle->m_OCRInterfaceArray.begin();
-            while (it != pHandle->m_OCRInterfaceArray.end())
+            try
             {
-                (*it)->SetOCRVersionIdentity();
-                pHandle->m_OCRProdNameToEngine.insert({ (*it)->GetProductName(), actualPointer });
-                ++it;
+                auto pInterface = factory.create(pHandle);
+
+                if (pInterface && pInterface->IsInitialized())
+                {
+                    pInterface->SetOCRVersionIdentity();
+                    pHandle->m_OCRProdNameToEngine.insert({ pInterface->GetProductName(), pInterface.get() });
+                    pHandle->m_OCRInterfaceArray.push_back(std::move(pInterface));
+                }
+                else
+                {
+                    std::string sMsg = GetResourceString_Internal(DTWAIN_ERR_OCR_LOADFAILURE) +  
+                                        " " + basicstringutils::QuoteString<std::string>(factory.name);
+                    if (pInterface)
+                    {
+                        auto loadInfo = pInterface->GetLoadingInfo();
+                        sMsg += "\nError Number: " + std::to_string(loadInfo.m_lastError);
+                        sMsg += " (" + LogWin32Error(loadInfo.m_lastError) + ")";
+                        sMsg += "\nFailing Function: " + loadInfo.m_failedFunction;
+                    }
+                    else
+                    {
+                        sMsg += "\nError Number: Unknown";
+                        sMsg += "\nFailing Function: Unknown";
+                    }
+                    if (anyLogFlags)
+                        LogWriterUtils::WriteMultiLineInfoIndentedA(sMsg,"\n");
+                    else
+                        OutputDebugStringA(sMsg.c_str());
+                }
             }
-        }
-        catch (const DTWAINException& ex)
-        {
-            if (CTL_StaticData::GetLogFilterFlags())
+            catch (const DTWAINException& ex)
             {
-                ReportOCRLoadError(pHandle, pHandle->m_lLastError);
+                if (anyLogFlags)
+                {
+                    std::string sMsg = "Could not load OCR Engine: ";
+                    sMsg += factory.name;
+                    LogWriterUtils::WriteLogInfoIndentedA(sMsg);
+                }
             }
-        }
-        catch (...)
-        {
-            if (CTL_StaticData::GetLogFilterFlags())
+            catch (...)
             {
-                ReportOCRLoadError(pHandle, pHandle->m_lLastError);
+                if (CTL_StaticData::GetLogFilterFlags())
+                {
+                    CTL_StringType ocrError = _T("Could not load OCR engine");
+                    LogWriterUtils::WriteLogInfoIndented(ocrError);
+                }
             }
         }
 
         // Set first OCR engine to be the default engine
         if (!pHandle->m_OCRInterfaceArray.empty())
         {
-            pHandle->m_pOCRDefaultEngine = (pHandle->m_OCRInterfaceArray.begin())->get();
+            pHandle->m_pOCRDefaultEngine = pHandle->m_OCRInterfaceArray.begin()->get();
             return true;
         }
         return false;
     }
 
-
-}
-
-namespace dynarithmic
-{
     std::pair<bool, int> UnloadOCRInterfaces(CTL_TwainDLLHandle* pHandle)
     {
         std::vector<std::string> failureNames;
+        std::string currentName;
         for (auto& engine : pHandle->m_OCRInterfaceArray)
         {
-            std::string currentName = engine->GetProductName();
+            currentName = engine->GetProductName();
             try
             {
                 engine.reset();
@@ -185,7 +215,28 @@ namespace dynarithmic
         status.m_pHandle->m_lLastError = DTWAIN_ERR_OCR_INVALIDENGINE;
         return { status.m_pHandle, nullptr, DTWAIN_ERR_OCR_INVALIDENGINE };
     }
+
+    void OCRCapInfo::RegisterCapability(LONG capValueIn, LONG capDataTypeIn, LONG capOperationsIn, 
+                                        const CapDataContainer& vContainerTypes, const LongDataContainer& dataContainer)
+    {
+        m_CapValue = capValueIn;
+        m_CapDataType = capDataTypeIn;
+        m_CapOperations = capOperationsIn;
+        m_CapContainerType = vContainerTypes;
+        m_longData.containerdata_array = dataContainer;
+    }
+
+    void OCRCapInfo::RegisterCapability(LONG capValueIn, LONG capDataTypeIn, LONG capOperationsIn, 
+                                        const CapDataContainer& vContainerTypes, const StringDataContainer& dataContainer)
+    {
+        m_CapValue = capValueIn;
+        m_CapDataType = capDataTypeIn;
+        m_CapOperations = capOperationsIn;
+        m_CapContainerType = vContainerTypes;
+        m_stringData.containerdata_array = dataContainer;
+    }
 }
+
 extern "C"
 {
     HANDLE DLLENTRY_DEF DTWAIN_GetOCRText(DTWAIN_OCRENGINE Engine, LONG nPageNo, LPTSTR Data, LONG dSize, LPLONG pActualSize, LONG nFlags)
@@ -227,8 +278,8 @@ extern "C"
             if (dSize == -1)
                 nMinCopy = localActualSize;
             nMinCopy = (std::max)((std::min)(dSize, static_cast<LONG>(localActualSize)), static_cast<LONG>(0));
-
-            memcpy(Data, sText.data(), nMinCopy * sizeof(TCHAR));
+            auto str = stringconversion::Convert_Ansi_To_Native(sText, nMinCopy);
+            memcpy(Data, str.data(), nMinCopy * sizeof(TCHAR));
             LOG_FUNC_EXIT_NONAME_PARAMS(HANDLE(1))
         }
         LOG_FUNC_EXIT_NONAME_PARAMS(NULL)
@@ -263,17 +314,17 @@ extern "C"
                     LOG_FUNC_EXIT_NONAME_PARAMS(true)
                 }
                 break;
-                case DTWAIN_ARRAYSTRING:
+                case DTWAIN_ARRAYANSISTRING:
                 {
                     OCREngine::OCRStringArrayValues vals;
                     pEngine->GetCapValues(OCRCapValue, GetType, vals);
-                    auto retVal = CreateArrayFromFactory(pHandle, DTWAIN_ARRAYSTRING, static_cast<LONG>(vals.size()));
+                    auto retVal = CreateArrayFromFactory(pHandle, DTWAIN_ARRAYANSISTRING, static_cast<LONG>(vals.size()));
                     DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return !retVal.second; }, retVal.first, false, FUNC_MACRO);
                     auto theArray = retVal.second;
                     DTWAINArrayLowLevelPtr_RAII raii(pHandle, &theArray);
 
                     for (LONG i = 0; i < static_cast<LONG>(vals.size()); ++i)
-                        DTWAIN_ArraySetAtStringA(theArray, i, vals[i].c_str());
+                        DTWAIN_ArraySetAtANSIString(theArray, i, vals[i].c_str());
                     MoveArray(pHandle, CapValues, &theArray);
                     LOG_FUNC_EXIT_NONAME_PARAMS(true)
                 }
@@ -314,7 +365,7 @@ extern "C"
                 }
                 break;
 
-                case DTWAIN_ARRAYSTRING:
+                case DTWAIN_ARRAYANSISTRING:
                 {
                     OCREngine::OCRStringArrayValues vals;
                     auto& factory = pHandle->m_ArrayFactory;
@@ -325,7 +376,7 @@ extern "C"
                     for (LONG i = 0; i < nCount; ++i)
                     {
                         char buffer[1024];
-                        DTWAIN_ArrayGetAtStringA(CapValues, i, buffer);
+                        DTWAIN_ArrayGetAtANSIString(CapValues, i, buffer);
                         vals[i] = buffer;
                     }
                     const BOOL bRet = pEngine->SetCapValues(OCRCapValue, SetType, vals);
@@ -408,7 +459,7 @@ extern "C"
         const LONG minEndPage = (std::min)(nEndPage, nPages - 1);
 
         LONG curPage = nStartPage;
-        pEngine->ClearCharacterInfoMap();
+//        pEngine->ClearCharacterInfoMap();
         while (curPage <= minEndPage)
         {
             // Reset that everything is OK so far

@@ -241,6 +241,8 @@
 2107 Erreur de reconnaissance OCR  
 2108 Échec de l’arrêt d’un ou plusieurs moteurs OCR
 2109 Échec de l’initialisation du moteur OCR
+2110 Impossible de charger le moteur OCR
+2111 Impossible de démarrer le moteur OCR
 2500 Impossible d'ouvrir la source TWAIN
 2501 Impossible de fermer la source TWAIN
 2502 Informations sur l'image invalides lors de l'acquisition

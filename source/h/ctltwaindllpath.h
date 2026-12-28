@@ -25,10 +25,10 @@
 namespace dynarithmic
 {
     class CTL_TwainDLLHandle;
-    CTL_StringType GetDTWAINExecutionPath();
-    CTL_StringType GetDTWAINDLLPath();
-    CTL_StringType GetDTWAINTempFilePath(CTL_TwainDLLHandle* pHandle);
-    CTL_StringType GetDTWAININIPath();
+    std::wstring GetDTWAINExecutionPath();
+    std::wstring GetDTWAINDLLPath();
+    std::wstring GetDTWAINTempFilePath(CTL_TwainDLLHandle* pHandle);
+    std::wstring GetDTWAININIPath();
     std::string GetDTWAININIPathA();
 }
 #endif

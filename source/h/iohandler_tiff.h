@@ -33,17 +33,17 @@ namespace dynarithmic
             CTL_TiffIOHandler(CTL_TwainDib* pDib, int nFormat, const DTWAINImageInfoEx& ImageInfoEx) : CTL_ImageIOHandler(pDib),
                 m_nFormat(nFormat), m_ImageInfoEx(ImageInfoEx) {}
             ~CTL_TiffIOHandler() = default;
-            int WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct) override;
+            int WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct) override;
             void SetTiffFormat(int nFormat) { m_nFormat = nFormat; }
             int  GetTiffFormat() const { return m_nFormat; }
-            CTL_StringType GetFileName() const { return sActualFileName; }
+            auto GetFileName() const { return sActualFileName; }
             DTWAINTiffOutput& GetOutputHandler() { return m_TiffOutputHandler; }
 
         private:
-            int WriteOneTiffPage(LPCTSTR path, HANDLE bitmap, const DibMultiPageStruct* multiPageStruct);
+            int WriteOneTiffPage(LPCWSTR path, HANDLE bitmap, const DibMultiPageStruct* multiPageStruct);
             int m_nFormat;
             DTWAINImageInfoEx m_ImageInfoEx;
-            CTL_StringType sActualFileName;
+            std::wstring sActualFileName;
             CTL_StringType sPostscriptName;
             DTWAINTiffOutput m_TiffOutputHandler;
 

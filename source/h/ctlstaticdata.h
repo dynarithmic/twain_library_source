@@ -92,7 +92,7 @@ namespace dynarithmic
                INI_RESOURCEPATH_ITEM,
                LASTINIENTRY };
 
-        std::array<std::pair<int, std::string_view>, LASTINIENTRY> s_aINIKeys;
+        std::array<std::pair<int, std::wstring_view>, LASTINIENTRY> s_aINIKeys;
         int32_t                      s_nExtImageInfoOffset = 0;
         int                          s_nLoadingError = DTWAIN_ERR_BAD_HANDLE;
         bool                         s_bINIFileLoaded = false;
@@ -115,11 +115,11 @@ namespace dynarithmic
         CTL_GeneralResourceInfo         s_ResourceInfo;
         CTL_PDFMediaMap          s_PDFMediaMap;
         CTL_TwainConstantsMap s_TwainConstantsMap;
-        CTL_StringType           s_strResourcePath;  // path to the DTWAIN resource strings
-        CTL_StringType           s_strPersistentResourcePath;
-        CTL_StringType           s_DLLPath;
-        CTL_StringType           s_DLLParentPath;
-        CTL_StringType           s_sINIPath;
+        std::wstring             s_strResourcePath;  // path to the DTWAIN resource strings
+        std::wstring             s_strPersistentResourcePath;
+        std::wstring             s_DLLPath;
+        std::wstring             s_DLLParentPath;
+        std::wstring             s_sINIPath;
         CTL_StringType           s_StartupDSMSearchOrder = _T("CWSOU");
         CTL_StringType           s_StartupDSMSearchOrderDir;
         CTL_LongToStringMap      s_ErrorCodes;
@@ -159,14 +159,14 @@ namespace dynarithmic
         std::pair<bool, bool>    s_EmbeddedResourceStatus = { false, false };
         JxlDynamicLoader         s_JPEGXLDynLoader;
         int                      s_JPEGXLNumThreads = DTWAIN_DEFAULT;
-        BASIC_MAPTYPE_<int, CTL_StringType> s_mapComponentPaths;
+        BASIC_MAPTYPE_<int, std::wstring> s_mapComponentPaths;
         CTL_StaticDataStruct();
     };
 
     struct CTL_StaticData
     {
         static std::mutex               s_mutexInitDestroy;
-        static std::unique_ptr<CSimpleIniA>    s_iniInterface;
+        static std::unique_ptr<CSimpleIniW>    s_iniInterface;
         static CTL_StaticDataStruct& Get();
         static CTL_ThreadMap& GetThreadMap() { return Get().s_ThreadMap; }
         static HFONT& GetDialogFont() { return Get().s_DialogFont; }
@@ -212,11 +212,11 @@ namespace dynarithmic
         static CTL_TwainIDToStringMap& GetExtendedImageInfoMap() { return Get().s_MapExtendedImageInfo; }
         static int GetResourceLoadError() { return Get().s_nLoadingError; }
         static void SetResourceLoadError(int errNum) { Get().s_nLoadingError = errNum; }
-        static CSimpleIniA* GetINIInterface() { return s_iniInterface.get(); }
+        static auto* GetINIInterface() { return s_iniInterface.get(); }
         static CTL_PairToStringMap& GetResourceCache() { return Get().s_ResourceCache; }
         static CTL_StringToMapLongToStringMap& GetAllLanguagesResourceMap() { return Get().s_AllLanguageResourcesMap; }
         static CTL_LongToStringMap* GetLanguageResource(std::string_view sLang);
-        static std::string&         GetCurrentLanguageResourceKey() { return Get().s_CurrentResourceKey; }
+        static auto&  GetCurrentLanguageResourceKey() { return Get().s_CurrentResourceKey; }
         static void SetCurrentLanguageResourceKey(const std::string& sLang) { Get().s_CurrentResourceKey = sLang; }
         static CTL_LongToStringMap* GetCurrentLanguageResource();
         static CTL_GeneralResourceInfo& GetGeneralResourceInfo() { return Get().s_ResourceInfo; }
@@ -229,10 +229,10 @@ namespace dynarithmic
         static constexpr int GetDGResourceID() { return 8890; }
         static constexpr int GetDATResourceID() { return 8891; }
         static constexpr int GetMSGResourceID() { return 8892; }
-        static CTL_StringType& GetResourcePath() { return Get().s_strResourcePath; }
-        static CTL_StringType& GetPersistentResourcePath() { return Get().s_strPersistentResourcePath; }
-        static CTL_StringType& GetDLLPath() { return Get().s_DLLPath; }
-        static CTL_StringType& GetINIPath() { return Get().s_sINIPath; }
+        static auto& GetResourcePath() { return Get().s_strResourcePath; }
+        static auto& GetPersistentResourcePath() { return Get().s_strPersistentResourcePath; }
+        static auto& GetDLLPath() { return Get().s_DLLPath; }
+        static auto& GetINIPath() { return Get().s_sINIPath; }
         static CTL_StringType& GetStartupDSMSearchOrder() { return Get().s_StartupDSMSearchOrder; }
         static CTL_StringType& GetStartupDSMSearchOrderDir() { return Get().s_StartupDSMSearchOrderDir; }
         static bool IsUsingMultipleThreads() { return Get().s_multipleThreads; }
@@ -249,7 +249,7 @@ namespace dynarithmic
         static std::pair<bool, std::string> GetTwainNameFromConstantA(int lConstantType, TwainConstantType lTwainConstant);
         static std::pair<bool, std::wstring> GetTwainNameFromConstantW(int lConstantType, TwainConstantType lTwainConstant);
         static auto& GetAppWindowsToDisable() { return Get().s_appWindowsToDisable; }
-        static constexpr std::string_view GetINIKey(int nWhich) { return Get().s_aINIKeys[nWhich].second; }
+        static constexpr std::wstring_view GetINIKey(int nWhich) { return Get().s_aINIKeys[nWhich].second; }
         static std::string& GetAppTitle() { return Get().s_AppTitle; }
         static std::string& GetAppTitleHTML() { return Get().s_AppTitleHTML; }
         static std::pair<int32_t, int32_t>& GetSelectSourcePos() { return Get().s_SavedSelectSourcePos; }
@@ -265,10 +265,10 @@ namespace dynarithmic
         static SourceToUIAutocloseMap& GetSourceToUIAutocloseMap() { return Get().s_SourceToAutocloseMap; }
         static CTL_StringType& GetFileParseDelimiters() { return Get().s_FileParseDelimiters; }
         static CTL_StringType& GetApplicationName() { return Get().s_ApplicationName;  }
-        static CTL_StringType& GetDLLParentPath() { return Get().s_DLLParentPath; }
+        static auto& GetDLLParentPath() { return Get().s_DLLParentPath; }
         static CTL_AvailableFileFormatsMap& GetAvailableFileFormatsMap() { return Get().s_AvailableFileFormatsMap; }
         static SupportedBitDepthsMap& GetSupportedBPPMap() { return Get().s_supportedBitDepths; }
-        static CTL_StringType& GetComponentPath(int nComponent);
+        static std::wstring& GetComponentPath(int nComponent);
         static auto& GetComponentPathMap() { return Get().s_mapComponentPaths; }
         static JxlDynamicLoader& GetJPEGXLLoader() { return Get().s_JPEGXLDynLoader; }
         static int& GetJPEGXLNumThreads() { return Get().s_JPEGXLNumThreads;  }

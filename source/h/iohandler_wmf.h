@@ -31,7 +31,7 @@ namespace dynarithmic
             CTL_WmfIOHandler() : m_nFormat{} {}
             CTL_WmfIOHandler(CTL_TwainDib* pDib, int nFormat) :
                 CTL_ImageIOHandler(pDib), m_nFormat(nFormat) {}
-            int WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
+            int WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fh, DibMultiPageStruct* pDibStruct = nullptr) override;
 
         private:
             int m_nFormat;

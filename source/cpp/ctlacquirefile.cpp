@@ -91,11 +91,21 @@ namespace
         return allNames;
     }
 
-    std::string GetDirectoryCreationError(CTL_StringViewType fileName)
+    std::wstring GetDirectoryCreationError(const std::wstring& fileName)
     {
+        wchar_t buf[DTWAIN_USERRES_MAXSIZE];
+        std::wstring result;
+        DTWAIN_GetResourceStringW(IDS_LOGMSG_ERRORTEXT, buf, DTWAIN_USERRES_MAXSIZE);
+        result = buf;
+        result += L": DTWAIN_AcquireFile: ";
+        DTWAIN_GetResourceStringW(DTWAIN_ERR_CREATE_DIRECTORY, buf, DTWAIN_USERRES_MAXSIZE);
+        result += buf;
+        result += L": " + fileName;
+        return result;
+/*
         return  GetResourceStringFromMap(IDS_LOGMSG_ERRORTEXT) + ": DTWAIN_AcquireFile: " +
             GetResourceStringFromMap(-DTWAIN_ERR_CREATE_DIRECTORY) + ": " +
-            stringconversion::Convert_NativePtr_To_Ansi(fileName.data(), fileName.size());
+            stringconversion::Convert_NativePtr_To_Ansi(fileName.data(), fileName.size());*/
     }
 }
 
@@ -150,6 +160,11 @@ extern "C"
                 }
             }
         }
+
+        // Adjust lFileType if using OCR 
+        auto pOCR = pHandle->m_pOCRDefaultEngine;
+        if (pOCR)
+            lFileType = OCREngine::GetInternalOCRFileType(lFileType, pHandle->m_pOCRDefaultEngine->GetOCREngineType());
 
         DTWAIN_ARRAY tempNames = nullptr;
         DTWAINArrayPtr_RAII tempRAII(pHandle, &tempNames);
@@ -295,9 +310,13 @@ namespace dynarithmic
 
         DumpArrayContents(opts.getFileList(), 0, false, false);
         #ifdef _UNICODE
-            auto vTest = FileListToVector<std::wstring>(opts);
+            auto vTestOrig = FileListToVector<std::wstring>(opts);
+            auto vTest = vTestOrig;
         #else
-            auto vTest = FileListToVector<std::string>(opts);
+            auto vTestOrig = FileListToVector<std::string>(opts);
+            std::vector<std::wstring> vTest;
+            for (auto& str : vTestOrig)
+                vTest.push_back(stringconversion::Convert_Ansi_To_Wide(str));
         #endif
 
         opts.setDiscardDibs(!(opts.getFileFlags() & DTWAIN_NODELETEDIBS));
@@ -325,7 +344,8 @@ namespace dynarithmic
                     // Check for existing writable directory
                     if (!fileutils::directory_writeable(fileName.c_str()))
                     {
-                        LogWriterUtils::WriteLogInfoIndentedA(GetDirectoryCreationError(fileutils::get_parent_directory(fileName.c_str(), false)));
+                        LogWriterUtils::WriteLogInfoIndentedW(
+                            GetDirectoryCreationError(fileutils::get_parent_directory(fileName.c_str(), false)));
                         DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&]{ return true; }, DTWAIN_ERR_INVALID_DIRECTORY, false, FUNC_MACRO);
                     }
                 }
@@ -341,7 +361,7 @@ namespace dynarithmic
                         if (!dirCreated.first)
                         {
                             // directory creation failed for one of the files.  
-                            LogWriterUtils::WriteLogInfoIndentedA(GetDirectoryCreationError(testDir));
+                            LogWriterUtils::WriteLogInfoIndentedW(GetDirectoryCreationError(testDir));
                             DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&]
                                 { return dirCreated.first == false;  }, DTWAIN_ERR_CREATE_DIRECTORY, false, FUNC_MACRO);
                         }

@@ -236,6 +236,7 @@ namespace dynarithmic
             FileType == TWAINFileFormat_TIFFCCITTRLEWMULTI ||
             FileType == TWAINFileFormat_DCX ||
             FileType == TWAINFileFormat_TEXTMULTI ||
+            FileType == TWAINFileFormat_TEXTTesseractMULTI ||
             FileType == TWAINFileFormat_BIGTIFFLZWMULTI ||
             FileType == TWAINFileFormat_BIGTIFFNONEMULTI ||
             FileType == TWAINFileFormat_BIGTIFFPACKBITSMULTI ||
@@ -388,6 +389,13 @@ namespace dynarithmic
     constexpr bool IsSupportedFileFormat(int nFileFormat) 
     {
         return generic_array_finder(EnumTwainFileFormats(), nFileFormat).first;
+    }
+
+    constexpr bool IsSupportedFileFormatEx(int nFileFormat) 
+    {
+        constexpr std::array<int, 2> ca = { TWAINFileFormat_TEXTTesseract, TWAINFileFormat_TEXTTesseractMULTI };
+        return generic_array_finder(EnumTwainFileFormats(), nFileFormat).first || 
+               generic_array_finder(ca, nFileFormat).first;
     }
 
     constexpr LONG GetArrayTypeFromCapType(TW_UINT16 CapType) noexcept
@@ -757,6 +765,8 @@ namespace dynarithmic
             case DTWAIN_COMPONENT_JPEGXL:
             case DTWAIN_COMPONENT_RESOURCES:
             case DTWAIN_COMPONENT_TRANSYMOCR:
+            case DTWAIN_COMPONENT_TESSERACTOCR:    
+            case DTWAIN_COMPONENT_TESSERACTDATADIR:    
                 return true;
         }
         return false;

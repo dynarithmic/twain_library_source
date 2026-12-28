@@ -226,7 +226,8 @@ namespace dynarithmic
 
             static void         EndTwainUI(const CTL_ITwainSession* pSession, CTL_ITwainSource* pSource);
 
-            static int          CopyFile(CTL_StringType strIn, CTL_StringType strOut);
+            static bool         CopyFile(std::wstring_view strIn, std::wstring_view strOut);
+
             static LONG         GetCapFromCapName( const char *szCapName );
             static bool         SetDefaultSource( CTL_ITwainSession *pSession, CTL_ITwainSource *pSource );
 

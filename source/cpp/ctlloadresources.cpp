@@ -147,7 +147,7 @@ namespace
         return;
     }
 
-    std::pair<bool, int> LoadLanguageResourceFromFileA(const char* szLangName, std::string_view sPath, bool clearEntry, bool bIsCustom)
+    std::pair<bool, int> LoadLanguageResourceFromFileA(const char* szLangName, std::wstring_view sPath, bool clearEntry, bool bIsCustom)
     {
         auto& allLanguages = CTL_StaticData::GetAllLanguagesResourceMap();
 
@@ -193,8 +193,7 @@ namespace
                     descr.clear();
                     getline(strm, descr);
                     if (resourceID == IDS_DTWAIN_APPTITLE || resourceID == IDS_DTWAIN_APPTITLE_HTML)
-                        descr = stringconversion::Convert_Native_To_Ansi(
-                            CTL_StaticData::GetTwainNameFromConstant(DTWAIN_CONSTANT_DLLINFO, resourceID).second);
+                        descr = CTL_StaticData::GetTwainNameFromConstant(DTWAIN_CONSTANT_DLLINFO, resourceID).second;
                     stringutils::TrimAll(descr);
                     descr = stringutils::ReplaceAll<std::string>(descr, "{short_version}", DTWAIN_VERINFO_FILEVERSION);
                     descr = stringutils::ReplaceAll<std::string>(descr, "{company_name}", DTWAIN_VERINFO_COMPANYNAME);
@@ -377,11 +376,12 @@ namespace
             std::string name;
             strm >> name;
             name = stringutils::TrimAll(name);
-            std::vector<std::string> vExt;
+            std::vector<std::wstring> vExt;
             std::string ext;
             while (strm >> ext)
-                vExt.push_back(ext);
-            availableFileMap.insert({ fileType, {name,vExt} });
+                vExt.push_back(stringconversion::Convert_Ansi_To_Wide(ext));
+            FileFormatNode fNode(stringconversion::Convert_Ansi_To_Wide(name), vExt);
+            availableFileMap.insert({ fileType, fNode });
         }
 
         auto iniInterface = CTL_StaticData::GetINIInterface();
@@ -563,9 +563,9 @@ namespace
             }
 
             fileSaveMap[fileType] = { fileType,
-                stringconversion::Convert_Ansi_To_Native(vParsedComponents[2]),
-                stringconversion::Convert_Ansi_To_Native(vParsedComponents[3]),
-                stringconversion::Convert_Ansi_To_Native(vParsedComponents[4]) };
+                stringconversion::Convert_Ansi_To_Wide(vParsedComponents[2]),
+                stringconversion::Convert_Ansi_To_Wide(vParsedComponents[3]),
+                stringconversion::Convert_Ansi_To_Wide(vParsedComponents[4]) };
         }
 
         // Now read in the Twain compression -> image type mapping
@@ -616,21 +616,21 @@ namespace
 
 namespace dynarithmic
 {
-    CTL_StringType CreateResourcePathName()
+    std::wstring CreateResourcePathName()
     {
-        CTL_StringType sPath;
+        std::wstring sPath;
         if (CTL_StaticData::GetResourcePath().empty())
             sPath = GetDTWAINExecutionPath();
         else
-            sPath = WindowsAPIImplDef::RemoveBackslashFromDirectory(CTL_StaticData::GetResourcePath());
-        sPath = WindowsAPIImplDef::AddBackslashToDirectory(sPath);
+            sPath = WindowsAPIImplW::RemoveBackslashFromDirectory(CTL_StaticData::GetResourcePath());
+        sPath = WindowsAPIImplW::AddBackslashToDirectory(sPath);
         auto& resourcePath = CTL_StaticData::GetResourcePath();
         if (resourcePath.empty())
             resourcePath = sPath;
         return sPath;
     }
 
-    CTL_StringType CreateResourceFileName(LPCTSTR resName)
+    std::wstring CreateResourceFileName(const wchar_t* resName)
     {
         return CreateResourcePathName() + resName;
     }
@@ -693,9 +693,9 @@ namespace dynarithmic
         {
             resourceStatus.first = false; // Not using embedded resources
             CTL_TWAINDecoderStruct ErrorStruct;
-            auto sPath = CreateResourceFileName(DTWAINRESOURCEINFOFILE);
+            auto sPath = CreateResourceFileName(WIDEN(DTWAINRESOURCEINFOFILE));
             retValue.resourcePath = sPath;
-            auto sPathA = stringconversion::Convert_Native_To_Ansi(sPath, sPath.length());
+            auto sPathA = stringconversion::Convert_Wide_To_Ansi(sPath, sPath.length());
             std::ifstream ifs(sPathA);
             retValue.errorValue[ResourceLoadingInfo::DTWAIN_RESLOAD_INFOFILE_LOADED] = ifs ? true : false;
 
@@ -735,8 +735,8 @@ namespace dynarithmic
     std::vector<std::string> GetLangResourceNames()
     {
         std::vector<std::string> ret;
-        const auto sPath = CreateResourceFileName(DTWAINLANGRESOURCENAMESFILE);
-        const std::string sPathA = stringconversion::Convert_Native_To_Ansi(sPath, sPath.length());
+        const auto sPath = CreateResourceFileName(WIDEN(DTWAINLANGRESOURCENAMESFILE));
+        const std::string sPathA = stringconversion::Convert_Wide_To_Ansi(sPath, sPath.length());
         std::ifstream ifs(sPathA);
         if (!ifs)
             return ret;
@@ -801,6 +801,11 @@ namespace dynarithmic
         return retString;
     }
 
+    std::wstring GetResourceStringFromMapW(LONG nResourceID)
+    {
+        auto retString = GetResourceStringFromMap(nResourceID);
+        return stringconversion::Convert_UTF8_To_UTF16(retString).first;
+    }
 
     // Only works for english language and embedded resource
     bool LoadLanguageResourceFromRC()
@@ -863,14 +868,15 @@ namespace dynarithmic
         return true;
     }
 
-    std::string GetResourceFileNameA(LPCSTR lpszName, LPCTSTR szPrefix)
+    std::wstring GetResourceFileNameA(LPCSTR lpszName, const wchar_t* szPrefix)
     {
         const auto resPath = CreateResourceFileName(szPrefix);
-        const std::string sPathA = stringconversion::Convert_Native_To_Ansi(resPath);
-        return sPathA + lpszName + static_cast<std::string>(".txt");
+        auto strName = stringconversion::Convert_AnsiPtr_To_Wide(lpszName);
+        return resPath + strName + L".txt";
     }
 
-    std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)
+    std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, 
+                                               const CTL_ResourceRegistryMap& registryMap, bool bClear)
     {
         const auto iter = registryMap.find(lpszName);
         if (iter != registryMap.end())
@@ -897,7 +903,8 @@ namespace dynarithmic
 
     std::pair<bool, int> LoadLanguageResourceA(const char* lpszName, bool bClear)
     {
-        return LoadLanguageResourceFromFileA(lpszName, GetResourceFileNameA(lpszName, DTWAINLANGRESOURCEFILE), bClear, false);
+        return LoadLanguageResourceFromFileA(lpszName, 
+            GetResourceFileNameA(lpszName, WIDEN(DTWAINLANGRESOURCEFILE)), bClear, false);
     }
 
     std::pair<bool, int> LoadLanguageResourceA(std::string_view lpszName, const CTL_ResourceRegistryMap& registryMap, bool bClear)

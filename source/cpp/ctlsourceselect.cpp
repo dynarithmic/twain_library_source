@@ -145,9 +145,9 @@ namespace
         auto* customProfile = CTL_StaticData::GetINIInterface();
         if (customProfile)
         {
-            const char* defSource = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SOURCES_KEY).data(), 
+            const wchar_t* defSource = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SOURCES_KEY).data(), 
                                                             CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_DEFAULT_ITEM).data());
-            return stringconversion::Convert_AnsiPtr_To_Native(defSource);
+            return stringconversion::Convert_WidePtr_To_Native(defSource);
         }
         return {};
     }

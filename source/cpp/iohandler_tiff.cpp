@@ -121,7 +121,8 @@ namespace
     }
 }
 
-int CTL_TiffIOHandler::WriteOneTiffPage(LPCTSTR path, HANDLE bitmap, const DibMultiPageStruct* multiPageStruct)
+
+int CTL_TiffIOHandler::WriteOneTiffPage(LPCWSTR path, HANDLE bitmap, const DibMultiPageStruct* multiPageStruct)
 {
     auto& outputHandler = GetOutputHandler();
 
@@ -196,7 +197,7 @@ int CTL_TiffIOHandler::WriteOneTiffPage(LPCTSTR path, HANDLE bitmap, const DibMu
     if (!multiPageStruct || multiPageStruct->Stage == 0 || multiPageStruct->Stage == DIB_MULTI_FIRST)
     {
         // If first page or if single page TIFF, write first page
-        const std::wstring fnameW = stringconversion::Convert_NativePtr_To_Wide(path);
+        const std::wstring fnameW = path;
 
         tiffOptions.software = GetCopyrightString();
 
@@ -222,7 +223,7 @@ int CTL_TiffIOHandler::WriteOneTiffPage(LPCTSTR path, HANDLE bitmap, const DibMu
     return DTWAIN_NO_ERROR;
 }
 
-int CTL_TiffIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* pMultiPageStruct)
+int CTL_TiffIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* pMultiPageStruct)
 {
     // Get the current TIFF type from the Source
     if (m_ImageInfoEx.theSource &&
@@ -237,7 +238,7 @@ int CTL_TiffIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhF
     {
         // Attempt to delete the file
         if (!fileutils::delete_file(sActualFileName.c_str()))
-            LogWriterUtils::WriteLogInfoIndentedA("Could not delete existing file " + stringconversion::Convert_Native_To_Ansi(sActualFileName));
+            LogWriterUtils::WriteLogInfoIndentedW(L"Could not delete existing file " + sActualFileName);
     }
 
     auto retVal = WriteOneTiffPage(sActualFileName.c_str(), m_pDib->GetHandle(), pMultiPageStruct);

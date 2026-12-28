@@ -64,7 +64,7 @@ bool CTL_ImageIOHandler::IsValidBitDepth(LONG FileType, LONG bitDepth)
     return true;
 }
 
-int CTL_ImageIOHandler::WriteBitmapImpl(LPCTSTR szFile, int nFormat, bool bOpenFile, int fh, DibMultiPageStruct* pMultiDibStruct/* = nullptr*/)
+int CTL_ImageIOHandler::WriteBitmapImpl(LPCWSTR szFile, int nFormat, bool bOpenFile, int fh, DibMultiPageStruct* pMultiDibStruct/* = nullptr*/)
 {
     if (!m_pDib || !m_pDib->GetHandle())
         return DTWAIN_ERR_DIB;
@@ -86,11 +86,11 @@ void CTL_ImageIOHandler::SetPageWriteStatus(int nFormat, int Stage)
         auto iter = availableFileTypes.find(nFormat);
         if ( iter != availableFileTypes.end())
         {
-            std::string fileFormat = iter->second.m_formatName;
+            auto fileFormat = iter->second.m_formatName;
 
             if (isFirstPage)
             {
-                LogWriterUtils::WriteLogInfoIndentedA("Writing " + fileFormat + " file");
+                LogWriterUtils::WriteLogInfoIndentedW(L"Writing " + fileFormat + L" file");
                 SetNumPagesWritten(1);
             }
             else
@@ -98,7 +98,7 @@ void CTL_ImageIOHandler::SetPageWriteStatus(int nFormat, int Stage)
             {
                 auto numPages = GetNumPagesWritten();
                 SetNumPagesWritten(numPages + 1);
-                LogWriterUtils::WriteLogInfoIndentedA("Writing " + fileFormat + " page " + std::to_string(numPages + 1));
+                LogWriterUtils::WriteLogInfoIndentedW(L"Writing " + fileFormat + L" page " + std::to_wstring(numPages + 1));
             }
         }
     }

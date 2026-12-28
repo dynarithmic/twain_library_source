@@ -56,11 +56,11 @@ namespace
     }
 }
 
-int CTL_TgaIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
+int CTL_TgaIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
 {
     HANDLE hDib = m_pDib->GetHandle();
 
-    std::wstring fName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring fName = szFile;
 
     TgaSessionOptions opts{};
     opts.useRle = m_ImageInfoEx.IsRLE;

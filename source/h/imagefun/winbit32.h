@@ -184,7 +184,7 @@ namespace dynarithmic
 
             virtual void SetMultiPageStatus(DibMultiPageStruct * /*pStruct*/) { }
             virtual void GetMultiPageStatus(DibMultiPageStruct * /*pStruct*/) { }
-            virtual int WriteGraphicFile(CTL_ImageIOHandler* /*pThis*/, LPCTSTR /*path*/, HANDLE /*bitmap*/, void * /*pUserInfo*/ = nullptr) = 0;
+            virtual int WriteGraphicFile(CTL_ImageIOHandler* /*pThis*/, LPCWSTR /*path*/, HANDLE /*bitmap*/, void * /*pUserInfo*/ = nullptr) = 0;
             static HANDLE CreateDIB(int width, int height, int bpp, LPSTR palette= nullptr);
 
             LONG    GetLastError() const { return m_lasterror; }

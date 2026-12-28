@@ -27,13 +27,14 @@
 #include "ctlstringutilsx.h"
 #include "ctldtwainhandle.h"
 #include "ctltwaindllpath.h"
+#include "dtwstrfn.h"
 
 using namespace dynarithmic;
 namespace stringutils = basicstringutils;
 
 namespace dynarithmic
 {
-    CTL_StringType GetDTWAINTempFilePath(CTL_TwainDLLHandle* pHandle)
+    std::wstring GetDTWAINTempFilePath(CTL_TwainDLLHandle* pHandle)
     {
         if (!pHandle)
             return {};
@@ -48,8 +49,8 @@ namespace dynarithmic
             else
                 pHandle->m_sTempFilePath = tempPath;
         }
-        std::string msg = "Temp path is " + stringconversion::Convert_Native_To_Ansi(pHandle->m_sTempFilePath);
-        LogWriterUtils::WriteLogInfoIndentedA(msg);
+        std::wstring msg = L"Temp path is " + pHandle->m_sTempFilePath;
+        LogWriterUtils::WriteLogInfoIndentedW(msg);
         return pHandle->m_sTempFilePath;
     }
 }
@@ -71,7 +72,7 @@ extern "C"
                     #ifdef _UNICODE
                     auto retVal = p.generic_wstring();
                     #else
-                    auto retVal = p.generic_string();
+                    auto retVal = stringconversion::Convert_UTF8_To_UTF16(p.generic_string()).first;
                     #endif
                     pHandle->m_sTempFilePath = retVal;
                     LOG_FUNC_EXIT_NONAME_PARAMS(true)
@@ -83,20 +84,28 @@ extern "C"
         else
         if (CreationFlags & DTWAIN_TEMPDIR_CREATEDIRECTORY)
         {
+            #ifdef _UNICODE
+            sFilePathW = szFilePath;
+            #else
+                const auto [sFilePathW, converted] =
+                    stringconversion::Convert_UTF8_To_UTF16(szFilePath);
+            #endif
+
             bool bLogMessages = (CTL_StaticData::GetLogFilterFlags()) ? true : false;
-            CTL_StringType sTemp = WindowsAPIImplDef::RemoveBackslashFromDirectory(szFilePath);
+            auto sTemp = WindowsAPIImplW::RemoveBackslashFromDirectory(sFilePathW);
             auto dirCreated = fileutils::create_directory(sTemp.c_str());
             if (!dirCreated.first)
             {
                 if (bLogMessages)
                 {
-                    std::string sMessage = GetResourceStringFromMap(-DTWAIN_ERR_CREATE_DIRECTORY) + ": " + 
-                        stringutils::QuoteString(dirCreated.second);
-                    LogWriterUtils::WriteLogInfoIndentedA(sMessage);
+                    wchar_t szErrMsg[DTWAIN_USERRES_MAXSIZE];
+                    DTWAIN_GetResourceStringW(-DTWAIN_ERR_CREATE_DIRECTORY, szErrMsg, DTWAIN_USERRES_MAXSIZE);
+                    std::wstring sMessage = szErrMsg + std::wstring(L": ") + stringutils::QuoteString(dirCreated.second);
+                    LogWriterUtils::WriteLogInfoIndentedW(sMessage);
                 }
                 DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return false; }, DTWAIN_ERR_CREATE_DIRECTORY, false, FUNC_MACRO);
             }
-            pHandle->m_sTempFilePath = WindowsAPIImplDef::AddBackslashToDirectory(sTemp);
+            pHandle->m_sTempFilePath = WindowsAPIImplW::AddBackslashToDirectory(sTemp);
             LOG_FUNC_EXIT_NONAME_PARAMS(true)
         }
         LOG_FUNC_EXIT_NONAME_PARAMS(false)
@@ -115,7 +124,12 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((szFilePath, nMaxLen))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        #ifdef _UNICODE
         const LONG nRealLen = CopyInfoToCString(GetDTWAINTempFilePath(pHandle), szFilePath, nMaxLen);
+        #else
+        auto str8 = stringconversion::Convert_UTF16_To_UTF8(GetDTWAINTempFilePath(pHandle)).first;
+        const LONG nRealLen = CopyInfoToCString(str8, szFilePath, nMaxLen);
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szFilePath))
         LOG_FUNC_EXIT_NONAME_PARAMS(nRealLen)
         CATCH_BLOCK(DTWAIN_FAILURE1)

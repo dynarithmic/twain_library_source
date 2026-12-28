@@ -304,11 +304,11 @@ namespace
     };
 }
 
-int CTL_PDFIOHandler::WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fhFile, DibMultiPageStruct* pMultiPageStruct)
+int CTL_PDFIOHandler::WriteBitmap(LPCWSTR szFile, bool bOpenFile, int fhFile, DibMultiPageStruct* pMultiPageStruct)
 {
     // Now add this to PDF page
     CPDFImageHandler PDFHandler(szFile, m_ImageInfoEx);
-    CTL_StringType szTempFile;
+    std::wstring szTempFile;
     const auto pHandle = m_ImageInfoEx.theSource->GetDTWAINHandle();
 
     SetPageWriteStatus(m_nFormat, pMultiPageStruct ? pMultiPageStruct->Stage : 0);
@@ -342,31 +342,31 @@ int CTL_PDFIOHandler::WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fhFile, Di
                 // Make a JPEG from this info
                 if ( m_pDib->GetDepth() > 1 )
                 {
-                    szTempFile += GetGUID() + _T(".JPG");
-                    auto szTempFileA = stringconversion::Convert_Native_To_Ansi(szTempFile);
-                    LogWriterUtils::WriteLogInfoIndentedA(GetResourceStringFromMap(IDS_LOGMSG_TEMPIMAGEFILETEXT) + " " + szTempFileA);
+                    szTempFile += GetGUIDImpl<std::wstring>() + L".JPG";
+                    auto szTempFileA = szTempFile;
+                    LogWriterUtils::WriteLogInfoIndentedW(GetResourceStringFromMapW(IDS_LOGMSG_TEMPIMAGEFILETEXT) + L" " + szTempFileA);
 
                     // Create a JPEG
                     m_JpegHandler.SetDib(m_pDib);
                     bRet = m_JpegHandler.WriteBitmap(szTempFile.c_str(), bOpenFile, fhFile);
                     if ( bRet != 0 )
                     {
-                        LogWriterUtils::WriteLogInfoIndentedA(GetResourceStringFromMap(IDS_LOGMSG_TEMPFILECREATEERRORTEXT) + " " + szTempFileA);
+                        LogWriterUtils::WriteLogInfoIndentedW(GetResourceStringFromMapW(IDS_LOGMSG_TEMPFILECREATEERRORTEXT) + L" " + szTempFileA);
                         fileutils::delete_file(szTempFile.c_str());
                         return bRet;
                     }
                     else
-                        LogWriterUtils::WriteLogInfoIndentedA(GetResourceStringFromMap(IDS_LOGMSG_IMAGEFILESUCCESSTEXT) + " " + szTempFileA);
+                        LogWriterUtils::WriteLogInfoIndentedW(GetResourceStringFromMapW(IDS_LOGMSG_IMAGEFILESUCCESSTEXT) + L" " + szTempFileA);
                     PDFHandler.SetImageType(0);
                 }
                 else
                     // make a CCITTFaxDecode
                 {
                     DibMultiPageStruct dps = {};
-                    szTempFile += GetGUID() + _T(".TIF");
-                    auto szTempFileA = stringconversion::Convert_Native_To_Ansi(szTempFile);
+                    szTempFile += GetGUIDImpl<std::wstring>() + L".TIF";
+                    auto szTempFileA = szTempFile;
 
-                    LogWriterUtils::WriteLogInfoIndentedA(GetResourceStringFromMap(IDS_LOGMSG_TEMPIMAGEFILETEXT) + " " + szTempFileA);
+                    LogWriterUtils::WriteLogInfoIndentedW(GetResourceStringFromMapW(IDS_LOGMSG_TEMPIMAGEFILETEXT) + L" " + szTempFileA);
 
                     // Create a TIFF file
                     m_TiffHandler.SetDib(m_pDib);
@@ -375,14 +375,14 @@ int CTL_PDFIOHandler::WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fhFile, Di
 
                     if ( bRet != 0 )
                     {
-                        LogWriterUtils::WriteLogInfoIndentedA(GetResourceStringFromMap(IDS_LOGMSG_TEMPFILECREATEERRORTEXT) + " " + szTempFileA);
+                        LogWriterUtils::WriteLogInfoIndentedW(GetResourceStringFromMapW(IDS_LOGMSG_TEMPFILECREATEERRORTEXT) + L" " + szTempFileA);
                         return bRet;
                     }
                     else
                     {
                         dps.Stage = DIB_MULTI_LAST;
                         bRet = m_TiffHandler.WriteBitmap(szTempFile.c_str(), bOpenFile, 0, &dps);
-                        LogWriterUtils::WriteLogInfoIndentedA(GetResourceStringFromMap(IDS_LOGMSG_IMAGEFILESUCCESSTEXT) + " "+ szTempFileA);
+                        LogWriterUtils::WriteLogInfoIndentedW(GetResourceStringFromMapW(IDS_LOGMSG_IMAGEFILESUCCESSTEXT) + L" "+ szTempFileA);
                     }
                     PDFHandler.SetImageType(1);
                 }
@@ -391,10 +391,10 @@ int CTL_PDFIOHandler::WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fhFile, Di
         else
         {
             // call splitpath
-            CTL_StringArrayType pathValues;
+            std::vector<std::wstring> pathValues;
             filenameutils::SplitPath(m_ImageInfoEx.szImageFileName, pathValues);
             szTempFile = m_ImageInfoEx.szImageFileName;
-            if ( basicstringutils::CompareNoCase(pathValues[filenameutils::EXTENSION_POS], _T("TIF")))
+            if ( basicstringutils::CompareNoCase<std::wstring>(pathValues[filenameutils::EXTENSION_POS], L"TIF"))
                 PDFHandler.SetImageType(1);
             else
                 PDFHandler.SetImageType(0);
@@ -506,11 +506,11 @@ int CTL_PDFIOHandler::WriteBitmap(LPCTSTR szFile, bool bOpenFile, int fhFile, Di
     return bRet;
 }
 
-int CTL_PDFIOHandler::GetOCRText(LPCTSTR filename, int pageType, std::string& sText)
+int CTL_PDFIOHandler::GetOCRText(LPCWSTR filename, int pageType, std::string& sText)
 {
     sText.clear();
 
-    CTL_StringType sFileToUse = filename;
+    auto sFileToUse = filename;
 
     // Get the temp file path
     const auto pHandle = m_ImageInfoEx.theSource->GetDTWAINHandle();

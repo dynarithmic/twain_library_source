@@ -32,7 +32,7 @@ namespace
 {
     DTWAIN_ARRAY GetFileTypes(CTL_TwainDLLHandle* pHandle, int nType)
     {
-        constexpr std::array<std::string_view, 3> sNames = { "","-Single","-Multi" };
+        constexpr std::array<std::wstring_view, 3> sNames = { L"", L"-Single", L"-Multi" };
         DTWAIN_ARRAY aFileTypes = CreateArrayFromFactory(pHandle, DTWAIN_ARRAYLONG, 0).second;
         if (aFileTypes)
         {
@@ -41,24 +41,24 @@ namespace
             for (auto& pr : availableFileTypes)
             {
                 auto val = pr.first;
-                if (basicstringutils::EndsWith(std::string_view(pr.second.m_formatName),
-                    sNames[nType]))
+                bool isSuffix = basicstringutils::EndsWith<std::wstring>(pr.second.m_formatName, sNames[nType].data());
+                if (isSuffix)
                     factory->add_to_back(aFileTypes, &val, 1);
             }
         }
         return aFileTypes;
     }
 
-    std::string GetFileTypeExtensionsInternal(int nType)
+    std::wstring GetFileTypeExtensionsInternal(int nType)
     {
         const auto& availableFileTypes = CTL_StaticData::GetAvailableFileFormatsMap();
         const auto iter = availableFileTypes.find(nType);
         if (iter != availableFileTypes.end())
-            return basicstringutils::Join<std::string>(iter->second.m_vExtensions, "|");
+            return basicstringutils::Join<std::wstring>(iter->second.m_vExtensions, L"|");
         return {};
     }
 
-    std::string GetFileTypeNameInternal(int nType)
+    std::wstring GetFileTypeNameInternal(int nType)
     {
         const auto& availableFileTypes = CTL_StaticData::GetAvailableFileFormatsMap();
         const auto iter = availableFileTypes.find(nType);
@@ -68,7 +68,7 @@ namespace
     }
 
     template <typename Fn>
-    LONG GetFileTypeInfo(Fn infoFn, int nType, LPTSTR lpszName, LONG nMaxLen)
+    LONG GetFileTypeInfo(Fn infoFn, int nType, LPCWSTR lpszName, LONG nMaxLen)
     {
         LONG realLen = -1;
         std::string str = infoFn(nType);
@@ -86,8 +86,10 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((nType, lpszName, nMaxLen))
         VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto sTypeName = stringconversion::Convert_Wide_To_Native(GetFileTypeNameInternal(nType));
+        auto nRetVal = CopyInfoToCString(sTypeName, lpszName, nMaxLen);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszName))
-        LOG_FUNC_EXIT_NONAME_PARAMS(GetFileTypeInfo(&GetFileTypeNameInternal, nType, lpszName, nMaxLen))
+        LOG_FUNC_EXIT_NONAME_PARAMS(nRetVal)
         CATCH_BLOCK(-1)
     }
 
@@ -95,8 +97,10 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((nType, lpszName, nMaxLen))
         VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto sTypeName = stringconversion::Convert_Wide_To_Native(GetFileTypeExtensionsInternal(nType));
+        auto nRetVal = CopyInfoToCString(sTypeName, lpszName, nMaxLen);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszName))
-        LOG_FUNC_EXIT_NONAME_PARAMS(GetFileTypeInfo(&GetFileTypeExtensionsInternal, nType, lpszName, nMaxLen))
+        LOG_FUNC_EXIT_NONAME_PARAMS(nRetVal)
         CATCH_BLOCK(-1)
     }
 

@@ -59,7 +59,7 @@ CTL_JpegXRIOHandler::CTL_JpegXRIOHandler(CTL_TwainDib* pDib, const DTWAINImageIn
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-int CTL_JpegXRIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
+int CTL_JpegXRIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
 {
     HANDLE hDib = m_pDib->GetHandle();
     JxrSessionOptions opts{};
@@ -68,7 +68,7 @@ int CTL_JpegXRIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*f
     opts.text.comment = GetCopyrightString();
     opts.progressive = m_ImageInfoEx.bProgressiveJpegXR;
 
-    std::wstring fName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring fName = szFile;
 
     if (!WriteOneDibHandleToJxr(fName, opts, hDib))
         return DTWAIN_ERR_FILEWRITE;

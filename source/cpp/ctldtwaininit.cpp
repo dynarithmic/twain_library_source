@@ -123,13 +123,13 @@ namespace
         if (!customProfile)
             return;
 
-        std::string szStr = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_LANGUAGE_KEY).data(),
-            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_DEFAULT_ITEM).data(),"");
+        std::wstring szStr = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_LANGUAGE_KEY).data(),
+            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_DEFAULT_ITEM).data(),L"");
         const auto* resourcePath = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_LANGUAGE_KEY).data(),
                                     CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_RESOURCEPATH_ITEM).data(), nullptr);
         if (resourcePath != nullptr)
         {
-            SetComponentPath(pHandle, DTWAIN_COMPONENT_RESOURCES, stringconversion::Convert_Ansi_To_Native(resourcePath));
+            SetComponentPath(pHandle, DTWAIN_COMPONENT_RESOURCES, resourcePath);
         }
         if ( szStr.empty() )
         {
@@ -138,7 +138,8 @@ namespace
         else
         {
             // Use the English resources by default
-            if (!LoadLanguageResourceA(szStr, pHandle->GetResourceRegistry(), bClear).first)
+            if (!LoadLanguageResourceA(
+                stringconversion::Convert_Wide_To_Ansi(szStr), pHandle->GetResourceRegistry(), bClear).first)
             {
                 // Too bad.  Last chance -- load english resources directly from internal rc.
                 // Note that unlike the text resources that should have been loaded, 
@@ -150,20 +151,20 @@ namespace
         // Load error flags if defined
         struct ProfileSettingsInt
         {
-            LPCSTR section;
-            LPCSTR name;
+            LPCWSTR section;
+            LPCWSTR name;
             long orValue;
         };
         constexpr ProfileSettingsInt allIntProfiles[] = {
-            { "DSMErrorLogging", "Decode_Identity1", DTWAIN_LOG_DECODE_SOURCE },
-            { "DSMErrorLogging", "Decode_Identity2", DTWAIN_LOG_DECODE_DEST },
-            { "DSMErrorLogging", "Decode_Data", DTWAIN_LOG_DECODE_TWMEMREF },
-            { "DSMErrorLogging", "Decode_Events", DTWAIN_LOG_DECODE_TWEVENT },
-            { "DSMErrorLogging", "CallStack", DTWAIN_LOG_CALLSTACK },
-            { "DSMErrorLogging", "ShowExceptions", DTWAIN_LOG_SHOWEXCEPTIONS },
-            { "DSMErrorLogging", "DisplayLibErrors", DTWAIN_LOG_ERRORMSGBOX },
-            { "DSMErrorLogging", "DisplayInitFailErrors", DTWAIN_LOG_INITFAILURE },
-            { "DSMErrorLogging", "BufferErrors", DTWAIN_LOG_USEBUFFER } };
+            { L"DSMErrorLogging", L"Decode_Identity1", DTWAIN_LOG_DECODE_SOURCE },
+            { L"DSMErrorLogging", L"Decode_Identity2", DTWAIN_LOG_DECODE_DEST },
+            { L"DSMErrorLogging", L"Decode_Data", DTWAIN_LOG_DECODE_TWMEMREF },
+            { L"DSMErrorLogging", L"Decode_Events", DTWAIN_LOG_DECODE_TWEVENT },
+            { L"DSMErrorLogging", L"CallStack", DTWAIN_LOG_CALLSTACK },
+            { L"DSMErrorLogging", L"ShowExceptions", DTWAIN_LOG_SHOWEXCEPTIONS },
+            { L"DSMErrorLogging", L"DisplayLibErrors", DTWAIN_LOG_ERRORMSGBOX },
+            { L"DSMErrorLogging", L"DisplayInitFailErrors", DTWAIN_LOG_INITFAILURE },
+            { L"DSMErrorLogging", L"BufferErrors", DTWAIN_LOG_USEBUFFER } };
 
         auto& logFilterFlags = CTL_StaticData::GetLogFilterFlags();
         std::for_each(allIntProfiles, std::end(allIntProfiles), [&](const ProfileSettingsInt& ps)
@@ -173,27 +174,27 @@ namespace
                     logFilterFlags |= ps.orValue;
             });
 
-        auto nVal = customProfile->GetLongValue("DSMErrorLogging", "EnableNone", 0);
+        auto nVal = customProfile->GetLongValue(L"DSMErrorLogging", L"EnableNone", 0);
         if (nVal == 1)
             logFilterFlags = 0;
 
-        nVal = customProfile->GetLongValue("DSMErrorLogging", "EnableAll", 0);
+        nVal = customProfile->GetLongValue(L"DSMErrorLogging", L"EnableAll", 0);
         if (nVal != 0)
             logFilterFlags = 0xFFFFFFFFL & ~DTWAIN_LOG_USEFILE;
 
-        szStr = customProfile->GetValue("DSMErrorLogging", "File", "");
+        szStr = customProfile->GetValue(L"DSMErrorLogging", L"File", L"");
         if (!szStr.empty())
         {
             logFilterFlags |= DTWAIN_LOG_USEFILE;
-            OpenLogging(stringconversion::Convert_Ansi_To_Native(szStr, szStr.size()).c_str(), logFilterFlags);
+            OpenLogging(szStr.c_str(), logFilterFlags);
             CTL_StaticData::GetLogger().StatusOutFast("In DTWAIN_SysInitialize()");
         }
 
-        nVal = customProfile->GetLongValue("DSMErrorLogging", "BufferErrorThreshold", 50);
+        nVal = customProfile->GetLongValue(L"DSMErrorLogging", L"BufferErrorThreshold", 50);
         if (logFilterFlags & DTWAIN_LOG_USEBUFFER)
             DTWAIN_SetErrorBufferThreshold(nVal);
 
-        nVal = customProfile->GetLongValue("DSMErrorLogging", "AppHandlesExceptions", 0);
+        nVal = customProfile->GetLongValue(L"DSMErrorLogging", L"AppHandlesExceptions", 0);
         logFilterFlags = nVal == 0 ? false : true;
     }
 
@@ -241,13 +242,14 @@ namespace
         auto *customProfile = CTL_StaticData::GetINIInterface();
         if (!customProfile)
             return;
-        CSimpleIniA::TNamesDepend keys;
+        CSimpleIniW::TNamesDepend keys;
         auto iniKey = CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SOURCEXFERWAITINFO_KEY).data();
         customProfile->GetAllKeys(iniKey, keys);
         auto iter = keys.begin();
         while (iter != keys.end())
         {
-            CSimpleIniA::TNamesDepend vals;
+            CSimpleIniW::TNamesDepend vals;
+            std::string sItem = stringconversion::Convert_WidePtr_To_Ansi(iter->pItem);
             customProfile->GetAllValues(iniKey, iter->pItem, vals);
             if (!vals.empty())
             {
@@ -257,19 +259,19 @@ namespace
                     try
                     {
                         uint32_t valueToUse = std::stoi(iter2->pItem);
-                        xfer_list.push_back({ iter->pItem, valueToUse });
+                        xfer_list.push_back({ sItem.c_str(), valueToUse });
                     }
                     catch (const std::invalid_argument& /*ex*/)
                     {
                         // We can get here if std::stoi detects that the value is not 
                         // a valid integer. 
-                        xfer_list.push_back({ iter->pItem, 0 });
+                        xfer_list.push_back({ sItem.c_str(), 0 });
                     }
                     catch (const std::out_of_range& /*ex*/)
                     {
                         // We can get here if std::stoi detects that the value is not 
                         // a valid integer. 
-                        xfer_list.push_back({ iter->pItem, 0 });
+                        xfer_list.push_back({ sItem.c_str(), 0 });
                     }
                 }
             }
@@ -289,13 +291,13 @@ namespace
         auto* customProfile = CTL_StaticData::GetINIInterface();
         if (!customProfile)
             return;
-        CSimpleIniA::TNamesDepend keys;
+        CSimpleIniW::TNamesDepend keys;
         auto iniKey = CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_AUTOCLOSEUI_KEY).data();
         customProfile->GetAllKeys(iniKey, keys);
         auto iter = keys.begin();
         while (iter != keys.end())
         {
-            CSimpleIniA::TNamesDepend vals;
+            CSimpleIniW::TNamesDepend vals;
             customProfile->GetAllValues(iniKey, iter->pItem, vals);
             if (!vals.empty())
             {
@@ -305,7 +307,7 @@ namespace
                     try
                     {
                         uint32_t valueToUse = std::stoi(iter2->pItem);
-                        autoclose_map.insert({ iter->pItem, (valueToUse != 0) });
+                        autoclose_map.insert({ stringconversion::Convert_WidePtr_To_Ansi(iter->pItem), (valueToUse != 0) });
                     }
                     catch (const std::invalid_argument& /*ex*/)
                     {
@@ -330,12 +332,12 @@ namespace
         auto* customProfile = CTL_StaticData::GetINIInterface();
         if (!customProfile)
             return;
-        CSimpleIniA::TNamesDepend keys;
+        CSimpleIniW::TNamesDepend keys;
         customProfile->GetAllKeys(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_TWAINLOOPGETMSG_KEY).data(), keys);
         auto iter = keys.begin();
         while (iter != keys.end())
         {
-            getmsgloop_list.insert(iter->pItem);
+            getmsgloop_list.insert(stringconversion::Convert_WidePtr_To_Ansi(iter->pItem));
             ++iter;
         }
     }
@@ -359,14 +361,14 @@ namespace
         auto* customProfile = CTL_StaticData::GetINIInterface();
         if (!customProfile)
             return;
-        CSimpleIniA::TNamesDepend keys;
+        CSimpleIniW::TNamesDepend keys;
         auto iniKey = CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_PAPERDETECTIONSTATUS_KEY).data();
         customProfile->GetAllKeys(iniKey, keys);
         auto iter = keys.begin();
         while (iter != keys.end())
         {
             bool isPaperDetectable = customProfile->GetBoolValue(iniKey, iter->pItem, true);
-            paperdetectable_map[iter->pItem] = isPaperDetectable;
+            paperdetectable_map[stringconversion::Convert_WidePtr_To_Ansi(iter->pItem)] = isPaperDetectable;
             ++iter;
         }
     }
@@ -403,16 +405,18 @@ namespace
         auto* customProfile = CTL_StaticData::GetINIInterface();
         if (!customProfile)
             return;
-        CSimpleIniA::TNamesDepend keys;
+        CSimpleIniW::TNamesDepend keys;
         auto iniKey = CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SHEETCOUNT_KEY).data();
         customProfile->GetAllKeys(iniKey, keys);
         auto iter = keys.begin();
         while (iter != keys.end())
         {
-            CSimpleIniA::TNamesDepend vals;
+            CSimpleIniW::TNamesDepend vals;
             customProfile->GetAllValues(iniKey, iter->pItem, vals);
             if ( !vals.empty() )
-                sheetcount_map.push_back({ iter->pItem,vals.front().pItem });
+                sheetcount_map.push_back({ 
+                    stringconversion::Convert_WidePtr_To_Ansi(iter->pItem), 
+                    stringconversion::Convert_WidePtr_To_Ansi(vals.front().pItem) });
             ++iter;
         }
     }
@@ -425,10 +429,10 @@ namespace
         CTL_StaticData::SetResamplingDone(customProfile->GetBoolValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_IMAGEGILE_KEY).data(), 
                                             CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_RESAMPLE_ITEM).data(), true));
         auto& parseDelims = CTL_StaticData::GetFileParseDelimiters();
-        const char* defName = "|*;";
-        std::string sParseDelims = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_MISCELLANEOUS_KEY).data(),
+        const wchar_t* defName = L"|*;";
+        std::wstring sParseDelims = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_MISCELLANEOUS_KEY).data(),
                                                            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_PARSEDELIMS_ITEM).data(), defName);
-        parseDelims = stringconversion::Convert_Ansi_To_Native(sParseDelims);
+        parseDelims = stringconversion::Convert_Wide_To_Native(sParseDelims);
     }
 
     // This loads DTWAIN32.INI or DTWAIN64.INI, and checks the [FlatbedOnly]
@@ -443,15 +447,15 @@ namespace
         auto* customProfile = CTL_StaticData::GetINIInterface();
         if (!customProfile)
             return;
-        CSimpleIniA::TNamesDepend keys;
+        CSimpleIniW::TNamesDepend keys;
         auto iniKey = CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_FLATBEDONLY_KEY).data();
         customProfile->GetAllKeys(iniKey, keys);
         auto iter = keys.begin();
         while (iter != keys.end())
         {
-            CSimpleIniA::TNamesDepend vals;
+            CSimpleIniW::TNamesDepend vals;
             customProfile->GetAllValues(iniKey, iter->pItem, vals);
-            flatbed_list.insert(iter->pItem);
+            flatbed_list.insert(stringconversion::Convert_WidePtr_To_Ansi(iter->pItem));
             ++iter;
         }
     }
@@ -519,8 +523,16 @@ namespace
                 CTL_StringType szBuf(DTWAIN_USERRES_MAXSIZE + 1, L' ');
                 LONG nChars = DTWAIN_GetErrorString(CTL_StaticData::GetResourceLoadError(), szBuf.data(), DTWAIN_USERRES_MAXSIZE);
                 szBuf.resize(nChars);
+
+                #ifdef _UNICODE
+                    std::wstring wResPath = ret.resourcePath;
+                #else
+                    const auto [wResPath, converted] =
+                        stringconversion::Convert_UTF16_To_UTF8(ret.resourcePath);
+                #endif
+
                 CTL_StringType errorMsg = _T("Error.  DTWAIN Resource file(s) not found or corrupted:\r\n");
-                CTL_StringType sAllErrors = _T("Error in reading resource file:\r\n") + ret.resourcePath + _T("\r\n") +
+                CTL_StringType sAllErrors = _T("Error in reading resource file:\r\n") + wResPath + _T("\r\n") +
                     errorMsg + szBuf + versionErrorMessage;
 
                 if (initOptions.showErrorBox)
@@ -540,10 +552,10 @@ namespace
                     {
                         // Write the information to errorlog_*.txt located in the resource directory
                         // Get the base file name with time stamp
-                        auto baseFileName = filenameutils::CreateFileNameWithDateTime(_T("errorlog_"), _T("txt"));
+                        auto baseFileName = filenameutils::CreateFileNameWithDateTime<std::wstring>(L"errorlog_", L"txt");
 
                         // Create the file name with the path of the resources
-                        auto errorName = stringconversion::Convert_Native_To_Ansi(CreateResourceFileName(baseFileName.c_str()));
+                        auto errorName = CreateResourceFileName(baseFileName.c_str());
 
                         // Write the information to the error log file
                         std::ofstream ofs(errorName);
@@ -574,12 +586,12 @@ namespace
         if (!customProfile)
             return;
 
-        const char* pLastPos = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SOURCES_KEY).data(),
-            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SELECTSOURCEPOS_KEY).data(), "");
+        const wchar_t* pLastPos = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SOURCES_KEY).data(),
+            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SELECTSOURCEPOS_KEY).data(), L"");
         if (pLastPos && pLastPos[0] != 0)
         {
-            std::vector<CTL_StringTypeA> arr;
-            auto numTokens = stringutils::Tokenize(pLastPos, " ", arr);
+            std::vector<std::wstring> arr;
+            auto numTokens = stringutils::Tokenize<std::wstring>(pLastPos, L" ", arr);
             if (numTokens >= 2)
             {
                 auto& lastPos = CTL_StaticData::GetSelectSourcePos();
@@ -602,16 +614,16 @@ namespace
         auto* customProfile = CTL_StaticData::GetINIInterface();
         if (!customProfile)
             return;
-        std::string imageLibKey = CTL_StaticData::GetINIKey(iniKey).data();
-        std::vector<std::string> vItemNames;
+        std::wstring imageLibKey = CTL_StaticData::GetINIKey(iniKey).data();
+        std::vector<std::wstring> vItemNames;
         for (auto num : aItemNames)
             vItemNames.push_back(CTL_StaticData::GetINIKey(num).data());
         int curComponent = 0;
         for (auto& sItem : vItemNames)
         {
-            std::string defName = customProfile->GetValue(imageLibKey.c_str(), sItem.c_str(), "");
+            std::wstring defName = customProfile->GetValue(imageLibKey.c_str(), sItem.c_str(), L"");
             CTL_StaticData::GetComponentPath(aComponent[curComponent]) = 
-                basicstringutils::UnquoteString(stringconversion::Convert_Ansi_To_Native(defName));
+                basicstringutils::UnquoteString(defName);
             ++curComponent;
         }
     }
@@ -683,7 +695,7 @@ namespace dynarithmic
             {
                 // Open dtwain32.ini or dtwain64.ini
                 if ( !CTL_StaticData::s_iniInterface )
-                    CTL_StaticData::s_iniInterface = std::make_unique<CSimpleIniA>();
+                    CTL_StaticData::s_iniInterface = std::make_unique<CSimpleIniW>();
                 auto* ptrIni = CTL_StaticData::GetINIInterface();
                 if (!CTL_StaticData::IsINIFileLoaded())
                 {
@@ -866,8 +878,8 @@ namespace
             if (bSaveLastPos && lastPos != std::make_pair(std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::max()))
             {
                 // Save the last value
-                std::ostringstream strm;
-                strm << lastPos.first << " " << lastPos.second;
+                std::wostringstream strm;
+                strm << lastPos.first << L" " << lastPos.second;
                 customProfile->SetValue(
                     CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SOURCES_KEY).data(),
                     CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_SELECTSOURCEPOS_KEY).data(),
@@ -882,9 +894,11 @@ namespace
                 auto saveResults = customProfile->SaveFile(iniPath.c_str());
                 if (saveResults < 0)
                 {
-                    auto errorString = GetResourceStringFromMap_Native(DTWAIN_ERR_FILEWRITE) + _T(" ");
-                    auto fullPath = basicstringutils::QuoteString(WindowsAPIImplDef::AddBackslashToDirectory(CTL_StaticData::GetINIPath()) + _T(DTWAIN_ININAME));
-                    LogWriterUtils::WriteLogInfoIndented(errorString + fullPath);
+                    wchar_t szBuf[DTWAIN_USERRES_MAXSIZE];
+                    DTWAIN_GetResourceStringW(DTWAIN_ERR_FILEWRITE, szBuf, DTWAIN_USERRES_MAXSIZE);
+                    auto errorString = szBuf + std::wstring(L" ");
+                    auto fullPath = basicstringutils::QuoteString(WindowsAPIImplW::AddBackslashToDirectory(CTL_StaticData::GetINIPath()) + WIDEN(DTWAIN_ININAME));
+                    LogWriterUtils::WriteLogInfoIndentedW(errorString + fullPath);
                 }
             }
             CTL_StaticData::s_iniInterface.reset();
@@ -945,21 +959,21 @@ namespace
         return false;
     }
 
-    bool MergeINISettings(CSimpleIniA& destination, const CSimpleIniA& source)
+    bool MergeINISettings(CSimpleIniW& destination, const CSimpleIniW& source)
     {
-        CSimpleIniA::TNamesDepend sections;
+        CSimpleIniW::TNamesDepend sections;
         source.GetAllSections(sections);
 
         for (const auto& section : sections)
         {
-            CSimpleIniA::TNamesDepend keys;
+            CSimpleIniW::TNamesDepend keys;
 
             if (!source.GetAllKeys(section.pItem, keys))
                 continue;
 
             for (const auto& key : keys)
             {
-                const char* value = source.GetValue(section.pItem, key.pItem);
+                const wchar_t* value = source.GetValue(section.pItem, key.pItem);
 
                 if (!value)
                     continue;
@@ -985,7 +999,7 @@ namespace
             #endif
             ptrIni->LoadData(sINIData);
             // Merge the external DTWAIN INI file if it exists
-            CSimpleIniA externalINI;
+            CSimpleIniW externalINI;
             if (externalINI.LoadFile(GetDTWAININIPathA().c_str()) >= SI_OK)
                 MergeINISettings(*ptrIni, externalINI);
             CTL_StaticData::GetINIPath() = GetDTWAININIPath();

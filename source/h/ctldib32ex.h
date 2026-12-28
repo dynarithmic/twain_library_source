@@ -185,11 +185,11 @@ namespace dynarithmic
             bool        IsAutoDeletePalette() const { return m_bAutoDeletePalette; }
 
             // Write an image file
-            int         WriteDibBitmap(DTWAINImageInfoEx& ImageInfo, LPCTSTR szFile, 
+            int         WriteDibBitmap(DTWAINImageInfoEx& ImageInfo, LPCWSTR szFile, 
                                        int nFormat=BmpFormat, bool bOpenFile=true, int fh=0);
 
             // Write a multi-page DIB file
-            CTL_ImageIOHandlerPtr WriteFirstPageDibMulti(DTWAINImageInfoEx& ImageInfo, LPCTSTR szFile, int nFormat,
+            CTL_ImageIOHandlerPtr WriteFirstPageDibMulti(DTWAINImageInfoEx& ImageInfo, LPCWSTR szFile, int nFormat,
                                                         bool bOpenFile, int fhFile, int &nStatus);
             int WriteNextPageDibMulti(const CTL_ImageIOHandlerPtr& pImgHandler, int nFormat, int &nStatus, const DTWAINImageInfoEx& ImageInfo);
             static int WriteLastPageDibMulti(const CTL_ImageIOHandlerPtr& pImgHandler, int &nStatus, bool bSaveFile=true);

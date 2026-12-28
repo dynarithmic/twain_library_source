@@ -30,7 +30,7 @@ using namespace dynarithmic;
 
 namespace dynarithmic
 {
-    CTL_StringType GetDTWAINExecutionPath()
+    std::wstring GetDTWAINExecutionPath()
     {
         // Get the total path name.
         GetDTWAINDLLPath();
@@ -40,12 +40,12 @@ namespace dynarithmic
     }
 
     // Gets the entire path, including file name of the loaded DTWAIN DLL.
-    CTL_StringType GetDTWAINDLLPath()
+    std::wstring GetDTWAINDLLPath()
     {
         auto& dllPath = CTL_StaticData::GetDLLPath();
         if (!dllPath.empty())
             return dllPath;
-        dllPath = WindowsAPIImplDef::GetModuleFileName(CTL_StaticData::GetDLLInstanceHandle());
+        dllPath = WindowsAPIImplW::GetModuleFileName(CTL_StaticData::GetDLLInstanceHandle());
 
         // Also remember the parent path.
         auto& dllParentPath = CTL_StaticData::GetDLLParentPath();
@@ -58,15 +58,15 @@ namespace dynarithmic
         throw;
     }
 
-    CTL_StringType GetDTWAININIPath()
+    std::wstring GetDTWAININIPath()
     {
-        CTL_StringType szName = DTWAIN_ININAME_NATIVE;
+        auto szName = WIDEN(DTWAIN_ININAME_NATIVE);
         return CreateResourcePathName() + szName;
     }
 
     std::string GetDTWAININIPathA()
     {
-        return stringconversion::Convert_Native_To_Ansi(GetDTWAININIPath());
+        return stringconversion::Convert_UTF16_To_UTF8(GetDTWAININIPath()).first;
     }
 }
 

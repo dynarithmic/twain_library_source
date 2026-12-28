@@ -24,7 +24,6 @@
 #include "sourceselectopts.h"
 #include "dtwainx.h"
 #include "ocrselect.h"
-#include "ctlsourceselect.h"
 
 #ifdef _MSC_VER
     #pragma warning (disable:4505)
@@ -86,12 +85,23 @@ namespace
             return DTWAIN_SelectOCREngineByName(OCRName.c_str());
         return nullptr;
     }
+
+    std::pair<OCREngine*, int> StartupSelectedOCREngine(OCREngine* pEngine)
+    {
+        int retValue = DTWAIN_NO_ERROR;
+        if ( !pEngine->IsActivated() )
+        {
+            retValue = pEngine->StartupOCREngine();
+            return { retValue == DTWAIN_NO_ERROR ? pEngine : nullptr, retValue };
+        }
+        return { pEngine, DTWAIN_NO_ERROR};
+    }
 }
 
 namespace dynarithmic
 {
     DTWAIN_OCRENGINE SelectOCREngine2Internal(CTL_TwainDLLHandle* pHandle, int resourceID, HWND hWndParent,
-                                                LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
+                                              LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
     {
         SourceSelectionOptions opts(SELECTSOURCE, IDS_SELECT_OCRENGINE_TEXT,
                             nullptr,
@@ -102,6 +112,7 @@ namespace dynarithmic
         return Engine;
     }
 }
+
 
 extern "C"
 {
@@ -116,8 +127,10 @@ extern "C"
 
         const auto SelectedEngine = reinterpret_cast<DTWAIN_OCRENGINE>(pHandle->m_pOCRDefaultEngine);
         const auto pEngine = reinterpret_cast<OCREngine*>(SelectedEngine);
-        if (!pEngine->IsActivated())
-            pEngine->StartupOCREngine();
+
+        auto startupResults = StartupSelectedOCREngine(pEngine);
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return startupResults.second != DTWAIN_NO_ERROR; }, 
+            startupResults.second, nullptr, FUNC_MACRO);
 
         LOG_FUNC_EXIT_NONAME_PARAMS(SelectedEngine)
         CATCH_BLOCK(nullptr)
@@ -143,8 +156,9 @@ extern "C"
             {
                 pHandle->m_pOCRDefaultEngine = SelectedEngine;
 
-                if (!SelectedEngine->IsActivated())
-                    SelectedEngine->StartupOCREngine();
+                auto startupResults = StartupSelectedOCREngine(SelectedEngine);
+                DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return startupResults.second != DTWAIN_NO_ERROR; }, 
+                                                          startupResults.second, nullptr, FUNC_MACRO);
                 ocrEngine_ = reinterpret_cast<DTWAIN_OCRENGINE>(SelectedEngine);
             }
         }

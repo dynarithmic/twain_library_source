@@ -77,7 +77,7 @@ namespace dynarithmic
     void LogDTWAININISettings();
 
     struct LoggingTraits;
-    std::pair<bool, std::vector<uint16_t>> OpenLogging(LPCTSTR pFileName, LONG logFlags, const LoggingTraits& fTraits = {});
+    std::pair<bool, std::vector<uint16_t>> OpenLogging(const wchar_t* pFileName, LONG logFlags, const LoggingTraits& fTraits = {});
     void WriteVersionToLog(CTL_TwainDLLHandle* pHandle);
 
 }

@@ -8,7 +8,7 @@ if(POLICY CMP0167)
     cmake_policy(SET CMP0167 OLD)
 endif()
 
-project (dtwain VERSION 5.10.2 LANGUAGES C CXX)
+project (dtwain VERSION 5.11.0 LANGUAGES C CXX)
 
 option(DTWAIN_BUILD_UNICODE
        "Build DTWAIN as Unicode instead of ANSI"
@@ -632,8 +632,9 @@ set(MAIN_HEADERS
         ${PROJECT_SOURCE_DIR}/h/monitorutils.h
         ${PROJECT_SOURCE_DIR}/h/notimpl.h
         ${PROJECT_SOURCE_DIR}/h/ocrengine/ocrinterface.h
-        ${PROJECT_SOURCE_DIR}/h/ocrengine/transym_ocrinterface.h
         ${PROJECT_SOURCE_DIR}/h/ocrengine/ocrselect.h
+        ${PROJECT_SOURCE_DIR}/h/ocrengine/transym_ocrinterface.h
+        ${PROJECT_SOURCE_DIR}/h/ocrengine/tesseract_ocrinterface.h
         ${PROJECT_SOURCE_DIR}/h/pdflib32/pdfencrypt.h
         ${PROJECT_SOURCE_DIR}/h/pdflib32/pdflib32.h
         ${PROJECT_SOURCE_DIR}/h/sharedlibraryutils.h
@@ -836,6 +837,7 @@ set(MAIN_SOURCES
   ${PROJECT_SOURCE_DIR}/cpp/ocrengine/ocrinterface_internal.cpp
   ${PROJECT_SOURCE_DIR}/cpp/ocrengine/ocrselect.cpp
   ${PROJECT_SOURCE_DIR}/cpp/ocrengine/transym_ocrinterface.cpp
+  ${PROJECT_SOURCE_DIR}/cpp/ocrengine/tesseract_ocrinterface.cpp
   ${PROJECT_SOURCE_DIR}/cpp/pdflib32/pdfencrypt.cpp
   ${PROJECT_SOURCE_DIR}/cpp/pdflib32/pdflib32.cpp
   ${PROJECT_SOURCE_DIR}/cpp/sharedlibraryutils.cpp
@@ -1317,6 +1319,10 @@ file(GLOB TRANSYM_SOURCES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/ocr/transym/vc++/LICENSE"
 )
 
+file(GLOB TESSERACT_SOURCES CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/ocr/Tesseract/*.*"
+)
+
 file(GLOB_RECURSE LIBJXL_SOURCES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/LibJXL/*.*"
 )
@@ -1462,6 +1468,7 @@ add_library(dtwain SHARED
     ${SIMPLEINI_SOURCES}
     ${NLOHMANN_SOURCES}
     ${TRANSYM_SOURCES}
+    ${TESSERACT_SOURCES}
     ${WILDCARD_SOURCES}
 
 )
@@ -1688,6 +1695,7 @@ target_include_directories(dtwain PRIVATE
     ${PROJECT_SOURCE_DIR}/ZLib
     ${PROJECT_SOURCE_DIR}/miniz
     ${PROJECT_SOURCE_DIR}/simpleini
+    ${PROJECT_SOURCE_DIR}/ocr
     ${DTWAIN_BOOST_INCLUDE_DIR}
 )
 
@@ -1757,6 +1765,7 @@ source_group(TREE "${PROJECT_SOURCE_DIR}" FILES ${ZLIB_SOURCES})
 source_group(TREE "${PROJECT_SOURCE_DIR}" FILES ${MINIZ_SOURCES})
 source_group(TREE "${PROJECT_SOURCE_DIR}" FILES ${SIMPLEINI_SOURCES})
 source_group(TREE "${PROJECT_SOURCE_DIR}" FILES ${NLOHMANN_SOURCES})
+source_group(TREE "${PROJECT_SOURCE_DIR}" FILES ${TESSERACT_SOURCES})
 source_group(TREE "${PROJECT_SOURCE_DIR}" FILES ${TRANSYM_SOURCES})
 source_group(TREE "${PROJECT_SOURCE_DIR}" FILES ${WILDCARD_SOURCES})
 

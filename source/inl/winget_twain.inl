@@ -174,23 +174,23 @@ namespace
             boost::dll::shared_library libloader;
             libLoadRAII raii(&libloader, &bLeaveLoaded);
 
-            auto loadReturnCode = LoadSharedLibrary(libloader, 
+            auto [dllLoaded, dllReturnCode, pPath] = LoadSharedLibrary(libloader, 
                 stringconversion::Convert_Native_To_Wide(fNameTotal));
 
-            if (loadReturnCode.second != boost::system::errc::success)
+            if (dllReturnCode != boost::system::errc::success)
             {
                 // Error loading the source manager DLL
                 if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
                 {
                     CTL_StringType msg = _T("Testing TWAIN availability for file \"") + fNameTotal + _T("\" failed with error code: ");
-                    msg += stringutils::ToString(loadReturnCode.second);
+                    msg += stringutils::ToString(dllReturnCode);
                     LogWriterUtils::WriteLogInfo(msg);
                 }
                 continue;
             }
 
             // Leave the DLL loaded if it was already loaded, otherwise respect the bLeaveLoaded setting
-            if (loadReturnCode.first == dll_already_loaded)
+            if (dllLoaded == dll_already_loaded)
                 bLeaveLoaded = true;
 
             // Try to load the source manager

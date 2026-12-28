@@ -54,7 +54,7 @@ namespace
     }
 }
 
-int CTL_SVGIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct*)
+int CTL_SVGIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct*)
 {
     HANDLE hDib = m_pDib->GetHandle();
 
@@ -67,7 +67,7 @@ int CTL_SVGIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFi
     // Get the comment string (copyright information)
     opts.comment = CTL_StaticData::GetAppTitleHTML(); 
 
-    std::wstring fName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring fName = szFile;
 
     if (!WriteOneDibHandleToSvg(fName, opts, hDib))
         return DTWAIN_ERR_FILEWRITE;

@@ -44,16 +44,16 @@ namespace
 
     using LogMsg_RAII = DTWAIN_RAII<LPSTR, LogWin_DestroyTraits>;
 
-    nlohmann::json INIToJson(const CSimpleIniA& ini)
+    nlohmann::json INIToJson(const CSimpleIniW& ini)
     {
         nlohmann::json j = nlohmann::json::object();
 
-        CSimpleIniA::TNamesDepend sections;
+        CSimpleIniW::TNamesDepend sections;
         ini.GetAllSections(sections);
 
         for (const auto& section : sections)
         {
-            CSimpleIniA::TNamesDepend keys;
+            CSimpleIniW::TNamesDepend keys;
 
             if (!ini.GetAllKeys(section.pItem, keys))
                 continue;
@@ -62,7 +62,7 @@ namespace
 
             for (const auto& key : keys)
             {
-                const char* value = ini.GetValue(section.pItem, key.pItem, "");
+                auto* value = ini.GetValue(section.pItem, key.pItem, L"");
                 jsonSection[key.pItem] = value;
             }
         }
@@ -264,7 +264,7 @@ namespace dynarithmic
         }
     }
 
-    std::pair<bool, std::vector<uint16_t>> OpenLogging(LPCTSTR pFileName, LONG logFlags, const LoggingTraits& lTraits)
+    std::pair<bool, std::vector<uint16_t>> OpenLogging(const wchar_t* pFileName, LONG logFlags, const LoggingTraits& lTraits)
     {
         uint16_t nWhichLogging = 0;
         uint16_t totalLoggingOptions = 0;

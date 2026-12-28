@@ -242,6 +242,8 @@
 2107 Erro de reconhecimento OCR
 2108 Falha ao encerrar um ou mais mecanismos de OCR
 2109 Falha na inicialização do mecanismo de OCR
+2110 Não foi possível carregar o mecanismo de OCR
+2111 Não foi possível iniciar o mecanismo de OCR
 2500 Não foi possível abrir a fonte de dados TWAIN
 2501 Não foi possível fechar a fonte de dados TWAIN
 2502 Informações de imagem inválidas durante a aquisição

@@ -31,19 +31,19 @@ namespace dynarithmic
     struct FileSaveNode
     {
         int m_FileType;
-        CTL_StringType m_sTotalFilter;
-        CTL_StringType m_sExtension;
+        std::wstring m_sTotalFilter;
+        std::wstring m_sExtension;
         FileSaveNode();
-        FileSaveNode(int fType, const CTL_StringType& filter1, const CTL_StringType& filter2, CTL_StringType ext);
-        CTL_StringType& GetTotalFilter() { return m_sTotalFilter; }
-        CTL_StringType& GetExtension() { return m_sExtension; }
+        FileSaveNode(int fType, const std::wstring& filter1, const std::wstring& filter2, std::wstring ext);
+        auto& GetTotalFilter() { return m_sTotalFilter; }
+        auto& GetExtension() { return m_sExtension; }
     };
 
     struct FileFormatNode
     {
-        std::string m_formatName;
-        std::vector<std::string> m_vExtensions;
-        FileFormatNode(std::string name, std::vector<std::string> vExt) :
+        std::wstring m_formatName;
+        std::vector<std::wstring> m_vExtensions;
+        FileFormatNode(std::wstring name, std::vector<std::wstring> vExt) :
             m_formatName(std::move(name)), m_vExtensions(std::move(vExt)) {}
     };
 

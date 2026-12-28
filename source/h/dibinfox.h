@@ -124,7 +124,7 @@ namespace dynarithmic
         CTL_StringType PDFTitle;
         CTL_StringType PSTitle;
         CTL_StringType PDFCreator;
-        CTL_StringType szImageFileName;
+        std::wstring szImageFileName;
         CTL_StringType PDFUserPassword;
         CTL_StringType PDFOwnerPassword;
         DTWAIN_FLOAT PDFThumbnailScale[2];

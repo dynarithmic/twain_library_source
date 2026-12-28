@@ -59,7 +59,7 @@ namespace
     }
 }
 
-int CTL_WebpIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
+int CTL_WebpIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
 {
     HANDLE hDib = {};
     if (!m_pDib || !((hDib = m_pDib->GetHandle())))
@@ -76,7 +76,7 @@ int CTL_WebpIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhF
 
     opts.text.copyright = GetCopyrightString();
 
-    std::wstring fName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring fName = szFile;
 
     if (!WriteOneDibHandleToWebP(fName, opts, hDib))
         return DTWAIN_ERR_FILEWRITE;

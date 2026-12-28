@@ -48,7 +48,7 @@ namespace
     }
 }
 
-int CTL_WmfIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
+int CTL_WmfIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
 {
     MetafileSessionOptions opts;
     if (m_nFormat == CTL_TwainDib::WmfFormat)
@@ -57,7 +57,7 @@ int CTL_WmfIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFi
         opts.type = MetafileType::Emf;
 
     opts.description = stringconversion::Convert_Ansi_To_Wide(GetCopyrightString());
-    std::wstring sFileName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring sFileName = szFile;
     auto retval = WriteOneDibHandleToMetafile(sFileName, m_pDib->GetHandle(), opts);
     if (!retval)
         return DTWAIN_ERR_FILEWRITE;

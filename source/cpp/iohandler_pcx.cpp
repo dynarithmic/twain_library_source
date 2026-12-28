@@ -24,7 +24,7 @@
 #include "ctlstringconversion.h"
 
 using namespace dynarithmic;
-int CTL_PcxIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* pMultiPageStruct)
+int CTL_PcxIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* pMultiPageStruct)
 {
     HANDLE hDib = m_pDib->GetHandle();
 
@@ -34,7 +34,7 @@ int CTL_PcxIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFi
 
     SetPageWriteStatus(m_nFormat, pMultiPageStruct ? pMultiPageStruct->Stage : 0);
 
-    std::wstring filename = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring filename = szFile;
 
     if ( bIsFirstPage )
     {

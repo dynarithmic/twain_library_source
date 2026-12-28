@@ -171,7 +171,7 @@ namespace dynarithmic
 
             // File Save As information
             #ifdef _WIN32
-            std::unique_ptr<OPENFILENAME>  m_pofn;
+            std::unique_ptr<OPENFILENAMEW>  m_pofn;
             LONG                m_nSaveAsFlags;
             POINT               m_SaveAsPos;
             LPOFNHOOKPROC       m_pSaveAsDlgProc;
@@ -185,7 +185,7 @@ namespace dynarithmic
             short int                       m_nDSMState = DSM_STATE_NONE;
             int                             m_nDSMVersion = DTWAIN_TWAINDSM_LEGACY;
             bool                            m_bOpenSourceOnSelect;
-            CTL_StringType                  m_sTempFilePath;
+            std::wstring                    m_sTempFilePath;
             CTL_ArrayFactoryPtr             m_ArrayFactory;
             CTL_LongToVectorLongMap         m_mapDTWAINArrayToTwainType;
             CTL_TwainMemoryFunctions* m_TwainMemoryFunc = nullptr;

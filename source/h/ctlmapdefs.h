@@ -52,7 +52,7 @@ namespace dynarithmic
     using CTL_StringToIntMap = BASIC_MAPTYPE_<CTL_StringType, int>;
     using CTL_LongToHMODULEMap = BASIC_MAPTYPE_<LONG, HMODULE>;
     using CTL_EnumCapToInfoMap = BASIC_MAPTYPE_<TW_UINT16 , CTL_CapInfo>;
-    using CTL_StringToLongMap = BASIC_MAPTYPE_<LONG, CTL_StringType>;
+    using CTL_StringToLongMap = BASIC_MAPTYPE_<LONG, std::wstring>;
     using CTL_LongToStringMap = BASIC_MAPTYPE_<LONG, std::string>;
     using CTL_StringToMapLongToStringMap = BASIC_MAPTYPE_<std::string, CTL_LongToStringMap>;
     using CTL_LongToVectorLongMap = BASIC_MAPTYPE_<LONG, std::vector<LONG>>;

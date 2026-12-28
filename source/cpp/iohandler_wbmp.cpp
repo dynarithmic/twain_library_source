@@ -53,7 +53,7 @@ namespace
     }
 }
 
-int CTL_WBMPIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
+int CTL_WBMPIOHandler::WriteBitmap(LPCWSTR szFile, bool /*bOpenFile*/, int /*fhFile*/, DibMultiPageStruct* )
 {
     HANDLE hDib = m_pDib->GetHandle();
     dib::LockedDib dibHandle(m_pDib->GetHandle());
@@ -76,7 +76,7 @@ int CTL_WBMPIOHandler::WriteBitmap(LPCTSTR szFile, bool /*bOpenFile*/, int /*fhF
     WbmpSessionOptions opts{};
     opts.reverseBitOrder = false; // set true only if your 1-bpp DIB rows are LSB-first
 
-    std::wstring fName = stringconversion::Convert_NativePtr_To_Wide(szFile);
+    std::wstring fName = szFile;
 
     if (!WriteOneDibHandleToWbmp(fName, opts, hDib))
         return DTWAIN_ERR_FILEWRITE;

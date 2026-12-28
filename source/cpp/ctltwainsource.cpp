@@ -563,9 +563,9 @@ int  CTL_ITwainSource::GetCurrentDibPage() const
 }
 
 // Get the current page file name for file transfers
-CTL_StringType CTL_ITwainSource::GetImageFileName(int curFile) const
+std::wstring CTL_ITwainSource::GetImageFileName(int curFile) const
 {
-    CTL_StringType strTemp;
+    std::wstring strTemp;
     const DTWAIN_ARRAY pDTWAINArray = m_pFileEnumerator;
     if ( !pDTWAINArray )
         return {};
@@ -617,7 +617,7 @@ bool CTL_ITwainSource::PixelTypesRetrieved() const
     return !m_aPixelTypeMap.empty();
 }
 
-CTL_StringType CTL_ITwainSource::GetCurrentImageFileName()// const
+std::wstring CTL_ITwainSource::GetCurrentImageFileName()// const
 {
     // Get the current page number
     int nCurImage = GetPendingFileNum();
@@ -644,8 +644,8 @@ CTL_StringType CTL_ITwainSource::GetCurrentImageFileName()// const
         const int nCount = static_cast<int>(factory->size(pDTWAINArray));
         if ( nCount > 0 )
         {
-            auto strTemp = factory->get_value<CTL_StringType>(pDTWAINArray, 0); 
-            strAcquireFile = filenameutils::CreateFileNameFromNumber(strTemp, m_nCurFileNum, static_cast<int>(m_nFileDigits));
+            auto strTemp = factory->get_value<CTL_StringTypeW>(pDTWAINArray, 0); 
+            strAcquireFile = filenameutils::CreateFileNameFromNumber<std::wstring>(strTemp, m_nCurFileNum, static_cast<int>(m_nFileDigits));
         }
         else
             strAcquireFile.clear();
@@ -656,7 +656,7 @@ CTL_StringType CTL_ITwainSource::GetCurrentImageFileName()// const
     if ( lFlags & (DTWAIN_USENAME | DTWAIN_USELONGNAME)) //TWAINFileFlag_USELIST )
     {
         // Get array
-        CTL_StringType strTemp;
+        std::wstring strTemp;
         const DTWAIN_ARRAY pDTWAINArray = m_pFileEnumerator;
         if ( !pDTWAINArray )
             return strAcquireFile;
@@ -670,7 +670,7 @@ CTL_StringType CTL_ITwainSource::GetCurrentImageFileName()// const
             bNameAvailable = factory->get_value(pDTWAINArray, nCount-1, &strTemp)?true:false;
             if ( !bNameAvailable )
                 return strAcquireFile;
-            return filenameutils::GetPageFileName( strTemp, nCurImage, lFlags & DTWAIN_USELONGNAME?true:false );
+            return filenameutils::GetPageFileName<std::wstring>( strTemp, nCurImage, lFlags & DTWAIN_USELONGNAME?true:false );
         }
         else
             return strTemp;
@@ -684,7 +684,7 @@ bool CTL_ITwainSource::SetDibAutoDelete(bool bSet)
     return true;
 }
 
-void CTL_ITwainSource::SetAcquireType(CTL_TwainAcquireEnum AcquireType, LPCTSTR lpszFile)
+void CTL_ITwainSource::SetAcquireType(CTL_TwainAcquireEnum AcquireType, LPCWSTR lpszFile)
 {
     m_AcquireType = AcquireType;
     if (lpszFile)
@@ -991,10 +991,10 @@ bool CTL_ITwainSource::ResetFileAutoIncrementData()
 }
 
 
-void CTL_ITwainSource::AddDuplexFileData(CTL_StringType fName,
+void CTL_ITwainSource::AddDuplexFileData(std::wstring fName,
                                          uint64_t nBytes,
                                          int nWhich,
-                                         CTL_StringType fRealName,
+                                         std::wstring fRealName,
                                          bool bIsJobControl/*=false*/)
 {
     sDuplexFileData filedata;
