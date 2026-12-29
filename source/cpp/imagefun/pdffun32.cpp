@@ -57,7 +57,7 @@ bool CPDFImageHandler::LoadPDFLibrary()
     return true;
 }
 
-bool CPDFImageHandler::OpenOutputFile(LPCTSTR /*pFileName*/)
+bool CPDFImageHandler::OpenOutputFile(LPCWSTR /*pFileName*/)
 {
     return true;
 }

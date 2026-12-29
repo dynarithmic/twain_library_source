@@ -103,13 +103,13 @@ namespace dynarithmic
         ~TransymOCR() override;
         bool IsInitialized() const override;
         bool SetOptions(OCRJobOptions& options) override;
-        LONG StartOCR(CTL_StringType filename) override;
+        LONG StartOCR(std::wstring filename) override;
         bool SetFileType() override { return true; }
         std::string GetOCRVersionInfo() override;
         bool SetOCRVersionIdentity() override;
         bool IsReturnCodeOk(LONG returnCode) override;
         std::string GetErrorString(LONG returnCode) override;
-        int GetNumPagesInFile(CTL_StringType szFileName, int& errCode) override;
+        int GetNumPagesInFile(std::wstring szFileName, int& errCode) override;
         bool ShutdownOCR(int& status) override;
         LONG StartupOCREngine() override;
 

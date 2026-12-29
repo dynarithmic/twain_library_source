@@ -25,6 +25,7 @@
 
 namespace dynarithmic
 {
-    CTL_StringType GetVersionString();
+    std::wstring GetVersionString();
+    std::string GetVersionStringA();
 }
 #endif

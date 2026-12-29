@@ -31,7 +31,7 @@ using namespace dynarithmic;
 
 namespace 
 {
-    bool MakePixels(const dynarithmic::DibPageView& v, std::vector<uint8_t>& dst, uint32_t& channels, uint32_t& depth) 
+    bool MakePixels(const DibPageView& v, std::vector<uint8_t>& dst, uint32_t& channels, uint32_t& depth) 
     {
         if (!v.bits || !v.width || !v.height || !v.bih || v.bih->biCompression != BI_RGB) 
             return false;

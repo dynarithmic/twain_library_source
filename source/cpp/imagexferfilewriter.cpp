@@ -114,7 +114,7 @@ int ImageXferFileWriter::CopyDibToFile(CTL_TwainDibPtr pCurDib,
                 if ( !fh )
                 {
                     SendFileAcquireError(m_pSource, m_pSession, DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR,
-                                         stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                                         stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
                     return DTWAIN_ERR_FILEWRITE;
                 }
                 fh.write(pImage, rawBytes);
@@ -123,7 +123,7 @@ int ImageXferFileWriter::CopyDibToFile(CTL_TwainDibPtr pCurDib,
                 {
                     SendFileAcquireError(m_pSource, m_pSession,
                                          DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR,
-                                         stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                                         stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
                     CTL_TwainAppMgr::SetError(DTWAIN_ERR_FILEWRITE, "", true);
                     return DTWAIN_ERR_FILEWRITE;
                 }
@@ -140,7 +140,7 @@ int ImageXferFileWriter::CopyDibToFile(CTL_TwainDibPtr pCurDib,
             {
                 SendFileAcquireError(m_pSource, m_pSession,
                                      DTWAIN_ERR_DIB, DTWAIN_TN_FILESAVEERROR,
-                                     stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                                     stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
                 return DTWAIN_ERR_DIB;
             }
         }
@@ -154,7 +154,7 @@ int ImageXferFileWriter::CopyDibToFile(CTL_TwainDibPtr pCurDib,
 int ImageXferFileWriter::CopyDibToFileEx(CTL_TwainDibPtr pCurDib,
                                          int MultipageOption,
                                          CTL_ImageIOHandlerPtr& pHandler,
-                                         CTL_StringViewType strTempFile) const
+                                         std::wstring_view strTempFile) const
 {
     DTWAINImageInfoEx ImageInfo;
 
@@ -196,7 +196,7 @@ int ImageXferFileWriter::CopyDibToFileEx(CTL_TwainDibPtr pCurDib,
         const int retval = pCurDib->WriteDibBitmap(ImageInfo, strTempFile.data(), acquireFileStatus.GetAcquireFileFormat());
         if ( retval != 0 )
            SendFileAcquireError(m_pSource, m_pSession, retval, DTWAIN_TN_FILEPAGESAVEERROR, 
-                stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
 
         else
         {
@@ -226,7 +226,7 @@ int ImageXferFileWriter::CopyDibToFileEx(CTL_TwainDibPtr pCurDib,
     {
         SendFileAcquireError(m_pSource, m_pSession,
                              nStatus, DTWAIN_TN_FILEPAGESAVEERROR,
-                             stringconversion::Convert_Native_To_Ansi(acquireFileStatus.GetActualFileName()));
+                             stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
     }
     else
     {
@@ -474,7 +474,7 @@ LONG ImageXferFileWriter::MergeDuplexFiles() const
 void ImageXferFileWriter::RecordBadDuplexPage() const
 {
     // Now save the information to the source
-    m_pSource->AddDuplexFileData( DTWAIN_PAGEMISSINGSTR, 0, m_pSource->GetCurrentSideAcquired() );
+    m_pSource->AddDuplexFileData( WIDEN(DTWAIN_PAGEMISSINGSTR), 0, m_pSource->GetCurrentSideAcquired() );
 }
 
 int ImageXferFileWriter::ProcessManualDuplexState(LONG Msg) const
@@ -511,7 +511,7 @@ int ImageXferFileWriter::ProcessManualDuplexState(LONG Msg) const
 
 int ImageXferFileWriter::MergeDuplexFilesEx(const sDuplexFileData& DupData,
                                             CTL_ImageIOHandlerPtr& pHandler,
-                                            CTL_StringViewType strTempFile,
+                                            std::wstring_view strTempFile,
                                             int MultiPageOption) const
 {
     std::ifstream nHandle;
@@ -561,7 +561,7 @@ int ImageXferFileWriter::MergeDuplexFilesEx(const sDuplexFileData& DupData,
     return DTWAIN_MANDUP_SCANOK;
 }
 
-void ImageXferFileWriter::ManualDuplexCleanUp(CTL_StringViewType strFile/* = ""*/, bool bDestroyFile/*=false*/) const
+void ImageXferFileWriter::ManualDuplexCleanUp(std::wstring_view strFile/* = ""*/, bool bDestroyFile/*=false*/) const
 {
     CTL_TwainDib Dib;
     int nStatus;
@@ -570,7 +570,7 @@ void ImageXferFileWriter::ManualDuplexCleanUp(CTL_StringViewType strFile/* = ""*
 
     if ( nStatus != 0 )
         SendFileAcquireError(m_pSource, m_pSession, nStatus, DTWAIN_TN_FILESAVEERROR,
-                             stringconversion::Convert_Native_To_Ansi(m_pSource->GetAcquireFileStatusRef().GetActualFileName()));
+                             stringconversion::Convert_Wide_To_Ansi(m_pSource->GetAcquireFileStatusRef().GetActualFileName()));
 
     else
     {
@@ -593,7 +593,7 @@ LONG ImageXferFileWriter::CopyDuplexDibToFile(CTL_TwainDibPtr pCurDib, bool bIsJ
         m_pSource->IsJobFileHandlingOn()))
 
     {
-        CTL_StringType sRealName;
+        std::wstring sRealName;
         if ( m_pSource->IsMultiPageModeSaveAtEnd() )
         {
             // Get the real name of the image file to be saved
@@ -607,15 +607,16 @@ LONG ImageXferFileWriter::CopyDuplexDibToFile(CTL_TwainDibPtr pCurDib, bool bIsJ
             RecordBadDuplexPage();
             return DTWAIN_ERR_FILEWRITE;
         }
-        szTempPath += GetGUID() + _T(".TMP");
+        szTempPath += GetGUIDImpl<std::wstring>() + L".TMP";
         filesys::path p{ szTempPath };
         std::ofstream fh;
         // save the raw dib data to this file.
         fh.open(p.string(), std::ios::binary);
+        auto sFile = stringconversion::Convert_Wide_To_Ansi(m_pSource->GetAcquireFileStatusRef().GetActualFileName());
         if ( !fh )
         {
             SendFileAcquireError(m_pSource, m_pSession, DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR,
-                                 stringconversion::Convert_Native_To_Ansi(m_pSource->GetAcquireFileStatusRef().GetActualFileName()));
+                                 sFile.c_str());
             RecordBadDuplexPage();
             return DTWAIN_ERR_FILEWRITE;
         }
@@ -629,9 +630,9 @@ LONG ImageXferFileWriter::CopyDuplexDibToFile(CTL_TwainDibPtr pCurDib, bool bIsJ
             fh.write(reinterpret_cast<const char *>(pDib), ImageMemoryHandler::GlobalSize(pCurDib->GetHandle()));
             if (fh.bad())
             {
-                CTL_StringStreamType strm;
-                strm << GetResourceStringFromMap_Native(-DTWAIN_ERR_WRITEDATA_TOFILE) << szTempPath;
-                LogWriterUtils::WriteLogInfo(strm.str());
+                std::wostringstream strm;
+                strm << GetResourceStringFromMapW(-DTWAIN_ERR_WRITEDATA_TOFILE) << szTempPath;
+                LogWriterUtils::WriteLogInfoW(strm.str());
                 return DTWAIN_ERR_FILEWRITE;
             }
         }

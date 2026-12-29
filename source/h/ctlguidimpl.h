@@ -95,5 +95,9 @@ namespace dynarithmic
     inline std::string GetGUID() { return GetGUIDImpl<std::string>(); }
     inline std::string GenerateUUIDv4() { return GenerateUUIDv4Impl<std::string>(); }
 #endif
+    inline std::wstring GetGUIDW() { return GetGUIDImpl<std::wstring>(); }
+    inline std::wstring GenerateUUIDv4W() { return GenerateUUIDv4Impl<std::wstring>(); }
+    inline std::string GetGUIDA() { return GetGUIDImpl<std::string>(); }
+    inline std::string GenerateUUIDv4A() { return GenerateUUIDv4Impl<std::string>(); }
 }
 #endif

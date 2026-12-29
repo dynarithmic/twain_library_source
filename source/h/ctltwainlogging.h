@@ -70,6 +70,7 @@ namespace dynarithmic
     void WriteUserDefinedLogMsgW(CTL_TwainDLLHandle* pHandle, LPCWSTR sz);
     bool UserDefinedLoggerExists(const CTL_TwainDLLHandle* pHandle);
     std::string LogWin32Error(DWORD lastError);
+    std::wstring LogWin32ErrorW(DWORD lastError);
     void LogToDebugMonitorA(std::string sMsg);
     void LogToDebugMonitorW(std::wstring sMsg);
     void LogToDebugMonitor(CTL_StringType sMsg);
@@ -79,6 +80,6 @@ namespace dynarithmic
     struct LoggingTraits;
     std::pair<bool, std::vector<uint16_t>> OpenLogging(const wchar_t* pFileName, LONG logFlags, const LoggingTraits& fTraits = {});
     void WriteVersionToLog(CTL_TwainDLLHandle* pHandle);
-
+    bool SetTwainLogImpl(DWORD LogFlags, LPCWSTR lpszLogFile);
 }
 #endif

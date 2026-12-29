@@ -280,8 +280,8 @@ namespace dynarithmic
         void         RemoveAllDibs() const;
         std::wstring GetCurrentImageFileName();
         std::wstring GetImageFileName(int curFile = 0) const;
-        void         SetFileEnumerator(DTWAIN_ARRAY pDTWAINArray) { m_pFileEnumerator = pDTWAINArray; }
-        DTWAIN_ARRAY GetFileEnumerator() const { return m_pFileEnumerator; }
+        void         SetFileEnumerator(const std::vector<std::wstring>& fileArray) { m_vFileEnumerator = fileArray; }
+        auto         GetFileEnumerator() const { return m_vFileEnumerator; }
         void         SetTransferDone(bool bDone) { m_bTransferDone = bDone; }
         bool         GetTransferDone() const { return m_bTransferDone; }
         bool         IsAcquireStarted() const { return m_bAcquireStarted; }
@@ -463,7 +463,7 @@ namespace dynarithmic
         }
 
         bool         IsFileAutoIncrement() const { return m_bAutoIncrementFile; }
-        bool         InitFileAutoIncrementData(CTL_StringType sName);
+        bool         InitFileAutoIncrementData(std::wstring sName);
         void         SetFileAutoIncrementFlags(LONG nFlags) { m_nAutoIncrementFlags = nFlags; }
         LONG         GetFileAutoIncrementFlags() const { return m_nAutoIncrementFlags; }
         bool         ResetFileAutoIncrementData();
@@ -638,7 +638,7 @@ namespace dynarithmic
         bool            m_bAcquireAttempt;
         int             m_nAcquireCount;
         LONG_PTR        m_lAcquireNum;
-        DTWAIN_ARRAY    m_pFileEnumerator;
+        std::vector<std::wstring> m_vFileEnumerator;
         bool            m_bTransferDone;
         bool            m_bAcquireStarted;
         bool            m_bDialogModal;

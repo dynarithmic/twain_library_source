@@ -64,64 +64,61 @@ namespace
 
 namespace dynarithmic
 {
-    CTL_StringType GetVersionString()
+    std::wstring GetVersionString()
     {
         auto& verString = CTL_StaticData::GetVersionString();
         if (!verString.empty())
             return verString;
 
         constexpr LONG lVersionType = DTWAIN_OPENSOURCE_VERSION | GetDTWAINVersionType();
-        CTL_StringType s;
-        const TCHAR* sBits = _T("[32-bit]");
+        std::wstring s;
+        auto sBits = L"[32-bit]";
         if (lVersionType & DTWAIN_64BIT_VERSION)
-            sBits = _T("[64-bit]");
+            sBits = L"[64-bit]";
 
-        s += CTL_StringType(_T(" ")) + _T(DTWAIN_VCRUNTIME_CHARSET);
+        s += L" ";
+        s += WIDEN(DTWAIN_VCRUNTIME_CHARSET);
 
         if (lVersionType & DTWAIN_DEVELOP_VERSION)
-            s += _T(" [Debug]");
+            s += L" [Debug]";
         else
-            s += _T(" [Release]");
+            s += L" [Release]";
 
-        s += _T(DTWAIN_BUILD_LOGGINGNAME);
-        s += _T(DTWAIN_VCRUNTIME_BUILDNAME);
-        s += _T(' ');
+        s += WIDEN(DTWAIN_BUILD_LOGGINGNAME);
+        s += WIDEN(DTWAIN_VCRUNTIME_BUILDNAME);
+        s += L' ';
         s += sBits;
 
         auto appName = CTL_StaticData::GetApplicationName();
-        CTL_StringType& sOut = verString;
+        std::wstring& sOut = verString;
         auto embeddedResource = CTL_StaticData::IsTwainInfoEmbedded();
-        sOut += _T("Dynarithmic TWAIN Library, Version ");
-        sOut += _T(DTWAIN_VERINFO_FILEVERSION);
-        sOut += _T(' ') + s + _T('\n');
-        #ifdef _UNICODE
+        sOut += L"Dynarithmic TWAIN Library, Version ";
+        sOut += WIDEN(DTWAIN_VERINFO_FILEVERSION);
+        sOut += L' ' + s + L'\n';
         std::wstring wResPath = CTL_StaticData::GetResourcePath();
-            sOut += L"Shared Library path : " + GetDTWAINDLLPath();
-        #else
-            const auto [wResPath, converted2] =
-                stringconversion::Convert_UTF16_To_UTF8(CTL_StaticData::GetResourcePath());
-            const auto [utf8Path, converted] =
-                stringconversion::Convert_UTF16_To_UTF8(GetDTWAINDLLPath());
-            sOut += "Shared Library path : ";
-            sOut += converted ? utf8Path : "<UTF-16 conversion failed>";
-        #endif
+        sOut += L"Shared Library path : " + GetDTWAINDLLPath();
         if (!embeddedResource)
         {
-            sOut += _T("\nUsing Resource file (twaininfo.txt) version: ");
-            sOut += _T(DTWAIN_TEXTRESOURCE_FILEVERSION);
-            sOut += _T("\nResource file path: ") + wResPath;
+            sOut += L"\nUsing Resource file (twaininfo.txt) version: ";
+            sOut += WIDEN(DTWAIN_TEXTRESOURCE_FILEVERSION);
+            sOut += L"\nResource file path: " + wResPath;
         }
         else
         {
-            sOut += _T("\nUsing embedded TWAIN constants and information");
+            sOut += L"\nUsing embedded TWAIN constants and information";
         }
-        auto strResourceName = 
-            stringconversion::Convert_Ansi_To_Native(CTL_StaticData::GetGeneralResourceInfo().sResourceName);
-        sOut += _T("\nText Resource Language: ") + strResourceName;
+        auto strResourceName = stringconversion::Convert_Ansi_To_Wide(CTL_StaticData::GetGeneralResourceInfo().sResourceName);
+        sOut += L"\nText Resource Language: " + strResourceName;
         if (CTL_StaticData::GetGeneralResourceInfo().bIsFromRC)
-            sOut += _T(" (Text resources are directly from DTWAIN DLL and not from a text resource file)");
-        sOut += _T("\nApplication Name: ") + appName;
+            sOut += L" (Text resources are directly from DTWAIN DLL and not from a text resource file)";
+        sOut += L"\nApplication Name: " + appName;
         return sOut;
+    }
+
+    std::string GetVersionStringA()
+    {
+        auto retStr = GetVersionString();
+        return stringconversion::Convert_UTF16_To_UTF8(retStr).first;
     }
 }
 
@@ -209,7 +206,11 @@ extern "C"
     LONG DLLENTRY_DEF DTWAIN_GetVersionString(LPTSTR lpszVer, LONG nLength)
     {
         LOG_FUNC_ENTRY_PARAMS((lpszVer, nLength))
+        #ifdef _UNICODE
         const LONG RetVal = CopyInfoToCString(GetVersionString(), lpszVer, nLength);
+        #else
+        const LONG RetVal = CopyInfoToCString(GetVersionStringA(), lpszVer, nLength);
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszVer))
         LOG_FUNC_EXIT_NONAME_PARAMS(RetVal)
         CATCH_BLOCK(-1)

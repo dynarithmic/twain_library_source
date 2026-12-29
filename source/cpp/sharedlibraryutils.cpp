@@ -24,7 +24,7 @@
 
 namespace dynarithmic
 {
-    std::pair<bool, std::wstring> DynamicLibraryLoader::Load(const std::vector<std::string>& dllNames, const std::wstring& directory)
+    std::pair<bool, std::wstring> DynamicLibraryLoader::Load(const std::vector<std::wstring>& dllNames, const std::wstring& directory)
     {
         Unload();
 

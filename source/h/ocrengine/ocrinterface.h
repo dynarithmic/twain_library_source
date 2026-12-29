@@ -253,7 +253,7 @@ namespace dynarithmic
     struct OCRLoadingInfo
     {
         DWORD m_lastError = ERROR_SUCCESS;
-        std::string m_failedFunction;
+        std::wstring m_failedFunction;
     };
 
     class OCREngine
@@ -279,7 +279,7 @@ namespace dynarithmic
         virtual bool SetOptions(OCRJobOptions& options);
         virtual LONG StartupOCREngine();
         virtual LONG StartOCR();
-        virtual LONG StartOCR(CTL_StringType filename);
+        virtual LONG StartOCR(std::wstring filename);
         virtual LONG StartOCR(HANDLE hDib) { return 0; };
         virtual LONG GetLastError() const;
         virtual std::string GetErrorString(LONG errCode);
@@ -294,7 +294,7 @@ namespace dynarithmic
         virtual bool SetOCRVersionIdentity(const OCRVersionIdentity& vIdentity);
         virtual bool SetOCRVersionIdentity();
         virtual bool ShutdownOCR(int& status);
-        virtual int GetNumPagesInFile(CTL_StringType /*szFileName*/, int&) {return 1;}
+        virtual int GetNumPagesInFile(std::wstring /*szFileName*/, int&) {return 1;}
         virtual OCRInputType GetInputType() const { return OCRInputType::File; }
         std::string GetManufacturer() const;
         std::string GetProductFamily() const;

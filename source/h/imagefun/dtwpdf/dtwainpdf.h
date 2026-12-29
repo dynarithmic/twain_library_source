@@ -149,7 +149,7 @@ namespace dynarithmic
     class ImageObject : public PDFObject
     {
         public:
-            ImageObject(int objnum, CTL_StringType sImgName) : PDFObject(objnum), m_sImgName(std::move(sImgName)),
+            ImageObject(int objnum, std::wstring sImgName) : PDFObject(objnum), m_sImgName(std::move(sImgName)),
             m_bpp(0), m_Width(0), m_Height(0), m_imgLengthInBytes(0), m_nCurCRCVal(0), m_nTiffKValue(0),
             m_nImgType(0), m_nTiffColumns(0), m_nTiffRows(0) { }
 
@@ -167,7 +167,7 @@ namespace dynarithmic
             bool ProcessBMPImage(int& width, int& height, int& bpp, int& rgb, int& dpix, int& dpiy);
 
         private:
-            CTL_StringType m_sImgName;
+            std::wstring m_sImgName;
             std::string m_sPDFImgName;
             int  m_bpp;
             std::string m_sColorSpace;
@@ -337,7 +337,7 @@ namespace dynarithmic
             void SetPolarity(int PolarityType) { m_nPolarity = PolarityType; }
             int GetPolarity() const { return m_nPolarity; }
             bool SetImageFileName(std::string_view sImgName);
-            bool WritePage(CTL_StringType sFileName);
+            bool WritePage(std::wstring sFileName);
             void SetMediaBox(int mediatype);
             void SetMediaBox(std::string_view sMedia) { m_smediabox = sMedia; }
             void SetOrientation( int oType ) { m_Orientation = oType; }
@@ -373,14 +373,14 @@ namespace dynarithmic
 
             void SetImageType(int nImageType) { m_nImageType = nImageType; }
             int  GetImageType() const { return m_nImageType; }
-            void SetThumbnailFile(CTL_StringType s) { m_sThumbnailFileName = std::move(s); }
+            void SetThumbnailFile(std::wstring s) { m_sThumbnailFileName = std::move(s); }
             void SetDPI(unsigned long dpi) { m_dpi = dpi; }
             void SetASCIICompression(bool bSet) { m_bASCIICompression = bSet; }
             bool IsASCIICompressed() { return m_bASCIICompression; }
             bool IsNoCompression() const { return m_bIsNoCompression; }
             void SetNoCompression(bool bSet) { m_bIsNoCompression = bSet; }
             unsigned long GetDPI() const { return m_dpi; }
-            CTL_StringType GetThumbnailFile() const { return m_sThumbnailFileName; }
+            std::wstring GetThumbnailFile() const { return m_sThumbnailFileName; }
             PDFEncryption& GetEncryptionEngine() { return *m_Encryption.get(); }
 
             void SetEncryption(CTL_StringViewType ownerPassword,
@@ -432,7 +432,7 @@ namespace dynarithmic
             std::string m_sPDFVer;
             std::string m_sPDFHeader;
             std::string s_ImageName;
-            CTL_StringType m_sThumbnailFileName;
+            std::wstring m_sThumbnailFileName;
             std::string m_sCurSysTime;
             std::string m_sCreator;
 
@@ -463,7 +463,7 @@ namespace dynarithmic
             bool          m_bProcSetObjEstablished;
             bool          m_bFontObjEstablished;
             int         m_nImageType;
-            CTL_StringType m_sOutputFileName;
+            std::wstring m_sOutputFileName;
             StringVector m_DocumentID;
             std::shared_ptr<PDFEncryption> m_Encryption;
             StringVector m_EncryptionPassword;

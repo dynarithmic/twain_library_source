@@ -576,7 +576,7 @@ namespace dynarithmic
                 setFileType(fileOps->fileType).
                 setFileFlags(fileOps->fileFlags).
                 setFileList(fileOps->fileList).
-                setFileName(fileOps->fileName);
+                setFileName(fileOps->fileName.c_str());
         }
 
         DTWAIN_ARRAY aDibs{};
@@ -762,24 +762,16 @@ namespace dynarithmic
 
                     // Allocate for array
                     auto pArray = pSource->GetFileEnumerator();
-                    if (!pArray)
-                        pArray = CreateArrayFromFactory(pHandle, DTWAIN_ARRAYSTRING, 0).second;
-                    // Check if array exists
-                    DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return !pArray; }, DTWAIN_ERR_BAD_ARRAY, -1, FUNC_MACRO);
 
-                    // Parse the filename string into the array
-                    ParseFileNames(pHandle, opts.getFileList(), opts.getFileName(), &pArray);
-                    CTL_StringType szName;
-                    const size_t nFileCount = pHandle->m_ArrayFactory->size(pArray);
+                    std::wstring szName;
+                    const size_t nFileCount = pArray.size();
                     if (nFileCount > 0)
                     {
-                        pHandle->m_ArrayFactory->get_value(pArray, 0, &szName);
+                        szName = pArray[0];
                     }
 
                     if (nFileCount == 0 || szName.empty())
                     {
-                        const auto& factory = pHandle->m_ArrayFactory;
-                        factory->destroy(pArray);
                         if ( nFileCount == 0 )
                             // Array of names is empty
                             DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, []{ return true; }, DTWAIN_ERR_EMPTY_ARRAY, -1, FUNC_MACRO);

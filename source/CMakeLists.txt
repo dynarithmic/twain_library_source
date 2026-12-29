@@ -538,8 +538,10 @@ set(MAIN_HEADERS
         ${PROJECT_SOURCE_DIR}/h/ctltr035.h
         ${PROJECT_SOURCE_DIR}/h/ctltr036.h
         ${PROJECT_SOURCE_DIR}/h/ctltripletbase.h
+        ${PROJECT_SOURCE_DIR}/h/ctltwainavailable.h
         ${PROJECT_SOURCE_DIR}/h/ctltwaincompliancy.h
         ${PROJECT_SOURCE_DIR}/h/ctltwaindecoder.h
+        ${PROJECT_SOURCE_DIR}/h/ctltwaindsm.h
         ${PROJECT_SOURCE_DIR}/h/ctltwaindllpath.h
         ${PROJECT_SOURCE_DIR}/h/ctltwainidentity.h
         ${PROJECT_SOURCE_DIR}/h/ctltwainlogging.h

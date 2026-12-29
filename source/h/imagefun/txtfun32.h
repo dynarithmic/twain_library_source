@@ -37,7 +37,7 @@ namespace dynarithmic
     {
         int curPageNum;
         std::unique_ptr<std::ofstream> fh;
-        CTL_StringType szTempFile;
+        std::wstring szTempFile;
         std::shared_ptr<CTL_ImageIOHandler> m_pOrigHandler;
 
         CTextPageInfo(int curPage) : curPageNum(curPage) { }
@@ -64,7 +64,7 @@ namespace dynarithmic
             void GetMultiPageStatus(DibMultiPageStruct *pStruct) override;
 
         protected:
-            bool OpenOutputFile(LPCTSTR pFileName) override;
+            bool OpenOutputFile(LPCWSTR pFileName) override;
             bool CloseOutputFile() override;
             void DestroyAllObjects() override;
             int WriteTempFile() const;
@@ -78,8 +78,8 @@ namespace dynarithmic
             CTL_TwainDib* m_pDib;
             std::unique_ptr<std::ofstream> m_hFile;
             std::shared_ptr<CTextPageInfo> m_pTextPageInfo;
-            CTL_StringType szTempFile;
-            std::string m_fileName;
+            std::wstring szTempFile;
+            std::wstring m_fileName;
     };
 }
 #endif

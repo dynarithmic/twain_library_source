@@ -49,12 +49,12 @@ namespace dynarithmic
   class CTL_ITwainSession
   {
     public:
-        static CTL_ITwainSession*  Create(CTL_TwainDLLHandle *pHandle, LPCTSTR pAppName, HWND* hAppWnd);
+        static CTL_ITwainSession*  Create(CTL_TwainDLLHandle *pHandle, LPCWSTR pAppName, HWND* hAppWnd);
 
         static void Destroy( CTL_ITwainSessionPtr& pSession );
         static HWND CreateTwainWindow(CTL_TwainDLLHandle* /*pHandle*/, HINSTANCE hInstance/*=nullptr*/, HWND hWndParent);
         
-        CTL_ITwainSession(CTL_TwainDLLHandle* pHandle, LPCTSTR pszAppName, HWND* hAppWnd );
+        CTL_ITwainSession(CTL_TwainDLLHandle* pHandle, LPCWSTR pszAppName, HWND* hAppWnd );
 
         HWND*               GetWindowHandlePtr() const { return const_cast<HWND*>(&m_AppWnd); }
         TW_IDENTITY*        GetAppIDPtr()              { return &m_AppId.get_identity(); }
@@ -100,7 +100,7 @@ namespace dynarithmic
     private:
         bool       m_bAllSourcesRetrieved;
         HWND       m_AppWnd;
-        CTL_StringType m_AppName;
+        std::wstring    m_AppName;
         CTL_TwainIdentity m_AppId;          // Twain Identity structure
         CTL_TwainSourceSet m_arrTwainSource;
         CTL_ITwainSource *m_pSelectedSource;
@@ -111,5 +111,6 @@ namespace dynarithmic
 };
 
 using CTL_TwainSessionArray = std::vector< CTL_ITwainSessionPtr >;
+bool StartTwainSessionImpl(CTL_TwainDLLHandle* pHandle, HWND hWndMsgNotify, LPCWSTR lpszDLLName);
 }
 #endif

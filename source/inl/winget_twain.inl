@@ -46,7 +46,7 @@ namespace
         return { dll_loaded, val };
     }
 
-    CTL_StringType GetTwainDirFullNameEx_Impl(CTL_TwainDLLHandle* pHandle, LPCTSTR strTwainDLLName,
+    std::wstring GetTwainDirFullNameEx_Impl(CTL_TwainDLLHandle* pHandle, LPCWSTR strTwainDLLName,
                                          LPLONG pWhichSearch, bool bLeaveLoaded, boost::dll::shared_library* pModule)
     {
         struct libLoadRAII
@@ -80,14 +80,14 @@ namespace
 
         // make sure we get only the file name.  If a directory path
         // is given in the strTwainDLLName argument, it is ignored.
-        std::vector<CTL_StringType> fComponents;
+        std::vector<std::wstring> fComponents;
         filenameutils::SplitPath(strTwainDLLName, fComponents);
         const auto fName = fComponents[filenameutils::NAME_POS] + fComponents[filenameutils::EXTENSION_POS];
 
         // we first search the Windows directory.
         // if TWAIN isn't found there, check system directory.
         // if not there, then use the Windows path search logic
-        std::set<CTL_StringType> strSet;
+        std::set<std::wstring> strSet;
         static constexpr std::array<std::tuple<CTL_StringType::value_type, int, int>, 5> searchMap = { {
             {_T('C'),CurDirPos, DTWAIN_TWAINDSMSEARCH_C},
             {_T('W'),WinDirPos, DTWAIN_TWAINDSMSEARCH_W},
@@ -96,20 +96,20 @@ namespace
             {_T('U'),UserDefPos, DTWAIN_TWAINDSMSEARCH_U },
          } };
 
-        std::vector<CTL_StringType> dirNames(searchMap.size());
+        std::vector<std::wstring> dirNames(searchMap.size());
 
         const auto dllPath = GetDTWAINDLLPath();
         constexpr int boost_version_minor = (BOOST_VERSION / 100) % 1000;
         constexpr int boost_version_major = BOOST_VERSION / 100000;
 
-        dirNames[WinDirPos] = WindowsAPIImplDef::GetWindowsDirectory();
-        dirNames[SysDirPos] = WindowsAPIImplDef::GetSystemDirectory();
+        dirNames[WinDirPos] = WindowsAPIImplW::GetWindowsDirectory();
+        dirNames[SysDirPos] = WindowsAPIImplW::GetSystemDirectory();
         dirNames[SysPathPos] = {};
         dirNames[CurDirPos] = filenameutils::SplitPath(dllPath)[filenameutils::DIRECTORY_POS];
         auto& startupSearchOrder = CTL_StaticData::GetStartupDSMSearchOrder();
         auto& startupSearchOrderDir = CTL_StaticData::GetStartupDSMSearchOrderDir();
-        CTL_StringType dirToUse = pHandle->m_TwainDSMUserDirectory;
-        CTL_StringType searchOrderToUse = pHandle->m_TwainDSMSearchOrderStr;
+        std::wstring dirToUse = pHandle->m_TwainDSMUserDirectory;
+        std::wstring searchOrderToUse = pHandle->m_TwainDSMSearchOrderStr;
         if (!startupSearchOrder.empty())
         {
             searchOrderToUse = startupSearchOrder;
@@ -134,8 +134,8 @@ namespace
             }
         };
 
-        CTL_StringViewType curSearchOrder = searchOrderToUse;
-        CTL_StringType fNameTotal;
+        std::wstring_view curSearchOrder = searchOrderToUse;
+        std::wstring fNameTotal;
         const int minSize = static_cast<int>((std::min)(dirNames.size(), curSearchOrder.size()));
         for (int i = 0; i < minSize; ++i)
         {
@@ -157,7 +157,7 @@ namespace
             strSet.insert(dirNameToUse);
 
             if (!dirNameToUse.empty())
-                fNameTotal = WindowsAPIImplDef::AddBackslashToDirectory(dirNameToUse) + fName;
+                fNameTotal = WindowsAPIImplW::AddBackslashToDirectory(dirNameToUse) + fName;
             else
                 fNameTotal = fName;
 
@@ -168,23 +168,22 @@ namespace
 
             if (CTL_StaticData::GetLogFilterFlags())
             {
-                CTL_StringType msg = _T("Testing TWAIN availability for file \"") + fNameTotal + _T("\" ...");
-                LogWriterUtils::WriteLogInfo(msg);
+                std::wstring msg = L"Testing TWAIN availability for file \"" + fNameTotal + L"\" ...";
+                LogWriterUtils::WriteLogInfoW(msg);
             }
             boost::dll::shared_library libloader;
             libLoadRAII raii(&libloader, &bLeaveLoaded);
 
-            auto [dllLoaded, dllReturnCode, pPath] = LoadSharedLibrary(libloader, 
-                stringconversion::Convert_Native_To_Wide(fNameTotal));
+            auto [dllLoaded, dllReturnCode, pPath] = LoadSharedLibrary(libloader, fNameTotal);
 
             if (dllReturnCode != boost::system::errc::success)
             {
                 // Error loading the source manager DLL
                 if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
                 {
-                    CTL_StringType msg = _T("Testing TWAIN availability for file \"") + fNameTotal + _T("\" failed with error code: ");
-                    msg += stringutils::ToString(dllReturnCode);
-                    LogWriterUtils::WriteLogInfo(msg);
+                    std::wstring msg = L"Testing TWAIN availability for file \"" + fNameTotal + L"\" failed with error code: ";
+                    msg += stringutils::ToString<std::wstring>(dllReturnCode);
+                    LogWriterUtils::WriteLogInfoW(msg);
                 }
                 continue;
             }
@@ -199,8 +198,8 @@ namespace
             {
                 if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
                 {
-                    CTL_StringType msg = _T("Testing if file \"") + fNameTotal + _T("\" is a valid Twain DSM...");
-                    LogWriterUtils::WriteLogInfo(msg);
+                    std::wstring msg = L"Testing if file \"" + fNameTotal + L"\" is a valid Twain DSM...";
+                    LogWriterUtils::WriteLogInfoW(msg);
                 }
                 GetSharedLibraryFunction(libloader, "DSM_Entry", lpDSMEntry);
             }
@@ -212,11 +211,11 @@ namespace
             {
                 if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
                 {
-                    CTL_StringType msg = _T("Testing if file \"") + fNameTotal + _T("\" is a valid Twain DSM (success) ...");
-                    LogWriterUtils::WriteLogInfo(msg);
+                    std::wstring msg = L"Testing if file \"" + fNameTotal + L"\" is a valid Twain DSM (success) ...";
+                    LogWriterUtils::WriteLogInfoW(msg);
                 }
                 // We need the full module name
-                fNameTotal = filenameutils::PathGenericString(libloader.location());
+                fNameTotal = filenameutils::PathGenericString<std::wstring>(libloader.location());
                 if (pModule)
                 {
                     if (bLeaveLoaded)
@@ -232,18 +231,18 @@ namespace
                 libloader.unload();
                 if (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_MISCELLANEOUS)
                 {
-                    CTL_StringType msg = _T("Testing if file \"") + fNameTotal + _T("\" is a valid DSM (failed) ...");
-                    LogWriterUtils::WriteLogInfo(msg);
+                    std::wstring msg = L"Testing if file \"" + fNameTotal + L"\" is a valid DSM (failed) ...";
+                    LogWriterUtils::WriteLogInfoW(msg);
                 }
             }
         }
         return {};
     }
 
-    CTL_StringType GetTwainDirFullName(LPCTSTR strTwainDLLName,
-        LPLONG pWhichSearch,
-        bool bLeaveLoaded = false,
-        boost::dll::shared_library* pModule = nullptr)
+    std::wstring GetTwainDirFullName(LPCWSTR strTwainDLLName,
+                                    LPLONG pWhichSearch,
+                                    bool bLeaveLoaded = false,
+                                    boost::dll::shared_library* pModule = nullptr)
     {
         auto pHandle = static_cast<CTL_TwainDLLHandle*>(GetDTWAINHandle_Internal());
         static constexpr std::array<std::pair<LONG, const TCHAR*>, 15> searchOrderMap = { {
@@ -266,7 +265,8 @@ namespace
         auto iter = generic_array_finder_if(searchOrderMap, [&](const auto& pr) { return pr.first == pHandle->m_TwainDSMSearchOrder; });
         if (iter.first)
         {
-            pHandle->m_TwainDSMSearchOrderStr = searchOrderMap[iter.second].second + CTL_StringType(_T("C"));
+            auto foundItem = searchOrderMap[iter.second].second + CTL_StringType(_T("C"));
+            pHandle->m_TwainDSMSearchOrderStr = stringconversion::Convert_Native_To_Wide(foundItem);
             return GetTwainDirFullNameEx_Impl(pHandle, strTwainDLLName, pWhichSearch, bLeaveLoaded, pModule);
         }
         // This will completely use the Ex version of finding the directory

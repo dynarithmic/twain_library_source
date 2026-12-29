@@ -198,16 +198,16 @@ namespace
         return true;
     }
 
-    CTL_StringType GetTesseractDLLName()
+    std::wstring GetTesseractDLLName()
     {
         // Load the resources
         auto* customProfile = CTL_StaticData::GetINIInterface();
-        const char* defName = "Tesseract";
+        const wchar_t* defName = L"Tesseract";
         if (customProfile)
             defName = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_OCRLIBRARY_KEY).data(), defName);
-        auto val = stringconversion::Convert_AnsiPtr_To_Native(defName);
+        std::wstring val = defName?defName:L"";
         if (val.empty())
-            val = _T("libtesseract-5.dll");
+            val = L"libtesseract-5.dll";
         return val;
     }
 }
@@ -218,8 +218,8 @@ DynamicLibraryLoader::FunctionTable TesseractDynamicLoader::CreateFunctionTable(
     using Loader = DynamicLibraryLoader;
     using F = Functions;
 
-    std::string sDLLName = stringconversion::Convert_Native_To_Ansi(GetTesseractDLLName());
-    const char* dllName = sDLLName.c_str();
+    auto sDLLName = GetTesseractDLLName();
+    auto dllName = sDLLName;
 
     return
     {
@@ -263,7 +263,8 @@ std::pair<bool, int> TesseractDynamicLoader::Load(const std::wstring& directory,
     m_functions = {};
     m_loaded = false;
 
-    std::vector<std::string> dllNames = { stringconversion::Convert_Native_To_Ansi(GetTesseractDLLName()) };    
+    std::vector<std::wstring> dllNames = { GetTesseractDLLName() };    
+
 
     auto retValue = m_loader.Load(dllNames, directory);
     if (!retValue.first)
@@ -304,7 +305,7 @@ TesseractOCR::TesseractOCR(CTL_TwainDLLHandle* pHandle) : OCREngine(pHandle)
 
     m_sTesseractLoadDir = CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_TESSERACTOCR);
     // Load the Tesseract DLL
-    auto bRet = m_TesseractSDK.Load(stringconversion::Convert_Native_To_Wide(m_sTesseractLoadDir), m_LoadingInfo);
+    auto bRet = m_TesseractSDK.Load(m_sTesseractLoadDir, m_LoadingInfo);
     if ( bRet.first )
     {
         // Figure out the tessdata directory 
@@ -313,8 +314,7 @@ TesseractOCR::TesseractOCR(CTL_TwainDLLHandle* pHandle) : OCREngine(pHandle)
             // Base DLL was found via Windows search
             auto& dllLoader = GetDynamicLoader();
             const auto loadDir = dllLoader.GetLibraryLoader().GetLoadDirectory();
-            auto loadDirStr = stringconversion::Convert_Wide_To_Native(loadDir);
-            m_sTesseractDataDir = WindowsAPIImplDef::AddBackslashToDirectory(loadDirStr) + _T("tessdata");
+            m_sTesseractDataDir = WindowsAPIImplW::AddBackslashToDirectory(loadDir) + L"tessdata";
         }
     }
     if (bRet.first)
@@ -524,7 +524,7 @@ int TesseractOCR::CallBaseAPIInit()
 {
     // Initialize Tesseract
     auto& funcs = m_TesseractSDK.GetFunctions();
-    auto dataDir = stringconversion::Convert_Native_To_Ansi(m_sTesseractDataDir);
+    auto dataDir = stringconversion::Convert_UTF16_To_UTF8(m_sTesseractDataDir).first;
 
     // Get the language from the capability setting
     const OCRCapInfo& CapInfo = m_AllCapValues[DTWAIN_OCRCV_LANGUAGE];
@@ -553,7 +553,7 @@ std::string TesseractOCR::GetOCRVersionInfo()
 }
 
 LONG TesseractOCR::StartOCR() { return 0; }
-LONG TesseractOCR::StartOCR(CTL_StringType filename) { return 0; }
+LONG TesseractOCR::StartOCR(std::wstring filename) { return 0; }
 
 LONG TesseractOCR::StartOCR(HANDLE hDib)
 {

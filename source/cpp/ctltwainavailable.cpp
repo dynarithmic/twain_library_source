@@ -26,6 +26,7 @@
 #include <errorcheck.h>
 #include "ctldtwainhandle.h"
 #include "ctltwainlogging.h"
+#include "ctltwainavailable.h"
 #include "dtwainx.h"
 
 using namespace dynarithmic;
@@ -35,15 +36,15 @@ static const constexpr TCHAR* s_NullEntry = _T("<null>");
 namespace
 {
     // Determines if any TWAIN subsystem is available (TWAIN version 1.x and 2.x)
-    std::pair<LONG, std::array<CTL_StringType, 2>> GetTwainAvailablityInternal()
+    std::pair<LONG, std::array<std::wstring, 2>> GetTwainAvailablityInternal()
     {
-        std::pair<LONG, std::array<CTL_StringType, 2>> retVal;
+        std::pair<LONG, std::array<std::wstring, 2>> retVal;
         LONG availableFlag = 0;
         bool bRet = false;
 
     #ifndef _WIN64
         // Check TWAIN version 1.x
-        auto existCheck = CTL_TwainAppMgr::CheckTwainExistence(TWAINDLLVERSION_1);
+        auto existCheck = CTL_TwainAppMgr::CheckTwainExistence(WIDEN(TWAINDLLVERSION_1));
 	    bRet = existCheck.first;
         if (bRet)
         {
@@ -55,7 +56,7 @@ namespace
         retVal.second[0] = {};
     #endif
         // Check TWAIN version 2.x
-        auto existCheck2 = CTL_TwainAppMgr::CheckTwainExistence(TWAINDLLVERSION_2);
+        auto existCheck2 = CTL_TwainAppMgr::CheckTwainExistence(WIDEN(TWAINDLLVERSION_2));
         bRet = existCheck2.first;
         if (bRet)
         {
@@ -138,6 +139,31 @@ namespace
     }
 }
 
+namespace dynarithmic
+{
+    std::pair<int, long> GetTwainAvailabilityExImpl(CTL_TwainDLLHandle* pHandle, LPWSTR directories, LONG nMaxLen)
+    {
+        auto availability = GetTwainAvailablityInternal();
+
+        // If not available set the error and exit
+        if ( availability.first == 0 )
+            return { DTWAIN_ERR_TWAIN_NOT_INSTALLED, 0 };
+
+        // Provide "<null>" for either TWAIN 1 or TWAIN 2 directories in the
+        // returned array of directories if TWAIN could not be found
+        for (auto& s : availability.second)
+        {
+            if (s.empty())
+                s = L"<null>";
+        }
+
+        std::wstring sDirs;
+        auto joinedString = basicstringutils::Join<std::wstring>(availability.second, L"|");
+        auto actualLengthCopied = CopyInfoToCString(joinedString, directories, nMaxLen);
+        return { DTWAIN_NO_ERROR, actualLengthCopied };
+    }
+}
+
 extern "C"
 {
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_IsTwainAvailable()
@@ -173,25 +199,12 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((directories, nMaxLen))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        auto availability = GetTwainAvailablityInternal();
-
-        // If not available set the error and exit
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return availability.first == 0; },
-                                            DTWAIN_ERR_TWAIN_NOT_INSTALLED, 0, FUNC_MACRO);
-
-        // Provide "<null>" for either TWAIN 1 or TWAIN 2 directories in the
-        // returned array of directories if TWAIN could not be found
-        for (auto& s : availability.second)
-        {
-            if (s.empty())
-                s = _T("<null>");
-        }
-
-        CTL_StringType sDirs;
-        auto joinedString = basicstringutils::Join(availability.second, _T("|"));
-        auto actualLengthCopied = CopyInfoToCString(joinedString, directories, nMaxLen);
-        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((directories))
-        LOG_FUNC_EXIT_NONAME_PARAMS(actualLengthCopied)
+        #ifdef _UNICODE
+        auto ret = DTWAIN_GetTwainAvailabilityExW(directories, nMaxLen);
+        #else
+        auto ret = DTWAIN_GetTwainAvailabilityExA(directories, nMaxLen);
+        #endif
+        LOG_FUNC_EXIT_NONAME_PARAMS(ret)
         CATCH_BLOCK(0)
     }
 }

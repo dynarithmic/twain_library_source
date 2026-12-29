@@ -57,13 +57,14 @@ namespace
 
             if (!ini.GetAllKeys(section.pItem, keys))
                 continue;
-
-            auto& jsonSection = j[section.pItem];
+            auto pItemA = stringconversion::Convert_Wide_To_Ansi(section.pItem);
+            auto& jsonSection = j[pItemA];
 
             for (const auto& key : keys)
             {
+                auto kItemA = stringconversion::Convert_WidePtr_To_Ansi(key.pItem);
                 auto* value = ini.GetValue(section.pItem, key.pItem, L"");
-                jsonSection[key.pItem] = value;
+                jsonSection[kItemA] =  stringconversion::Convert_WidePtr_To_Ansi(value).c_str();
             }
         }
         return j;
@@ -215,6 +216,12 @@ namespace dynarithmic
         return strm.str();
     }
 
+    std::wstring LogWin32ErrorW(DWORD lastError)
+    {
+        auto str = LogWin32Error(lastError);
+        return stringconversion::Convert_Ansi_To_Wide(str);
+    }
+    
     void LogToDebugMonitorA(std::string sMsg)
     {
         if (sMsg.back() != '\n')
@@ -311,50 +318,52 @@ namespace dynarithmic
         if (CTL_StaticData::GetLogFilterFlags())
         {
             auto sVer = GetVersionString();
-            const auto sWinVer = GetWinVersion();
+            const auto sWinVer = GetWinVersionW();
             auto sDSMPath = CTL_TwainAppMgr::GetDSMPath();
-            CTL_StringType sDSMVersionInfo;
+            std::wstring sDSMVersionInfo;
             if (sDSMPath.empty())
             {
-                sDSMPath = _T("(unknown or not queried)");
+                sDSMPath = L"(unknown or not queried)";
                 sDSMVersionInfo.clear();
-                sDSMVersionInfo = _T("\nDSM Version Information: ");
-                sDSMVersionInfo += _T("(unknown or not queried)");
+                sDSMVersionInfo = L"\nDSM Version Information: ";
+                sDSMVersionInfo += L"(unknown or not queried)";
             }
             else
             {
-                sDSMVersionInfo = _T("\nDSM Version Information:\n");
+                sDSMVersionInfo = L"\nDSM Version Information:\n";
                 if ( CTL_TwainAppMgr::GetInstance() )
-                    sDSMVersionInfo += GetVersionInfo(CTL_TwainAppMgr::GetInstance()->GetDSMModuleHandle(), 4, _T("\n"));
+                    sDSMVersionInfo += 
+                        stringconversion::Convert_Native_To_Wide(
+                            GetVersionInfo(CTL_TwainAppMgr::GetInstance()->GetDSMModuleHandle(), 4, _T("\n")));
                 else
-                    sDSMVersionInfo += _T("(unknown or not queried)");
+                    sDSMVersionInfo += L"(unknown or not queried)";
             }
-            sDSMPath = _T("Active DSM Path: ") + sDSMPath;
-            sVer += _T("\n") + sWinVer + sDSMPath + sDSMVersionInfo + _T("\n");
+            sDSMPath = L"Active DSM Path: " + sDSMPath;
+            sVer += L"\n" + sWinVer + sDSMPath + sDSMVersionInfo + L"\n";
             std::string sTwainSessionInfo;
             if ( pHandle->m_bSessionAllocated && pHandle->m_pTwainSession )
                 sTwainSessionInfo = pHandle->m_pTwainSession->GetTwainIdentity().to_json_formatted(2) + "\n";
-            sVer += _T("Current TWAIN Session Info:");
+            sVer += L"Current TWAIN Session Info:";
             if (sTwainSessionInfo.empty())
-                sVer += _T(" (No Active TWAIN Session)");
+                sVer += L" (No Active TWAIN Session)";
             else
-                sVer += _T("\n") + stringconversion::Convert_Ansi_To_Native(sTwainSessionInfo);
+                sVer += L"\n" + stringconversion::Convert_Ansi_To_Wide(sTwainSessionInfo);
             #ifdef _WIN32
             // All log messages must be ANSI
-            ansiVer = stringconversion::Convert_Native_To_Ansi(sVer);
             auto logFilterFlags = CTL_StaticData::GetLogFilterFlags();
             if (logFilterFlags & (DTWAIN_LOG_USEFILE | DTWAIN_LOG_CONSOLE))
             {
+                std::string ansiVer = stringconversion::Convert_UTF16_To_UTF8(sVer).first;
                 if (!CTL_StaticData::GetLogger().StatusOutFast(ansiVer.c_str()))
                 {
-                    ansiVer += "\n";
-                    LogToDebugMonitorA(ansiVer);
+                    sVer += L"\n";
+                    LogToDebugMonitorW(sVer);
                 }
             }
             if (logFilterFlags & DTWAIN_LOG_DEBUGMONITOR)
             {
-                sVer += _T("\n");
-                LogToDebugMonitor(sVer);
+                sVer += L"\n";
+                LogToDebugMonitorW(sVer);
             }
             if ( UserDefinedLoggerExists(pHandle) )
                 WriteUserDefinedLogMsgA(pHandle, ansiVer.c_str());
@@ -364,11 +373,8 @@ namespace dynarithmic
 
     long LogTraitsOff::Apply(long turnOff) { return CTL_StaticData::GetLogFilterFlags() &~turnOff; }
     long LogTraitsOn::Apply(long turnOn) { return CTL_StaticData::GetLogFilterFlags() | turnOn; } 
-}
 
-extern "C"
-{
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainLog(DWORD LogFlags, LPCTSTR lpszLogFile)
+    bool SetTwainLogImpl(DWORD LogFlags, LPCWSTR lpszLogFile)
     {
         LOG_FUNC_ENTRY_PARAMS((LogFlags, lpszLogFile))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
@@ -426,6 +432,23 @@ extern "C"
             }
         }
         LOG_FUNC_EXIT_NONAME_PARAMS(!logFailed)
+        CATCH_BLOCK(false)
+    }
+}
+
+extern "C"
+{
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainLog(DWORD LogFlags, LPCTSTR lpszLogFile)
+    {
+        LOG_FUNC_ENTRY_PARAMS((LogFlags, lpszLogFile))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+
+        #ifdef _UNICODE
+        bool bRetVal = SetTwainLogImpl(LogFlags, lpszLogFile);
+        #else
+        bool bRetVal = SetTwainLogImpl(LogFlags, stringconversion::Convert_Ansi_To_Wide(lpszLogFile).c_str());
+        #endif
+        LOG_FUNC_EXIT_NONAME_PARAMS(bRetVal)
         CATCH_BLOCK(false)
     }
 

@@ -28,6 +28,8 @@
 #include <utility>
 #include <filesystem>
 #include <tuple>
+
+#include "ctlstringconversion.h"
 #include "ctlstringdefs.h"
 #include "sharedlibraryutils.h"
 
@@ -78,7 +80,7 @@ namespace dynarithmic
         public:
             struct FunctionEntry
             {
-                std::string dllName;
+                std::wstring dllName;
                 std::string functionName;
                 std::function<bool(DynamicLibraryLoader&)> resolve;
             };
@@ -86,8 +88,8 @@ namespace dynarithmic
             using FunctionTable = std::vector<FunctionEntry>;
 
             template<typename Functions, typename FunctionPointer>
-            static FunctionEntry RegisterFunction(const std::string& dllName,const std::string& functionName,
-                Functions& functions,FunctionPointer Functions::* member)
+            static FunctionEntry RegisterFunction(const std::wstring& dllName,const std::string& functionName,
+                                                    Functions& functions,FunctionPointer Functions::* member)
             {
                 static_assert(std::is_pointer_v<FunctionPointer>, "Function member must be a function pointer");
 
@@ -148,10 +150,10 @@ namespace dynarithmic
                 return *this;
             }
 
-            std::pair<bool, std::wstring> Load(const std::vector<std::string>& dllNames, const std::wstring& directory = L"");
+            std::pair<bool, std::wstring> Load(const std::vector<std::wstring>& dllNames, const std::wstring& directory = L"");
 
             template<typename FunctionPointer>
-            bool GetFunction(const std::string& dllName,const std::string& functionName, FunctionPointer& output)
+            bool GetFunction(const std::wstring& dllName,const std::string& functionName, FunctionPointer& output)
             {
                 output = nullptr;
 
@@ -161,7 +163,7 @@ namespace dynarithmic
                     {
                         if (!entry.second.has(functionName))
                         {
-                            m_failedName = functionName;
+                            m_failedName = stringconversion::Convert_Ansi_To_Wide(functionName);
                             m_lastError = ERROR_PROC_NOT_FOUND;
                             return false;
                         }
@@ -173,7 +175,7 @@ namespace dynarithmic
                         }
                         catch (const std::exception&)
                         {
-                            m_failedName = functionName;
+                            m_failedName = stringconversion::Convert_Ansi_To_Wide(functionName);
                             m_lastError = ERROR_PROC_NOT_FOUND;
                             return false;
                         }
@@ -204,7 +206,7 @@ namespace dynarithmic
                 return m_lastError;
             }
 
-            const std::string& GetFailedName() const noexcept
+            const std::wstring& GetFailedName() const noexcept
             {
                 return m_failedName;
             }
@@ -215,13 +217,13 @@ namespace dynarithmic
             }
 
         private:
-            using LibraryEntry = std::pair<std::string, boost::dll::shared_library>;
+            using LibraryEntry = std::pair<std::wstring, boost::dll::shared_library>;
 
             std::vector<LibraryEntry> m_libraries;
 
             bool m_loaded = false;
             DWORD m_lastError = ERROR_SUCCESS;
-            std::string m_failedName;
+            std::wstring m_failedName;
             std::wstring m_loadDirectory;
     };
 }

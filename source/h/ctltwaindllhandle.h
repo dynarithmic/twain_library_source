@@ -75,8 +75,8 @@ namespace dynarithmic
             std::pair<CTL_ResourceRegistryMap::iterator, bool> AddResourceToRegistry(LPCSTR pLangDLL, bool bClear);
             bool RemoveResourceFromRegistry(LPCSTR pLanguage);
             CTL_ResourceRegistryMap& GetResourceRegistry() { return m_ResourceRegistry; }
-            CTL_StringType GetVersionString() const { return  m_VersionString; }
-            void        SetVersionString(CTL_StringType s) { m_VersionString = std::move(s); }
+            auto GetVersionString() const { return  m_VersionString; }
+            void        SetVersionString(std::wstring s) { m_VersionString = std::move(s); }
             DTWAIN_GUID& GetGUID() { return m_uuid; }
             auto& GetGUIDMap(int nWhich) { return m_arrayMapGUID[nWhich]; }
             auto& GetGUIDMap() { return m_arrayMapGUID; }
@@ -95,7 +95,7 @@ namespace dynarithmic
                 CTL_StringType szManufact;
                 CTL_StringType szFamily;
                 CTL_StringType szProduct;
-                CTL_StringType DSMName;
+                std::wstring DSMName;
                 int nSessionType;
                 bool m_bFallbackDSMToLegacy;
                 tagSessionStruct() : nMajorNum(1),
@@ -107,10 +107,10 @@ namespace dynarithmic
                                      szFamily(_T("<?>")),
                                      szProduct(_T("<?>")),
                                      #ifdef _WIN64
-                                     DSMName(TWAINDLLVERSION_2),
+                                     DSMName(WIDEN(TWAINDLLVERSION_2)),
                                      nSessionType(DTWAIN_TWAINDSM_VERSION2)
                                      #else
-                                     DSMName(TWAINDLLVERSION_1),
+                                     DSMName(WIDEN(TWAINDLLVERSION_1)),
                                      nSessionType(DTWAIN_TWAINDSM_LEGACY),
                                      m_bFallbackDSMToLegacy(false)
                                      #endif
@@ -122,9 +122,9 @@ namespace dynarithmic
             std::array<DTWAIN_GUID_MAP, GUID_DEF_TOTAL> m_arrayMapGUID = {};
             CTL_ResourceRegistryMap m_ResourceRegistry;
             CTL_ITwainSession* m_pTwainSession;
-            CTL_StringType   m_VersionString;
-            CTL_StringType   m_strTWAINPath;     // path to the TWAIN Data Source Manager that is being used
-            CTL_StringType   m_strTWAINPath2;   // path to the TWAIN Data Source Manager 2.x that is being used
+            std::wstring     m_VersionString;
+            std::wstring     m_strTWAINPath;     // path to the TWAIN Data Source Manager that is being used
+            std::wstring     m_strTWAINPath2;   // path to the TWAIN Data Source Manager 2.x that is being used
             LONG             m_nTwainPathLocation = -1; // constant denoting where active Twain DataSource manager was found
             CTL_StringType   m_strLibraryPath;   // path to the DTWAIN Library being used
             CTL_StringType   m_sWindowsVersionInfo; // Windows version information, cached.
@@ -194,8 +194,8 @@ namespace dynarithmic
             DTWAIN_DIBUPDATE_PROC           m_pDibUpdateProc = nullptr;
             std::unordered_set<DTWAIN_SOURCE> m_aFeederSources;
             int                             m_TwainDSMSearchOrder = DTWAIN_TWAINDSMSEARCH_WSO;
-            CTL_StringType                  m_TwainDSMSearchOrderStr = _T("CWSOU");
-            CTL_StringType                  m_TwainDSMUserDirectory;
+            std::wstring                    m_TwainDSMSearchOrderStr = L"CWSOU";
+            std::wstring                    m_TwainDSMUserDirectory;
             CTL_StringType                  m_strSessionDetails;
             CTL_StringType                  m_strSourceDetails;
             const CTL_ITwainSession* GetTwainSession() const { return m_pTwainSession; }

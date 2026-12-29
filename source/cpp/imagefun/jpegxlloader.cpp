@@ -53,77 +53,77 @@ DynamicLibraryLoader::FunctionTable JxlDynamicLoader::CreateFunctionTable(Functi
     return
     {
         // jxl.dll
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderCreate",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderCreate",
             funcs, &F::EncoderCreate),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderDestroy",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderDestroy",
             funcs, &F::EncoderDestroy),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderSetParallelRunner",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderSetParallelRunner",
             funcs, &F::EncoderSetParallelRunner),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderInitBasicInfo",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderInitBasicInfo",
             funcs, &F::EncoderInitBasicInfo),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderSetBasicInfo",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderSetBasicInfo",
             funcs, &F::EncoderSetBasicInfo),
 
-        Loader::RegisterFunction("jxl.dll", "JxlColorEncodingSetToSRGB",
+        Loader::RegisterFunction(L"jxl.dll", "JxlColorEncodingSetToSRGB",
             funcs, &F::ColorEncodingSetToSRGB),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderSetColorEncoding",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderSetColorEncoding",
             funcs, &F::EncoderSetColorEncoding),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderFrameSettingsCreate",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderFrameSettingsCreate",
             funcs, &F::EncoderFrameSettingsCreate),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderSetFrameLossless",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderSetFrameLossless",
             funcs, &F::EncoderSetFrameLossless),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderSetFrameDistance",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderSetFrameDistance",
             funcs, &F::EncoderSetFrameDistance),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderFrameSettingsSetOption",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderFrameSettingsSetOption",
             funcs, &F::EncoderFrameSettingsSetOption),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderAddImageFrame",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderAddImageFrame",
             funcs, &F::EncoderAddImageFrame),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderCloseInput",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderCloseInput",
             funcs, &F::EncoderCloseInput),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderProcessOutput",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderProcessOutput",
             funcs, &F::EncoderProcessOutput),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderDistanceFromQuality",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderDistanceFromQuality",
             funcs, &F::EncoderDistanceFromQuality),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderUseBoxes",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderUseBoxes",
             funcs, &F::EncoderUseBoxes),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderAddBox",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderAddBox",
             funcs, &F::EncoderAddBox),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderCloseBoxes",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderCloseBoxes",
             funcs, &F::EncoderCloseBoxes),
 
-        Loader::RegisterFunction("jxl.dll", "JxlEncoderVersion",
+        Loader::RegisterFunction(L"jxl.dll", "JxlEncoderVersion",
             funcs, &F::EncoderVersion),
 
         // jxl_threads.dll
-        Loader::RegisterFunction("jxl_threads.dll",
+        Loader::RegisterFunction(L"jxl_threads.dll",
             "JxlThreadParallelRunnerCreate",
             funcs, &F::ThreadParallelRunnerCreate),
 
-        Loader::RegisterFunction("jxl_threads.dll",
+        Loader::RegisterFunction(L"jxl_threads.dll",
             "JxlThreadParallelRunnerDestroy",
             funcs, &F::ThreadParallelRunnerDestroy),
 
-        Loader::RegisterFunction("jxl_threads.dll",
+        Loader::RegisterFunction(L"jxl_threads.dll",
             "JxlThreadParallelRunnerDefaultNumWorkerThreads",
             funcs, &F::ThreadParallelRunnerDefaultNumWorkerThreads),
 
-        Loader::RegisterFunction("jxl_threads.dll",
+        Loader::RegisterFunction(L"jxl_threads.dll",
             "JxlThreadParallelRunner",
             funcs, &F::ThreadParallelRunner)
     };
@@ -147,10 +147,10 @@ JxlDynamicLoader& JxlDynamicLoader::operator=(JxlDynamicLoader&& other) noexcept
 
 std::pair<bool, int> JxlDynamicLoader::Load(const std::wstring& directory)
 {
-    const std::vector<std::string> dllNames =
+    const std::vector<std::wstring> dllNames =
     {
-        "jxl.dll",
-        "jxl_threads.dll"
+        L"jxl.dll",
+        L"jxl_threads.dll"
     };
 
     if (!m_loader.Load(dllNames, directory).first)

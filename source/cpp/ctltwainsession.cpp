@@ -68,9 +68,125 @@ namespace
     }
 }
 
+namespace dynarithmic
+{
+    bool StartTwainSessionImpl(CTL_TwainDLLHandle* pHandle, HWND hWndMsgNotify, LPCWSTR lpszDLLName)
+    {
+        std::wstring sDLLName;
+        if (lpszDLLName)
+            sDLLName = lpszDLLName;
+#ifdef _WIN32
+        HWND hWndMsg;
+        HINSTANCE hInstance;
+
+        // Create a proxy if no window handle is given
+        if (!hWndMsgNotify)
+        {
+            // Create the window
+            hWndMsg = CTL_ITwainSession::CreateTwainWindow(pHandle, nullptr, hWndMsgNotify);
+
+            // This is the window's instance handle
+            hInstance = CTL_StaticData::GetDLLInstanceHandle();
+
+            pHandle->m_bUseProxy = true;
+        }
+        else
+        {
+            // Set the TWAIN window to the user's window
+            hWndMsg = hWndMsgNotify;
+
+            // Record that we need to subclass this guy
+            pHandle->m_bUseProxy = false;
+
+            // Get the instance handle of the user's window
+#ifdef DTWAIN_LIB
+            hInstance = CTL_StaticData::s_DLLInstance;
+#else
+            hInstance = reinterpret_cast<HINSTANCE>(GetWindowLongPtr(hWndMsg, GWLP_HINSTANCE));
+#endif
+        }
+        // Error if the window does not exist
+        DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&] { return !hWndMsg; }, DTWAIN_ERR_NULL_WINDOW, false, FUNC_MACRO);
+        // Set the callback window
+        pHandle->m_hWndTwain = hWndMsg;
+#else
+        HINSTANCE hInstance;
+        // This is the window's instance handle
+        hInstance = CTL_StaticData::s_DLLInstance;
+        HWND hWndMsg;
+#endif
+        const auto szName = GetDTWAINExecutionPath();
+
+        // See if we need to create a TWAIN application manager
+        if (!CTL_TwainAppMgr::GetInstance())
+        {
+            // Create it with the parameters shown
+            if (!CTL_TwainAppMgr::Create(pHandle, hInstance, CTL_StaticData::GetDLLInstanceHandle(),
+                lpszDLLName ? sDLLName.c_str() : nullptr))
+            {
+                if (pHandle->m_lLastError == DTWAIN_ERR_REGISTERWINDOWMESSAGE)
+                    DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [] { return 1; }, DTWAIN_ERR_REGISTERWINDOWMESSAGE, false, FUNC_MACRO);
+
+                if (pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_LATESTVERSION ||
+                    pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_VERSION2)
+                    DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [] { return 1; }, DTWAIN_ERR_TWAINOPENSOURCEDSMNOTFOUND, false, FUNC_MACRO);
+                else
+                    DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [] { return 1; }, DTWAIN_ERR_TWAIN32DSMNOTFOUND, false, FUNC_MACRO);
+            }
+        }
+
+        // Create a session
+        auto Session = CTL_TwainAppMgr::CreateTwainSession(pHandle, szName.c_str(), &hWndMsg);
+        DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&] {return !Session; }, DTWAIN_ERR_TWAINDSM_NOT_FOUND, false, FUNC_MACRO);
+#ifdef DTWAIN_LIB
+        CTL_TwainAppMgr::SetDLLInstance(CTL_StaticData::s_DLLInstance);
+#else
+        CTL_TwainAppMgr::SetDLLInstance(GetDLLInstance());
+#endif
+        auto appInstance = CTL_TwainAppMgr::GetInstance();
+        pHandle->m_pAppMgr = appInstance.get();
+        pHandle->m_pTwainSession = Session;
+        pHandle->m_hInstance = hInstance;
+
+        if (pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_LATESTVERSION ||
+            pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_VERSION2)
+        {
+            pHandle->m_strTWAINPath2 = CTL_TwainAppMgr::GetDSMPath();
+        }
+        else
+        {
+            pHandle->m_strTWAINPath = CTL_TwainAppMgr::GetDSMPath();
+        }
+
+        pHandle->m_nTwainPathLocation = CTL_TwainAppMgr::GetDSMPathLocation();
+        // We may need to route the messages to the user.  The user window
+        // must be aware that if it is subclassed again, the message will
+        // appear twice.
+        pHandle->m_hNotifyWnd = hWndMsgNotify;
+
+        // Destroy the pointer
+        pHandle->m_bSessionAllocated = true;
+
+        // Subclass the user's window (if necessary)
+#ifdef _WIN32
+        if (!pHandle->m_bUseProxy)
+            pHandle->m_hOrigProc = SubclassTwainMsgWindow(hWndMsgNotify);
+        else
+            pHandle->m_hOrigProc = nullptr;
+#endif
+        if (CTL_StaticData::GetLogFilterFlags() && pHandle->m_pTwainSession)
+        {
+            auto sTwainSessionInfo = pHandle->m_pTwainSession->GetTwainIdentity().to_json_formatted(2) + "\n";
+            sTwainSessionInfo = "Active TWAIN Session:\n" + sTwainSessionInfo;
+            LogWriterUtils::WriteMultiLineInfoIndentedA(sTwainSessionInfo, "\n");
+        }
+        return true;
+    }
+}
+
 //////////////////// CTL_ITwainSession functions /////////////////////////////
 CTL_ITwainSession*  CTL_ITwainSession::Create(CTL_TwainDLLHandle *pHandle,
-                                            LPCTSTR pAppName,
+                                            LPCWSTR pAppName,
                                             HWND* hAppWnd)
 {
     return new CTL_ITwainSession(pHandle, pAppName, hAppWnd);
@@ -78,7 +194,7 @@ CTL_ITwainSession*  CTL_ITwainSession::Create(CTL_TwainDLLHandle *pHandle,
 
 
 CTL_ITwainSession::CTL_ITwainSession(CTL_TwainDLLHandle *pHandle,
-                                     LPCTSTR pAppName,
+                                     LPCWSTR pAppName,
                                      HWND* hAppWnd) : 
                                      m_AppWnd{}, m_pSelectedSource{}, m_pTwainDLLHandle{}
 {
@@ -524,115 +640,12 @@ extern "C"
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
         if (pHandle->m_bSessionAllocated)
             LOG_FUNC_EXIT_NONAME_PARAMS(true)
-        CTL_StringType sDLLName;
-        if (lpszDLLName)
-            sDLLName = lpszDLLName;
-    #ifdef _WIN32
-        HWND hWndMsg;
-        HINSTANCE hInstance;
-
-        // Create a proxy if no window handle is given
-        if ( !hWndMsgNotify )
-        {
-            // Create the window
-            hWndMsg = CTL_ITwainSession::CreateTwainWindow(pHandle,nullptr,hWndMsgNotify);
-
-            // This is the window's instance handle
-            hInstance = CTL_StaticData::GetDLLInstanceHandle();
-
-            pHandle->m_bUseProxy = true;
-        }
-        else
-        {
-            // Set the TWAIN window to the user's window
-            hWndMsg = hWndMsgNotify;
-
-            // Record that we need to subclass this guy
-            pHandle->m_bUseProxy = false;
-
-            // Get the instance handle of the user's window
-            #ifdef DTWAIN_LIB
-            hInstance = CTL_StaticData::s_DLLInstance;
-            #else
-            hInstance = reinterpret_cast<HINSTANCE>(GetWindowLongPtr(hWndMsg, GWLP_HINSTANCE));
-            #endif
-        }
-        // Error if the window does not exist
-        DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&]{ return !hWndMsg;}, DTWAIN_ERR_NULL_WINDOW, false, FUNC_MACRO);
-        // Set the callback window
-        pHandle->m_hWndTwain = hWndMsg;
-    #else
-        HINSTANCE hInstance;
-        // This is the window's instance handle
-        hInstance = CTL_StaticData::s_DLLInstance;
-        HWND hWndMsg;
-    #endif
-
-        const auto szName = GetDTWAINExecutionPath(); 
-
-        // See if we need to create a TWAIN application manager
-        if ( !CTL_TwainAppMgr::GetInstance() )
-        {
-            // Create it with the parameters shown
-            if ( !CTL_TwainAppMgr::Create(pHandle, hInstance, CTL_StaticData::GetDLLInstanceHandle(),
-                                          lpszDLLName?sDLLName.c_str():nullptr) )
-            {
-                if (pHandle->m_lLastError == DTWAIN_ERR_REGISTERWINDOWMESSAGE)
-                    DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [] { return 1; }, DTWAIN_ERR_REGISTERWINDOWMESSAGE, false, FUNC_MACRO);
-
-                if ( pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_LATESTVERSION ||
-                     pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_VERSION2 )
-                   DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [] { return 1;}, DTWAIN_ERR_TWAINOPENSOURCEDSMNOTFOUND, false, FUNC_MACRO);
-                else
-                   DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [] { return 1; }, DTWAIN_ERR_TWAIN32DSMNOTFOUND, false, FUNC_MACRO);
-            }
-        }
-
-        // Create a session
-        auto Session = CTL_TwainAppMgr::CreateTwainSession( pHandle, szName.c_str(), &hWndMsg);
-        DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&]{return !Session;}, DTWAIN_ERR_TWAINDSM_NOT_FOUND, false, FUNC_MACRO);
-        #ifdef DTWAIN_LIB
-        CTL_TwainAppMgr::SetDLLInstance( CTL_StaticData::s_DLLInstance );
+        #ifdef _UNICODE
+            auto retVal = StartTwainSessionImpl(pHandle, hWndMsgNotify, lpszDLLName);
         #else
-        CTL_TwainAppMgr::SetDLLInstance( GetDLLInstance() );
+            auto retVal = StartTwainSessionImpl(pHandle, hWndMsgNotify, lpszDLLName? 
+                stringconversion::Convert_AnsiPtr_To_Wide(lpszDLLName).c_str() : nullptr);
         #endif
-        auto appInstance = CTL_TwainAppMgr::GetInstance();
-        pHandle->m_pAppMgr = appInstance.get();
-        pHandle->m_pTwainSession = Session;
-        pHandle->m_hInstance   = hInstance;
-
-        if (pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_LATESTVERSION ||
-            pHandle->m_SessionStruct.nSessionType == DTWAIN_TWAINDSM_VERSION2)
-        {
-            pHandle->m_strTWAINPath2 = CTL_TwainAppMgr::GetDSMPath();
-        }
-        else
-        {
-            pHandle->m_strTWAINPath = CTL_TwainAppMgr::GetDSMPath();
-        }
-
-        pHandle->m_nTwainPathLocation = CTL_TwainAppMgr::GetDSMPathLocation();
-        // We may need to route the messages to the user.  The user window
-        // must be aware that if it is subclassed again, the message will
-        // appear twice.
-        pHandle->m_hNotifyWnd = hWndMsgNotify;
-
-        // Destroy the pointer
-        pHandle->m_bSessionAllocated = true;
-
-        // Subclass the user's window (if necessary)
-        #ifdef _WIN32
-        if ( !pHandle->m_bUseProxy )
-            pHandle->m_hOrigProc = SubclassTwainMsgWindow(hWndMsgNotify);
-        else
-            pHandle->m_hOrigProc = nullptr;
-        #endif
-        if ( CTL_StaticData::GetLogFilterFlags() && pHandle->m_pTwainSession)
-        {
-            auto sTwainSessionInfo = pHandle->m_pTwainSession->GetTwainIdentity().to_json_formatted(2) + "\n";
-            sTwainSessionInfo = "Active TWAIN Session:\n" + sTwainSessionInfo;
-            LogWriterUtils::WriteMultiLineInfoIndentedA(sTwainSessionInfo, "\n");
-        }
         LOG_FUNC_EXIT_NONAME_PARAMS(true)
         CATCH_BLOCK(false)
     }

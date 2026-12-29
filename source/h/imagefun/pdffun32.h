@@ -48,10 +48,10 @@ namespace dynarithmic
             static bool DTWLIB_PDFEndCreation(const PdfDocumentPtr& pDoc);
             static void DTWLIB_PDFSetImageType(const PdfDocumentPtr& pDoc, int32_t iType);
             static void DTWLIB_PDFSetLongField(const PdfDocumentPtr& pDoc, int32_t nWhich, int32_t nValue);
-            static bool DTWLIB_PDFWritePage(const PdfDocumentPtr& pDoc, LPCTSTR szPath);
+            static bool DTWLIB_PDFWritePage(const PdfDocumentPtr& pDoc, LPCWSTR szPath);
             static void DTWLIB_PDFSetScaling(const PdfDocumentPtr& pDoc, double xscale, double yscale);
             static void DTWLIB_PDFReleaseDocument(PdfDocumentPtr pDoc);
-            static void DTWLIB_PDFSetThumbnailFile(const PdfDocumentPtr& pDoc, LPCTSTR szPath);
+            static void DTWLIB_PDFSetThumbnailFile(const PdfDocumentPtr& pDoc, LPCWSTR szPath);
             static void DTWLIB_PDFSetDPI(const PdfDocumentPtr& pDoc, int32_t dpi);
             static void DTWLIB_PDFSetEncryption(const PdfDocumentPtr& pDoc, LPCTSTR szOwnerPass,
                                                 LPCTSTR szUserPass, int32_t Permissions,
@@ -76,7 +76,7 @@ namespace dynarithmic
         bool IsPDFStarted;
 
         // PDF Information
-        CTL_StringType sFileName;
+        std::wstring sFileName;
         CTL_StringType sAuthor;
         CTL_StringType sProducer;
         CTL_StringType sTitle;
@@ -84,7 +84,7 @@ namespace dynarithmic
         CTL_StringType sKeywords;
         CTL_StringType sCreator;
 
-        CTL_StringArrayType TempFileArray;
+        std::vector<std::wstring> TempFileArray;
         DTWAINImageInfoEx ImageInfoEx;
     };
     #ifndef DTWAIN_LIMITED_VERSION
@@ -113,14 +113,14 @@ namespace dynarithmic
             void SetCreator(std::string_view s) {m_sCreator = s; }
             void SetImageType(int nWhich) { m_nImageType = nWhich; }
             int  GetImageType() const { return m_nImageType; }
-            void SetThumbnailFile(CTL_StringType s) { m_sThumbnailFile = std::move(s); }
+            void SetThumbnailFile(std::wstring s) { m_sThumbnailFile = std::move(s); }
             void SetDPI(LONG dpi) { m_dpi = dpi; }
             LONG GetDPI() const { return m_dpi; }
             void SetSearchableText(std::string_view s);
             void AddPDFTextElement(PDFTextElementPtr element) const;
 
         protected:
-            bool OpenOutputFile(LPCTSTR pFileName) override;
+            bool OpenOutputFile(LPCWSTR pFileName) override;
             static int  InitializePDFPage(const PDFINFO* pPDFInfo, HANDLE bitmap);
             static void RemoveAllImageFiles(PDFINFO *pPDFInfo);
             bool LoadPDFLibrary();
@@ -133,7 +133,7 @@ namespace dynarithmic
             std::string m_sTitle;
             std::string m_sSubject;
             std::string m_sKeywords;
-            CTL_StringType m_sThumbnailFile;
+            std::wstring m_sThumbnailFile;
             std::string m_sCreator;
             std::string m_sSearchableText;
 
@@ -145,7 +145,7 @@ namespace dynarithmic
     class CPSImageHandler : public CPDFImageHandler
     {
         public:
-              CPSImageHandler(CTL_StringType sFileName, const DTWAINImageInfoEx &ImageInfoEx) :
+              CPSImageHandler(std::wstring sFileName, const DTWAINImageInfoEx &ImageInfoEx) :
               CPDFImageHandler(std::move(sFileName), ImageInfoEx) { }
 
     };

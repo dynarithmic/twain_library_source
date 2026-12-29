@@ -32,7 +32,7 @@ void CTL_JPegXLIOHandler::InitializeJXLSupport()
 {
     try
     {
-        auto jxlPath = stringconversion::Convert_Native_To_Wide(CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_JPEGXL));
+        auto jxlPath = CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_JPEGXL);
         auto jxlLoadVal = CTL_StaticData::GetJPEGXLLoader().Load(jxlPath);
         if (!jxlLoadVal.first)
         {

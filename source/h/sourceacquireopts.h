@@ -47,7 +47,7 @@ namespace dynarithmic
         bool     bDiscardDibs; // = false,
         LONG     lFileType; // = -1,
         LONG     lFileFlags; // = 0,
-        LPCWSTR   lpszFile; // = _T(""),
+        std::wstring lpszFile; // = _T(""),
         DTWAIN_ARRAY  FileList; //
         bool bUseClipboard = false;
 
@@ -65,7 +65,7 @@ namespace dynarithmic
                              bool discardPages=false,
                              LONG fileType=-1,
                              LONG fileflags=0,
-                             LPCWSTR fileName = L"",
+                             std::wstring fileName = {},
                              DTWAIN_ARRAY fList = nullptr) :
 
                              DLLHandle(hnd),
@@ -99,7 +99,7 @@ namespace dynarithmic
         SourceAcquireOptions& setDiscardDibs(bool bSet) { bDiscardDibs = bSet; return *this; }
         SourceAcquireOptions& setFileType(LONG nType) { lFileType = nType; return *this; }
         SourceAcquireOptions& setFileFlags(LONG nFlags) { lFileFlags = nFlags; return *this; }
-        SourceAcquireOptions& setFileName(LPCWSTR szFile) { lpszFile = szFile; return *this; }
+        SourceAcquireOptions& setFileName(LPCWSTR szFile) { lpszFile = szFile?szFile:L""; return *this; }
         SourceAcquireOptions& setFileList(DTWAIN_ARRAY fList) { FileList = fList; return *this; }
         SourceAcquireOptions& setStatus(LONG nStatus) { return_status = nStatus; return *this;}
         SourceAcquireOptions& setActualAcquireType(LONG acqType) { nActualAcquireType = acqType; return *this;}
@@ -119,7 +119,7 @@ namespace dynarithmic
         DTWAIN_ARRAY getFileList() const { return FileList; }
         LONG getFileFlags() const { return lFileFlags; }
         LONG getFileType() const { return lFileType; }
-        std::wstring getFileName() const { return lpszFile?lpszFile:L""; }
+        std::wstring getFileName() const { return lpszFile; }
         LONG getTransferMode() const { return nTransferMode; }
         LONG getActualAcquireType() const { return nActualAcquireType; }
         bool getUseClipboard() const { return bUseClipboard; }
@@ -145,7 +145,7 @@ namespace dynarithmic
             << L", bDiscardDibs=" << src.bDiscardDibs
             << L", lFileType=" << src.lFileType
             << L", lFileFlags=" << src.lFileFlags
-            << L", lpszFile=" << (src.lpszFile ? src.lpszFile : nuller)
+            << L", lpszFile=" << src.lpszFile
             << L", FileList=" << src.FileList;
         return strm;
     }
@@ -167,7 +167,7 @@ namespace dynarithmic
             << ", bDiscardDibs=" << src.bDiscardDibs
             << ", lFileType=" << src.lFileType
             << ", lFileFlags=" << src.lFileFlags
-            << ", lpszFile=" << (src.lpszFile ? stringconversion::Convert_WidePtr_To_Ansi(src.lpszFile) : nuller)
+            << ", lpszFile=" << stringconversion::Convert_UTF16_To_UTF8(src.lpszFile).first
             << ", FileList=" << src.FileList;
         return strm;
     }
@@ -190,5 +190,10 @@ namespace dynarithmic
                                                 int acquireType, bool discardDibs, int nTransferMode, bool bUseClipboard, 
                                                 DTWAIN_ARRAY userArray, int PixelType, int nMaxPages, 
                                                 bool bShowUI, const FileAcquireOptions* fileOps, LONG* pStatus);
+    bool  AcquireAudioFileImpl(DTWAIN_SOURCE Source, LPCWSTR lpszFile, LONG lFileFlags,
+                               LONG nMaxAudioClips, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, LPLONG pStatus);
+    bool  AcquireFileImpl(DTWAIN_SOURCE Source, LPCWSTR lpszFile, LONG lFileType, LONG  lFileFlags,
+                          LONG PixelType, LONG lMaxPages, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, LPLONG pStatus);
+
 }
 #endif

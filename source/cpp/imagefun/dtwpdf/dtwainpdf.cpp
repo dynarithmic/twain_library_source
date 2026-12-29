@@ -462,7 +462,7 @@ bool PdfDocument::OpenNewPDFFile(std::wstring sFile)
         return false;
     m_sOutputFileName = std::move(sFile);
     // Get the document ID for this file
-    CreateIDString(stringconversion::Convert_Native_To_Ansi(m_sOutputFileName), m_DocumentID[0], m_DocumentID[1]);
+    CreateIDString(stringconversion::Convert_Wide_To_Ansi(m_sOutputFileName), m_DocumentID[0], m_DocumentID[1]);
     return true;
 }
 
@@ -482,7 +482,7 @@ void PdfDocument::RemoveTempTextElements()
     m_vPDFText.clear();
 }
 
-bool PdfDocument::WritePage(CTL_StringType sImgFileName)
+bool PdfDocument::WritePage(std::wstring sImgFileName)
 {
     m_nCurPage++;
     char szBuf[100];
@@ -1572,9 +1572,8 @@ bool ImageObject::ProcessJPEGImage(int& width, int& height, int& bpp, int& rgb)
     struct jpeg_error_mgr jerr;
     FILE *infile;
 
-    // First open the image file (this will always be a JPEG file
-    // Open the file -- why is this a memory leak?
-    if ((infile = fopen(stringconversion::Convert_Native_To_Ansi(m_sImgName).c_str(), "rb")) == nullptr)
+    // First open the image file (this will always be a JPEG file)
+    if ((infile = _wfopen(m_sImgName.c_str(), L"rb")) == nullptr)
         return false;
     {
         // Setup the decompression options
@@ -1614,7 +1613,7 @@ bool ImageObject::ProcessJPEGImage(int& width, int& height, int& bpp, int& rgb)
     size_t nMaxRead = 50000;
     m_vImgStream.resize(nMaxRead);
 
-    if ((infile = fopen (stringconversion::Convert_Native_To_Ansi(m_sImgName).c_str(), "rb")) == nullptr)
+    if ((infile = _wfopen (m_sImgName.c_str(), L"rb")) == nullptr)
         return false;
     size_t nCount;
 
@@ -1646,7 +1645,7 @@ bool ImageObject::ProcessJPEGImage(int& width, int& height, int& bpp, int& rgb)
 
 bool ImageObject::ProcessBMPImage(int& width, int& height, int& bpp, int& /*rgb*/, int& dpix, int& dpiy)
 {
-    TIFF* image = TIFFOpen(stringconversion::Convert_Native_To_Ansi(m_sImgName).c_str(), "rb");
+    TIFF* image = TIFFOpenW(m_sImgName.c_str(), "rb");
     if (!image)
         return false;
 

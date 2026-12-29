@@ -69,7 +69,32 @@ extern "C"
 
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_AcquireAudioFile(DTWAIN_SOURCE Source, LPCTSTR lpszFile, LONG lFileFlags,
-                                                      LONG nMaxAudioClips, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, LPLONG pStatus)
+                                                      LONG nMaxAudioClips, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, 
+                                                      LPLONG pStatus)
+    {
+        LOG_FUNC_ENTRY_PARAMS((Source, lpszFile, lFileFlags, nMaxAudioClips, bShowUI, bCloseSource, pStatus))
+        auto [pHandle, pSource] = VerifyHandles(Source);
+
+        #ifdef _UNICODE
+        bool bRetVal = AcquireAudioFileImpl(Source, lpszFile, lFileflags, nMaxAudioClips, bShowUI, bCloseSource, pStatus);
+        #else
+
+        bool bRetVal = AcquireAudioFileImpl(Source, stringconversion::Convert_Ansi_To_Wide(lpszFile).c_str(), lFileFlags,
+                                            nMaxAudioClips, bShowUI, bCloseSource, pStatus);
+        #endif
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((pStatus))
+        LOG_FUNC_EXIT_NONAME_PARAMS(bRetVal)
+        CATCH_BLOCK_LOG_PARAMS(false)
+    }
+}
+
+
+namespace dynarithmic
+{
+
+    bool AcquireAudioFileImpl(DTWAIN_SOURCE Source, LPCWSTR lpszFile, LONG lFileFlags,
+                              LONG nMaxAudioClips, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, 
+                              LPLONG pStatus)
     {
         LOG_FUNC_ENTRY_PARAMS((Source, lpszFile, lFileFlags, nMaxAudioClips, bShowUI, bCloseSource, pStatus))
         auto [pHandle, pSource] = VerifyHandles(Source);
@@ -85,17 +110,14 @@ extern "C"
         fileOps.fileList = nullptr;
         fileOps.fileName = lpszFile;
     
-        const bool bRetval = AcquireHelper(pHandle, pSource, 
-            ACQUIREAUDIOFILE,false,0,false,
+        const bool bRetval = AcquireHelper(pHandle, pSource, ACQUIREAUDIOFILE,false,0,false,
             nullptr,0,nMaxAudioClips,bShowUI, &fileOps, pStatus).second;
 
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((pStatus))
         LOG_FUNC_EXIT_NONAME_PARAMS(bRetval)
         CATCH_BLOCK_LOG_PARAMS(false)
     }
-}
-namespace dynarithmic
-{
+
     DTWAIN_ACQUIRE DTWAIN_LLAcquireAudioNative(SourceAcquireOptions& opts)
     {
         opts.setActualAcquireType(TWAINAcquireType_AudioNative);

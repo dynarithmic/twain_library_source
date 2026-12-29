@@ -63,7 +63,7 @@ namespace dynarithmic
             static CTL_TwainAppMgrPtr Create( CTL_TwainDLLHandle* pHandle,
                                               HINSTANCE hInstance,
                                               HINSTANCE hThisInstance,
-                                              LPCTSTR lpszDLLName = nullptr);
+                                              LPCWSTR lpszDLLName = nullptr);
 
             static CTL_TwainAppMgrPtr GetInstance() noexcept
             {
@@ -72,13 +72,13 @@ namespace dynarithmic
 
             static void Destroy();
             static HINSTANCE GetAppInstance();
-            static std::pair<bool, CTL_StringType> CheckTwainExistence(CTL_StringType DLLName, LPLONG pWhichSearch=nullptr);
+            static std::pair<bool, std::wstring> CheckTwainExistence(std::wstring DLLName, LPLONG pWhichSearch=nullptr);
 
 
             // Twain session management functions.  Each App utilizing
             // this DLL will get its own session.
             static CTL_ITwainSession* CreateTwainSession(CTL_TwainDLLHandle* pHandle,
-                                             LPCTSTR pAppName = nullptr,
+                                             LPCWSTR pAppName = nullptr,
                                              HWND* hAppWnd = nullptr);
 
             static void DestroyTwainSession(const CTL_ITwainSession* pSession);
@@ -234,17 +234,17 @@ namespace dynarithmic
             static TW_UINT16 CallDSMEntryProc( TW_IDENTITY *pOrigin, TW_IDENTITY* pDest,
                                                TW_UINT32 dg, TW_UINT16 dat, TW_UINT16 msg, TW_MEMREF pMemref);
 
-            static CTL_StringType GetTwainDirFullName(LPCTSTR szTwainDLLName,
+            static std::wstring GetTwainDirFullName(LPCWSTR szTwainDLLName,
                                                       LPLONG pWhichSearch,
                                                       bool leaveLoaded = false,
                                                       boost::dll::shared_library* pModule = nullptr);
-            static CTL_StringType GetTwainDirFullNameEx(LPCTSTR szTwainDLLName,
+            static std::wstring GetTwainDirFullNameEx(LPCWSTR szTwainDLLName,
                                                         LPLONG pWhichSearch, 
                                                         bool leaveLoaded = false,
                                                         boost::dll::shared_library* pModule = nullptr);
 
             static CTL_CapStruct GetGeneralCapInfo(LONG Cap);
-            static CTL_StringType GetDSMPath();
+            static std::wstring GetDSMPath();
             static CTL_StringType GetDSMVersionInfo();
             static LONG GetDSMPathLocation();
             auto GetDSMModuleHandle() const { return m_hLibModule.native(); }
@@ -252,18 +252,18 @@ namespace dynarithmic
 
         private:
             friend class CTL_TwainTriplet;
-            CTL_TwainAppMgr( CTL_TwainDLLHandle* pHandle, LPCTSTR lpszDLLName, HINSTANCE hInstance,HINSTANCE hThisInstance );
+            CTL_TwainAppMgr( CTL_TwainDLLHandle* pHandle, LPCWSTR lpszDLLName, HINSTANCE hInstance,HINSTANCE hThisInstance );
 
             void        SetLastTwainError( TW_UINT16 nError,int nErrorType );
 
             TW_UINT16 CallDSMEntryProc(const CTL_TwainTriplet & pTriplet);
 
             // Get the default DLL name
-            static CTL_StringType GetDefaultDLLName();
-            static CTL_StringType GetLatestDSMVersion();
+            static std::wstring GetDefaultDLLName();
+            static std::wstring GetLatestDSMVersion();
 
             // Load the source manager
-            bool LoadSourceManager(  LPCTSTR pszDLLName=nullptr );
+            bool LoadSourceManager(  LPCWSTR pszDLLName=nullptr );
 
             // Load the data source manager
             bool LoadDSM();
@@ -429,7 +429,7 @@ namespace dynarithmic
             static TW_IDENTITY s_AppId;          // Twain Identity structure
             static CTL_ITwainSession* s_pSelectedSession; // Current selected
                                                                 // session
-            CTL_StringType  m_strTwainDSMPath;   // Twain DLL path
+            std::wstring    m_strTwainDSMPath;   // Twain DLL path
             CTL_StringType  m_strTwainDSMVersionInfo; // TWAIN DLL version information
             LONG            m_nTwainDSMFoundPath = -1; // Constant denoting where the Twain DSM was found
             boost::dll::shared_library m_hLibModule;         // Twain DLL module handle

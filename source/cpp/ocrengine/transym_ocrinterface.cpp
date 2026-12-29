@@ -37,16 +37,16 @@ using namespace dynarithmic;
 
 namespace
 {
-    CTL_StringType GetTOCRDLLName()
+    std::wstring GetTOCRDLLName()
     {
         // Load the resources
         auto* customProfile = CTL_StaticData::GetINIInterface();
-        const char* defName = "Transym";
+        const wchar_t* defName = L"Transym";
         if (customProfile)
             defName = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_OCRLIBRARY_KEY).data(), defName);
-        auto val = stringconversion::Convert_AnsiPtr_To_Native(defName);
+        std::wstring val = defName;
         if (val.empty())
-            val = _T("TOCRDLL.DLL");
+            val = L"TOCRDLL.DLL";
         return val;
     }
 
@@ -70,8 +70,8 @@ DynamicLibraryLoader::FunctionTable TransymDynamicLoader::CreateFunctionTable(Fu
     using Loader = DynamicLibraryLoader;
     using F = Functions;
 
-    auto dllNameS = stringconversion::Convert_Native_To_Ansi(GetTOCRDLLName());
-    const char* dllName = dllNameS.c_str();
+    auto dllNameS = GetTOCRDLLName();
+    const wchar_t* dllName = dllNameS.c_str();
 
     return
     {
@@ -137,7 +137,7 @@ DynamicLibraryLoader::FunctionTable TransymDynamicLoader::CreateFunctionTable(Fu
 
 std::pair<bool, int> TransymDynamicLoader::Load(const std::wstring& directory, OCRLoadingInfo& loadingInfo)
 {
-    std::vector<std::string> dllNames = { stringconversion::Convert_Native_To_Ansi(GetTOCRDLLName()) };
+    std::vector<std::wstring> dllNames = { GetTOCRDLLName() };
     if (!m_loader.Load(dllNames, directory).first)
     {
         loadingInfo.m_lastError = m_loader.GetLastErrorCode();
@@ -419,9 +419,7 @@ TransymOCR::TransymOCR(CTL_TwainDLLHandle* DLLHandle) : OCREngine(DLLHandle), m_
     INIT_TOCR_ERROR_CODE(TOCRERR_FAILSETSRVERRORMODE)
 
     SetPDFFileTypes(OCRPDFInfo::PDFINFO_BW, DTWAIN_TIFFNONE, DTWAIN_PT_BW, 1);
-    m_TransymSDK.Load(
-        stringconversion::Convert_Native_To_Wide(CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_TRANSYMOCR)),
-                                                        m_LoadingInfo); 
+    m_TransymSDK.Load(CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_TRANSYMOCR),m_LoadingInfo); 
     auto& funcs = m_TransymSDK.GetFunctions();
 
     if ( m_TransymSDK.IsLoaded() )
@@ -621,7 +619,7 @@ bool TransymOCR::SetOptions(OCRJobOptions& options)
     return true;
 }
 
-LONG TransymOCR::StartOCR(CTL_StringType filename)
+LONG TransymOCR::StartOCR(std::wstring filename)
 {
     auto& funcs = m_TransymSDK.GetFunctions();
     TOCRJOBINFO JobInfo {};
@@ -706,7 +704,7 @@ LONG TransymOCR::StartOCR(CTL_StringType filename)
             *boolFuncs[i] = !static_cast<VBBOOL>(vals[0]);
     }
 
-    auto sInputFile = stringconversion::Convert_Native_To_Ansi(filename);
+    auto sInputFile = stringconversion::Convert_UTF16_To_UTF8(filename).first;
     JobInfo.InputFile = &sInputFile[0];
 
     // Now set the options
@@ -794,7 +792,7 @@ LONG TransymOCR::ProcessTOCRJob()
 bool TransymOCR::SetOCRVersionIdentity()
 {
     OCRVersionIdentity theIdentity;
-    const HMODULE hInst = ::GetModuleHandle(GetTOCRDLLName().c_str());
+    const HMODULE hInst = ::GetModuleHandleW(GetTOCRDLLName().c_str());
     if ( hInst )
     {
         try
@@ -850,7 +848,7 @@ std::string TransymOCR::GetOCRVersionInfo()
 
     if (retvalue == TOCR_OK)
     {
-        const HMODULE hInst = ::GetModuleHandle(GetTOCRDLLName().c_str());
+        const HMODULE hInst = ::GetModuleHandleW(GetTOCRDLLName().c_str());
         try
         {
             const char* pLicenseFeature = nullptr;
@@ -1120,7 +1118,7 @@ std::string TransymOCR::GetErrorString(LONG returnCode)
     return "Unknown TOCR Error";
 }
 
-int TransymOCR::GetNumPagesInFile(CTL_StringType szFileName, int& errCode)
+int TransymOCR::GetNumPagesInFile(std::wstring szFileName, int& errCode)
 {
     auto& funcs = m_TransymSDK.GetFunctions();
     LONG nPages = -1;

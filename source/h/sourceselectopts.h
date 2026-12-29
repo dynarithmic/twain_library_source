@@ -124,13 +124,13 @@ namespace dynarithmic
             return;
         }
 
-        const CTL_StringType szParseDelim(CTL_StaticData::GetFileParseDelimiters());
-        const CTL_StringType strTemp(lpszFiles);
-        std::vector<CTL_StringType> strArray;
+        const auto szParseDelim(CTL_StaticData::GetFileParseDelimiters());
+        const std::wstring strTemp(lpszFiles);
+        std::vector<std::wstring> strArray;
 
-        const int nTokens = basicstringutils::TokenizeQuoted(strTemp, szParseDelim.c_str(), strArray);
+        const int nTokens = basicstringutils::TokenizeQuoted<std::wstring>(strTemp, szParseDelim.c_str(), strArray);
         factory->clear(*pArray);
-        std::for_each(strArray.begin(), strArray.begin() + nTokens, [&](CTL_StringType& s)
+        std::for_each(strArray.begin(), strArray.begin() + nTokens, [&](std::wstring& s)
         {
             factory->add_to_back(*pArray, &s, 1);
         });

@@ -349,7 +349,7 @@ bool CDibInterface::IsBlankDIB(HANDLE hDib, double threshold)
 }
 
 ////////////////////////////////////////////////////////////////////////
-bool CDibInterface::OpenOutputFile(LPCTSTR pFileName)
+bool CDibInterface::OpenOutputFile(LPCWSTR pFileName)
 {
     return true;
 }

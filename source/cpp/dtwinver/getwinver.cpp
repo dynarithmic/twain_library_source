@@ -20,6 +20,24 @@ limitations under the License.
  */
 #ifdef _WIN32
 #include "windows_info.inl"
+#include "ctlstringconversion.h"
+
+namespace dynarithmic
+{
+    std::string GetWinVersionA()
+    {
+        auto ret = GetWinVersion();
+        return stringconversion::Convert_Native_To_Ansi(ret);
+    }
+
+    std::wstring GetWinVersionW()
+    {
+        auto ret = GetWinVersion();
+        return stringconversion::Convert_Native_To_Wide(ret);
+    }
+
+}
+
 #else
 #include "unix_info.inl"
 #endif

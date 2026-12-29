@@ -25,6 +25,8 @@
 #include <cstring>
 #include <sstream>
 #include <iomanip>
+#include <string>
+
 #include "dtwinverex.h"
 #include "dtwinver.h"
 
@@ -2121,3 +2123,9 @@ CTL_StringType dynarithmic::GetWinVersion()
         sText << _T("Failed in call to GetOSVersion\n");
     return sText.str();
 }
+/*
+std::string GetWinVersionA()
+{
+    auto ret = dynarithmic::GetWinVersion();
+    return stringconversion::Convert_Native_To_Ansi(ret);
+}*/

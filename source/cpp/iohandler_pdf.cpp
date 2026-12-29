@@ -510,7 +510,7 @@ int CTL_PDFIOHandler::GetOCRText(LPCWSTR filename, int pageType, std::string& sT
 {
     sText.clear();
 
-    auto sFileToUse = filename;
+    std::wstring sFileToUse = filename;
 
     // Get the temp file path
     const auto pHandle = m_ImageInfoEx.theSource->GetDTWAINHandle();
@@ -575,7 +575,7 @@ int CTL_PDFIOHandler::GetOCRText(LPCWSTR filename, int pageType, std::string& sT
         }
 
         // Now create a temp name
-        szTempPath += GetGUID() + _T("TMP");
+        szTempPath += GetGUIDImpl<std::wstring>() + L"TMP";
         // If we need to convert the BPP to the one supported by the
         // OCR engine, do it now.
         HANDLE hNewDib= nullptr;
@@ -613,7 +613,7 @@ int CTL_PDFIOHandler::GetOCRText(LPCWSTR filename, int pageType, std::string& sT
 
         if ( bRetWrite != 0 )
         {
-            LogWriterUtils::WriteLogInfo(_T("Error creating temporary OCR Image File ") + szTempPath + _T("\n"));
+            LogWriterUtils::WriteLogInfoW(L"Error creating temporary OCR Image File " + szTempPath + L"\n");
             return bRetWrite;
         }
         sFileToUse = std::move(szTempPath);
@@ -627,7 +627,7 @@ int CTL_PDFIOHandler::GetOCRText(LPCWSTR filename, int pageType, std::string& sT
         const LONG bRet1 = DTWAIN_SetOCRCapValues(reinterpret_cast<DTWAIN_OCRENGINE>(pEngine), DTWAIN_OCRCV_IMAGEFILEFORMAT, DTWAIN_CAPSET, aValues);
         if ( bRet1 )
         {
-            const LONG bRet = DTWAIN_ExecuteOCR(reinterpret_cast<DTWAIN_OCRENGINE>(pEngine), sFileToUse.c_str(), 0, 0);
+            const LONG bRet = DTWAIN_ExecuteOCRW(reinterpret_cast<DTWAIN_OCRENGINE>(pEngine), sFileToUse.c_str(), 0, 0);
             if ( bRet )
             {
                 // OCRed the text.  Now retrieve it and return it

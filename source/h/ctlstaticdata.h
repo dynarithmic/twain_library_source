@@ -107,7 +107,7 @@ namespace dynarithmic
         uint32_t                     s_logFilterFlags = 0;
         bool                         s_ResourcesInitialized = false;
         bool                         s_bTimerIDSet = false;
-        CTL_StringType               s_FileParseDelimiters;
+        std::wstring                 s_FileParseDelimiters;
         CTL_UINT16ToInfoMap          s_IntToTwainInfoMap;
         CTL_StringToConstantMap      s_MapStringToConstant;
         CTL_TwainIDToStringMap     s_MapExtendedImageInfo;
@@ -120,10 +120,10 @@ namespace dynarithmic
         std::wstring             s_DLLPath;
         std::wstring             s_DLLParentPath;
         std::wstring             s_sINIPath;
-        CTL_StringType           s_StartupDSMSearchOrder = _T("CWSOU");
-        CTL_StringType           s_StartupDSMSearchOrderDir;
+        std::wstring             s_StartupDSMSearchOrder = L"CWSOU";
+        std::wstring             s_StartupDSMSearchOrderDir;
         CTL_LongToStringMap      s_ErrorCodes;
-        CTL_StringType           s_VersionString;
+        std::wstring             s_VersionString;
         CTL_ErrorToExtraInfoMap  s_mapExtraErrorInfo;
         CTL_GeneralCapInfo       s_mapGeneralCapInfo;
         CTL_MapThreadToDLLHandle s_mapThreadToDLLHandle;
@@ -153,7 +153,7 @@ namespace dynarithmic
         SourcePaperDetectableMap s_SourcePaperDetectableMap;
         SourceSheetcountMap      s_SourceSheetcountList;
         SourceToUIAutocloseMap   s_SourceToAutocloseMap;
-        CTL_StringType           s_ApplicationName;
+        std::wstring             s_ApplicationName;
         SupportedBitDepthsMap    s_supportedBitDepths;
         std::queue<MSG>          s_TwainV2MessageQueue;
         std::pair<bool, bool>    s_EmbeddedResourceStatus = { false, false };
@@ -175,7 +175,7 @@ namespace dynarithmic
         static auto& GetRegisteredMessage() { return Get().s_nRegisteredDTWAINMsg; }
         static bool IsResamplingDone() { return Get().s_bDoResampling;  }
         static void SetResamplingDone(bool bSet) { Get().s_bDoResampling = bSet; }
-        static CTL_StringType& GetVersionString() { return Get().s_VersionString; }
+        static auto& GetVersionString() { return Get().s_VersionString; }
         static bool IsINIFileLoaded() { return Get().s_bINIFileLoaded; }
         static void SetINIFileLoaded(bool bSet) { Get().s_bINIFileLoaded = bSet; }
         static CTL_StringType& GetLanguageResourcePath() { return Get().s_strLangResourcePath; }
@@ -233,8 +233,8 @@ namespace dynarithmic
         static auto& GetPersistentResourcePath() { return Get().s_strPersistentResourcePath; }
         static auto& GetDLLPath() { return Get().s_DLLPath; }
         static auto& GetINIPath() { return Get().s_sINIPath; }
-        static CTL_StringType& GetStartupDSMSearchOrder() { return Get().s_StartupDSMSearchOrder; }
-        static CTL_StringType& GetStartupDSMSearchOrderDir() { return Get().s_StartupDSMSearchOrderDir; }
+        static auto& GetStartupDSMSearchOrder() { return Get().s_StartupDSMSearchOrder; }
+        static auto& GetStartupDSMSearchOrderDir() { return Get().s_StartupDSMSearchOrderDir; }
         static bool IsUsingMultipleThreads() { return Get().s_multipleThreads; }
         static void SetUseMultipleThreads(bool bSet) { Get().s_multipleThreads = bSet; }
         static CTL_LongToStringMap& GetErrorCodes() { return Get().s_ErrorCodes; }
@@ -263,8 +263,8 @@ namespace dynarithmic
         static SourcePaperDetectableMap& GetSourcePaperDetectionMap() { return Get().s_SourcePaperDetectableMap; }
         static SourceSheetcountMap& GetSourceSheetcountMap() { return Get().s_SourceSheetcountList; }
         static SourceToUIAutocloseMap& GetSourceToUIAutocloseMap() { return Get().s_SourceToAutocloseMap; }
-        static CTL_StringType& GetFileParseDelimiters() { return Get().s_FileParseDelimiters; }
-        static CTL_StringType& GetApplicationName() { return Get().s_ApplicationName;  }
+        static auto& GetFileParseDelimiters() { return Get().s_FileParseDelimiters; }
+        static auto& GetApplicationName() { return Get().s_ApplicationName;  }
         static auto& GetDLLParentPath() { return Get().s_DLLParentPath; }
         static CTL_AvailableFileFormatsMap& GetAvailableFileFormatsMap() { return Get().s_AvailableFileFormatsMap; }
         static SupportedBitDepthsMap& GetSupportedBPPMap() { return Get().s_supportedBitDepths; }

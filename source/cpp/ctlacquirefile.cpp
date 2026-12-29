@@ -53,7 +53,7 @@ namespace
     }
 
     template <typename StringType, typename CopyFn>
-    int CheckValidNames(CTL_TwainDLLHandle* pHandle, DTWAIN_ARRAY aFileNames, LPDTWAIN_ARRAY tempNames, CopyFn fn)
+    int CheckValidNames(CTL_TwainDLLHandle* pHandle, LONG arrayType, DTWAIN_ARRAY aFileNames, LPDTWAIN_ARRAY tempNames, CopyFn fn)
     {
         int bRetval = DTWAIN_NO_ERROR;
         auto& vect = pHandle->m_ArrayFactory->underlying_container_t<StringType>(aFileNames);
@@ -61,7 +61,7 @@ namespace
         {
             if (!CheckForAnyBlankNames<std::vector<StringType>>(vect))
             {
-                auto retVal = CreateArrayFromFactory(pHandle, DTWAIN_ARRAYSTRING, 0);
+                auto retVal = CreateArrayFromFactory(pHandle, arrayType, 0);
                 if (!retVal.second)
                     bRetval = retVal.first;
                 else
@@ -182,12 +182,25 @@ extern "C"
             if (idx == 1)
             {
                 // Check for empty array and for blank entries (both are not allowed)
-                bRetval = CheckValidNames<std::string>(pHandle, aFileNames, &tempNames, &ArrayCopyAnsiToNative);
+                bRetval = CheckValidNames<std::string>(pHandle, validTypes[idx], aFileNames, &tempNames, &ArrayCopyAnsiToNative);
+                if (bRetval == DTWAIN_NO_ERROR)
+                {
+                    auto& vSource = factory->underlying_container_t<std::string>(arrayToUse);
+                    std::vector<std::wstring> vWide;
+                    for (auto& str : vSource)
+                        vWide.push_back(stringconversion::Convert_Ansi_To_Wide(str));
+                    pSource->SetFileEnumerator(vWide);
+                }
             }
             else
             {
                 // Check for empty array and for blank entries (both are not allowed)
-                bRetval = CheckValidNames<std::wstring>(pHandle, aFileNames, &tempNames, &ArrayCopyWideToNative);
+                bRetval = CheckValidNames<std::wstring>(pHandle, validTypes[idx], aFileNames, &tempNames, &ArrayCopyWideToWide);
+                if (bRetval == DTWAIN_NO_ERROR)
+                {
+                    auto& vSource = factory->underlying_container_t<std::wstring>(arrayToUse);
+                    pSource->SetFileEnumerator(vSource);
+                }
             }
             if (tempNames)
                 arrayToUse = tempNames;
@@ -199,7 +212,6 @@ extern "C"
         FileAcquireOptions fOps = {};
         fOps.fileFlags = lFileFlags | DTWAIN_USELIST;
         fOps.fileList = arrayToUse;
-        fOps.fileName = nullptr;
         fOps.fileType = lFileType;
         pSource->SetPendingFileNum(0);
         bool bRetval2 = AcquireHelper(pHandle, pSource, ACQUIREFILE, 
@@ -220,24 +232,17 @@ extern "C"
                                                       LPLONG pStatus)
     {
         LOG_FUNC_ENTRY_PARAMS((Source, lpszFile, lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus))
-        auto [pHandle, pSource] = VerifyHandles(Source);
+        
+        #ifdef _UNICODE
+        bool bRetVal = AcquireFileImpl(Source, lpszFile, lFileType, lFileflags, PixelType, lMaxPages,  
+                                       bShowUI, bCloseSource, pStatus);
+        #else
+        bool bRetVal = AcquireFileImpl(Source, stringconversion::Convert_Ansi_To_Wide(lpszFile).c_str(), 
+                                       lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus);
 
-        // Check for null or empty filename
-        if (!lpszFile || lpszFile[0] == 0 || stringutils::IsAllSpace(lpszFile))
-        {
-            DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&] { return true; }, DTWAIN_ERR_BAD_FILENAME, false, FUNC_MACRO);
-        }
-
-        DTWAIN_ARRAY aFileNames = CreateArrayFromFactory(pHandle, DTWAIN_ARRAYSTRING, 0).second;
-        DTWAINArrayPtr_RAII tempRAII(pHandle, &aFileNames);
-
-        // Parse the file name list into separate items.  
-        ParseFileNames(pHandle, nullptr, lpszFile, &aFileNames);
-
-        auto bRetval = DTWAIN_AcquireFileEx(Source, aFileNames, lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus);
-
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((pStatus))
-        LOG_FUNC_EXIT_NONAME_PARAMS(bRetval)
+        LOG_FUNC_EXIT_NONAME_PARAMS(bRetVal)
         CATCH_BLOCK_LOG_PARAMS(false)
     }
 
@@ -263,6 +268,33 @@ extern "C"
 
 namespace dynarithmic
 {
+    bool  AcquireFileImpl(DTWAIN_SOURCE Source, LPCWSTR lpszFile, LONG lFileType, LONG  lFileFlags,
+                          LONG PixelType, LONG lMaxPages, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, LPLONG pStatus)
+    {
+        LOG_FUNC_ENTRY_PARAMS((Source, lpszFile, lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus))
+        auto [pHandle, pSource] = VerifyHandles(Source);
+
+        // Check for null or empty filename
+        if (!lpszFile || lpszFile[0] == 0 || stringutils::IsAllSpace(lpszFile))
+        {
+            DTWAIN_Check_Error_Condition_Throw_Ex(pHandle, [&] { return true; }, DTWAIN_ERR_BAD_FILENAME, false, FUNC_MACRO);
+        }
+
+        DTWAIN_ARRAY aFileNames = CreateArrayFromFactory(pHandle, DTWAIN_ARRAYWIDESTRING, 0).second;
+        DTWAINArrayPtr_RAII tempRAII(pHandle, &aFileNames);
+
+        pSource->SetFileEnumerator({});
+
+        // Parse the file name list into separate items.  
+        ParseFileNames(pHandle, nullptr, lpszFile, &aFileNames);
+
+        auto bRetval = DTWAIN_AcquireFileEx(Source, aFileNames, lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus);
+
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((pStatus))
+        LOG_FUNC_EXIT_NONAME_PARAMS(bRetval)
+        CATCH_BLOCK_LOG_PARAMS(false)
+    }
+
     DTWAIN_ACQUIRE DTWAIN_LLAcquireFile(SourceAcquireOptions& opts)
     {
         LOG_FUNC_ENTRY_PARAMS((opts))
@@ -309,15 +341,8 @@ namespace dynarithmic
         auto pSource = reinterpret_cast<CTL_ITwainSource*>(opts.getSource());
 
         DumpArrayContents(opts.getFileList(), 0, false, false);
-        #ifdef _UNICODE
-            auto vTestOrig = FileListToVector<std::wstring>(opts);
-            auto vTest = vTestOrig;
-        #else
-            auto vTestOrig = FileListToVector<std::string>(opts);
-            std::vector<std::wstring> vTest;
-            for (auto& str : vTestOrig)
-                vTest.push_back(stringconversion::Convert_Ansi_To_Wide(str));
-        #endif
+        auto vTestOrig = FileListToVector<std::wstring>(opts);
+        auto vTest = vTestOrig;
 
         opts.setDiscardDibs(!(opts.getFileFlags() & DTWAIN_NODELETEDIBS));
         opts.setAcquireType(AcquireType);

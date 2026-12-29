@@ -123,7 +123,7 @@ void CTL_TwainAppMgr::SetDLLInstance(HINSTANCE hDLLInstance)
 
 CTL_TwainAppMgrPtr CTL_TwainAppMgr::Create(CTL_TwainDLLHandle* pHandle,
                                            HINSTANCE hInstance, HINSTANCE hThisInstance,
-                                           LPCTSTR lpszDLLName)
+                                           LPCWSTR lpszDLLName)
 {
     if ( s_pGlobalAppMgr )
         return s_pGlobalAppMgr;
@@ -163,7 +163,7 @@ void CTL_TwainAppMgr::Destroy()
     s_pGlobalAppMgr.reset();
 }
 
-CTL_ITwainSession* CTL_TwainAppMgr::CreateTwainSession(CTL_TwainDLLHandle *pHandle, LPCTSTR pAppName, HWND* hAppWnd)
+CTL_ITwainSession* CTL_TwainAppMgr::CreateTwainSession(CTL_TwainDLLHandle *pHandle, LPCWSTR pAppName, HWND* hAppWnd)
 {
     // Make sure we destroy the TWAIN session if something goes wrong in CreateTwainSession
     struct TwainSessionRAII
@@ -206,7 +206,7 @@ CTL_ITwainSession* CTL_TwainAppMgr::CreateTwainSession(CTL_TwainDLLHandle *pHand
     // to the proper levels here.  We support 1.9 for TWAIN_32.DLL (LEGACY) and 2.x for
     // TWAINDSM.DLL.
     // DTWAIN assumes 2.x, but must change for legacy TWAIN_32.DLL source manager
-    if ( pHandle->m_SessionStruct.DSMName == TWAINDLLVERSION_1 )
+    if ( pHandle->m_SessionStruct.DSMName == WIDEN(TWAINDLLVERSION_1) )
     {
         TW_IDENTITY *pIdentity = pSession->GetAppIDPtr();
         pIdentity->ProtocolMajor = 1;
@@ -946,6 +946,7 @@ int  CTL_TwainAppMgr::FileTransfer( CTL_ITwainSession *pSession,
                                     CTL_ITwainSource  *pSource,
                                     CTL_TwainAcquireEnum AcquireType)
 {
+#if 0
     auto& acquireFileStatus = pSource->GetAcquireFileStatusRef();
     // Set the file type
     std::wstring sFileName;
@@ -1031,6 +1032,8 @@ int  CTL_TwainAppMgr::FileTransfer( CTL_ITwainSession *pSession,
                                DAT_IMAGEFILEXFER);
 
     return StartTransfer( pSession, pSource, &IXfer );
+#endif
+    return 1;
 }
 
 int  CTL_TwainAppMgr::BufferTransfer( CTL_ITwainSession *pSession,
@@ -2186,15 +2189,15 @@ bool CTL_TwainAppMgr::IsSourceCompliant( const CTL_ITwainSource *pSource,
 #endif
 
 
-CTL_StringType CTL_TwainAppMgr::GetTwainDirFullName(LPCTSTR szTwainDLLName,
-                                                    LPLONG pWhichSearch,
-                                                    bool bLeaveLoaded/*=false*/,
-                                                    boost::dll::shared_library *pModule)
+std::wstring CTL_TwainAppMgr::GetTwainDirFullName(LPCWSTR szTwainDLLName,
+                                                  LPLONG pWhichSearch,
+                                                  bool bLeaveLoaded/*=false*/,
+                                                  boost::dll::shared_library *pModule)
 {
     return ::GetTwainDirFullName(szTwainDLLName, pWhichSearch, bLeaveLoaded, pModule);
 }
 
-std::pair<bool, CTL_StringType> CTL_TwainAppMgr::CheckTwainExistence(CTL_StringType strTwainDLLName, LPLONG pWhichSearch)
+std::pair<bool, std::wstring> CTL_TwainAppMgr::CheckTwainExistence(std::wstring strTwainDLLName, LPLONG pWhichSearch)
 {
     bool leaveLoaded = false;
     auto pHandle = static_cast<CTL_TwainDLLHandle*>(GetDTWAINHandle_Internal());
@@ -2205,12 +2208,8 @@ std::pair<bool, CTL_StringType> CTL_TwainAppMgr::CheckTwainExistence(CTL_StringT
         if (appMgrPtr)
         {
             filesys::path dllName(appMgr->GetDSMPath());
-        #ifdef _UNICODE
             auto lowerName = stringutils::LowerCase(dllName.filename().native());
-        #else
-            auto lowerName = stringutils::LowerCase(dllName.filename().string());
-        #endif
-            auto isSame = stringutils::CompareNoCase(lowerName, strTwainDLLName.c_str());
+            auto isSame = stringutils::CompareNoCase<std::wstring>(lowerName, strTwainDLLName.c_str());
             if (isSame)
                 return { true, GetDSMPath() };
         }
@@ -2226,7 +2225,7 @@ std::pair<bool, CTL_StringType> CTL_TwainAppMgr::CheckTwainExistence(CTL_StringT
 /////////////////////////****************//////////////////////////////////
 /////////////// member functions for the CTL_TwainAppMgr///////////////////
 CTL_TwainAppMgr::CTL_TwainAppMgr(CTL_TwainDLLHandle *pHandle,
-                                 LPCTSTR lpszDLLName,
+                                 LPCWSTR lpszDLLName,
                                  HINSTANCE hInstance,
                                  HINSTANCE /*hThisInstance*/) : m_nErrorTWRC(0), m_nErrorTWCC(0), m_pCurrentTriplet(nullptr), m_pDLLHandle(pHandle)
 {
@@ -2267,7 +2266,7 @@ void CTL_TwainAppMgr::DestroySession(const CTL_ITwainSession* pSession)
     }
 }
 
-CTL_StringType CTL_TwainAppMgr::GetDefaultDLLName()
+std::wstring CTL_TwainAppMgr::GetDefaultDLLName()
 {
     const auto pHandle = static_cast<CTL_TwainDLLHandle *>(GetDTWAINHandle_Internal());
     if ( pHandle )
@@ -2276,37 +2275,37 @@ CTL_StringType CTL_TwainAppMgr::GetDefaultDLLName()
             pHandle->m_SessionStruct.DSMName = GetLatestDSMVersion();
         return pHandle->m_SessionStruct.DSMName;
     }
-    return TWAINDLLVERSION_1;
+    return WIDEN(TWAINDLLVERSION_1);
 }
 
-CTL_StringType CTL_TwainAppMgr::GetLatestDSMVersion()
+std::wstring CTL_TwainAppMgr::GetLatestDSMVersion()
 {
-    const bool bRet1 = CheckTwainExistence(TWAINDLLVERSION_1).first;
-    const bool bRet2 = CheckTwainExistence(TWAINDLLVERSION_2).first;
+    const bool bRet1 = CheckTwainExistence(WIDEN(TWAINDLLVERSION_1)).first;
+    const bool bRet2 = CheckTwainExistence(WIDEN(TWAINDLLVERSION_2)).first;
 
     if ( bRet2 )
-        return TWAINDLLVERSION_2;
+        return WIDEN(TWAINDLLVERSION_2);
     if ( bRet1 )
-        return TWAINDLLVERSION_1;
+        return WIDEN(TWAINDLLVERSION_1);
     return {};
 }
 
 namespace
 {
     template <typename ErrorCodeType>
-    int LoadSourceManagerImpl(boost::dll::shared_library& libloader, const CTL_StringType& fNameTotal)
+    int LoadSourceManagerImpl(boost::dll::shared_library& libloader, const std::wstring& fNameTotal)
     {
         ErrorCodeType ec;
         libloader.load(fNameTotal, ec, boost::dll::load_mode::search_system_folders);
         return ec.value();
     }
 
-    CTL_StringType GetTwainDirFullNameEx_Impl(CTL_TwainDLLHandle* pHandle, LPCTSTR strTwainDLLName,
-        LPLONG pWhichSearch, bool bLeaveLoaded, boost::dll::shared_library* pModule);
+    std::wstring GetTwainDirFullNameEx_Impl(CTL_TwainDLLHandle* pHandle, LPCWSTR strTwainDLLName,
+                                            LPLONG pWhichSearch, bool bLeaveLoaded, boost::dll::shared_library* pModule);
 }
 
 
-CTL_StringType CTL_TwainAppMgr::GetTwainDirFullNameEx(LPCTSTR szTwainDLLName,
+std::wstring CTL_TwainAppMgr::GetTwainDirFullNameEx(LPCWSTR szTwainDLLName,
                                                       LPLONG pWhichSearch,
                                                       bool bLeaveLoaded/*=false*/,
                                                       boost::dll::shared_library *pModule)
@@ -2315,7 +2314,7 @@ CTL_StringType CTL_TwainAppMgr::GetTwainDirFullNameEx(LPCTSTR szTwainDLLName,
     return GetTwainDirFullNameEx_Impl(pHandle, szTwainDLLName, pWhichSearch, bLeaveLoaded, pModule);
 }
 
-bool CTL_TwainAppMgr::LoadSourceManager( LPCTSTR pszDLLName )
+bool CTL_TwainAppMgr::LoadSourceManager( LPCWSTR pszDLLName )
 {
     constexpr int boost_version_minor = (BOOST_VERSION / 100) % 1000;
     constexpr int boost_version_major = BOOST_VERSION / 100000;
@@ -2340,8 +2339,8 @@ bool CTL_TwainAppMgr::LoadSourceManager( LPCTSTR pszDLLName )
 
         if ( loadReturnCode != boost::system::errc::success)
         {
-            const CTL_StringType dllName = _T(" : ") + m_strTwainDSMPath;
-            DTWAIN_ERROR_CONDITION_EX(IDS_ErrTwainDLLNotFound, stringconversion::Convert_Native_To_Ansi(dllName, dllName.length()), false, true)
+            const std::wstring dllName = L" : " + m_strTwainDSMPath;
+            DTWAIN_ERROR_CONDITION_EX(IDS_ErrTwainDLLNotFound, stringconversion::Convert_Wide_To_Ansi(dllName, dllName.length()), false, true)
         }
 
         // Attempt to load the DSM_Entry point
@@ -2376,8 +2375,8 @@ bool CTL_TwainAppMgr::LoadSourceManager( LPCTSTR pszDLLName )
                     // See if we should report the error
                     if (numAttempts == curAttempt) 
                     {
-                        const CTL_StringType dllName = _T(" : ") + tempStr;
-                        DTWAIN_ERROR_CONDITION_EX(IDS_ErrTwainDLLNotFound, stringconversion::Convert_Native_To_Ansi(dllName, dllName.length()), false, true)
+                        const std::wstring dllName = L" : " + tempStr;
+                        DTWAIN_ERROR_CONDITION_EX(IDS_ErrTwainDLLNotFound, stringconversion::Convert_Wide_To_Ansi(dllName, dllName.length()), false, true)
                     }
                     else
                     {
@@ -2390,18 +2389,19 @@ bool CTL_TwainAppMgr::LoadSourceManager( LPCTSTR pszDLLName )
                         DTWAIN_SetTwainDSM(DTWAIN_TWAINDSM_LEGACY);
                         // Set the fallback to legacy flag and try again loading the legacy TWAIN_32.DLL
                         pHandle->m_SessionStruct.m_bFallbackDSMToLegacy = true;
-                        m_strTwainDSMPath = TWAINDLLVERSION_1;
+                        m_strTwainDSMPath = WIDEN(TWAINDLLVERSION_1);
                         continue;
                     }
                 }
             }
             m_strTwainDSMVersionInfo = GetVersionInfo(m_hLibModule.native(), 0);
-            CTL_StringStreamType strm;
-            strm << _T("TWAIN DSM \"") + m_strTwainDSMPath + _T("\" is found and will be used for this TWAIN session...\n");
-            strm << _T("Version information for \"") << m_strTwainDSMPath << _T("\":\n") << GetVersionInfo(m_hLibModule.native(), 4);
-            LogToDebugMonitor(strm.str());
+            std::wostringstream strm;
+            strm << L"TWAIN DSM \"" + m_strTwainDSMPath + L"\" is found and will be used for this TWAIN session...\n";
+            strm << L"Version information for \"" << m_strTwainDSMPath << L"\":\n" << 
+                stringconversion::Convert_Native_To_Wide(GetVersionInfo(m_hLibModule.native(), 4));
+            LogToDebugMonitorW(strm.str());
             if (CTL_StaticData::GetLogFilterFlags() != 0)
-                DTWAIN_LogMessageA(stringconversion::Convert_Native_To_Ansi(strm.str()).c_str());
+                DTWAIN_LogMessageW(strm.str().c_str());
 
             // Load the entry point for these DLL's
             LoadDSM();
@@ -2712,7 +2712,7 @@ bool CTL_TwainAppMgr::SetDefaultSource( CTL_ITwainSession *pSession, CTL_ITwainS
     return true;
 }
 
-CTL_StringType CTL_TwainAppMgr::GetDSMPath()
+std::wstring CTL_TwainAppMgr::GetDSMPath()
 {
     const auto mgr = GetInstance();
     if ( mgr )

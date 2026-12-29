@@ -171,7 +171,6 @@ CTL_ITwainSource::CTL_ITwainSource(CTL_ITwainSession* pSession, LPCTSTR lpszProd
     m_bAcquireAttempt(false),
     m_nAcquireCount(-1),
     m_lAcquireNum(-1L),
-    m_pFileEnumerator(nullptr),
     m_bTransferDone(false),
     m_bAcquireStarted(false),
     m_bDialogModal(true),
@@ -566,16 +565,10 @@ int  CTL_ITwainSource::GetCurrentDibPage() const
 std::wstring CTL_ITwainSource::GetImageFileName(int curFile) const
 {
     std::wstring strTemp;
-    const DTWAIN_ARRAY pDTWAINArray = m_pFileEnumerator;
-    if ( !pDTWAINArray )
-        return {};
 
-    const int nCount = static_cast<int>(m_pDLLHandle->m_ArrayFactory->size(pDTWAINArray));
+    auto nCount = m_vFileEnumerator.size();
     if ( nCount > 0 && curFile < nCount )
-    {
-        m_pDLLHandle->m_ArrayFactory->get_value(pDTWAINArray, curFile, &strTemp);
-        return strTemp;
-    }
+        return m_vFileEnumerator[curFile];
     return {};
 }
 
@@ -637,14 +630,12 @@ std::wstring CTL_ITwainSource::GetCurrentImageFileName()// const
 
     if ( m_bAutoIncrementFile )
     {
-        const DTWAIN_ARRAY pDTWAINArray = m_pFileEnumerator;
-        if ( !pDTWAINArray )
+        if ( m_vFileEnumerator.empty() )
             return strAcquireFile;
-        const auto& factory = m_pDLLHandle->m_ArrayFactory;
-        const int nCount = static_cast<int>(factory->size(pDTWAINArray));
+        auto nCount = m_vFileEnumerator.size();
         if ( nCount > 0 )
         {
-            auto strTemp = factory->get_value<CTL_StringTypeW>(pDTWAINArray, 0); 
+            auto strTemp = m_vFileEnumerator[0];
             strAcquireFile = filenameutils::CreateFileNameFromNumber<std::wstring>(strTemp, m_nCurFileNum, static_cast<int>(m_nFileDigits));
         }
         else
@@ -655,25 +646,15 @@ std::wstring CTL_ITwainSource::GetCurrentImageFileName()// const
 
     if ( lFlags & (DTWAIN_USENAME | DTWAIN_USELONGNAME)) //TWAINFileFlag_USELIST )
     {
-        // Get array
         std::wstring strTemp;
-        const DTWAIN_ARRAY pDTWAINArray = m_pFileEnumerator;
-        if ( !pDTWAINArray )
-            return strAcquireFile;
-        const auto& factory = m_pDLLHandle->m_ArrayFactory;
-        bool bNameAvailable = nCurImage < static_cast<int>(factory->size(pDTWAINArray));
-        if ( bNameAvailable )
-            bNameAvailable = factory->get_value(pDTWAINArray, nCurImage, &strTemp)?true:false; 
-        if ( !bNameAvailable ) // No more names
-        {
-            const int nCount = static_cast<int>(factory->size(pDTWAINArray));
-            bNameAvailable = factory->get_value(pDTWAINArray, nCount-1, &strTemp)?true:false;
-            if ( !bNameAvailable )
-                return strAcquireFile;
-            return filenameutils::GetPageFileName<std::wstring>( strTemp, nCurImage, lFlags & DTWAIN_USELONGNAME?true:false );
-        }
+        if (nCurImage >= 0 && nCurImage < m_vFileEnumerator.size())
+            strTemp = m_vFileEnumerator[nCurImage];
         else
-            return strTemp;
+        {
+            strTemp = m_vFileEnumerator.back();
+            return filenameutils::GetPageFileName<std::wstring>(strTemp, nCurImage, lFlags & DTWAIN_USELONGNAME ? true : false);
+        }
+        return strTemp;
     }
     return strAcquireFile;
 }
@@ -707,8 +688,6 @@ CTL_ITwainSource::~CTL_ITwainSource()
         ResetManualDuplexMode();
         CloseSource(true);
         m_pDLLHandle->m_mapPDFTextElement.erase(this);
-        if (m_pFileEnumerator)
-            m_pDLLHandle->m_ArrayFactory->destroy(m_pFileEnumerator);
     }
     catch (...)
     {
@@ -976,9 +955,9 @@ void CTL_ITwainSource::RetrieveExtendedCaps()
     }
 }
 
-bool CTL_ITwainSource::InitFileAutoIncrementData(CTL_StringType sName)
+bool CTL_ITwainSource::InitFileAutoIncrementData(std::wstring sName)
 {
-    m_nCurFileNum = filenameutils::GetInitialFileNumber(std::move(sName), m_nFileDigits);
+    m_nCurFileNum = filenameutils::GetInitialFileNumber<std::wstring>(std::move(sName), m_nFileDigits);
     m_nStartFileNum = m_nCurFileNum;
     return true;
 }

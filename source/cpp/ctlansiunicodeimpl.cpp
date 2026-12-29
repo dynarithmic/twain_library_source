@@ -28,7 +28,13 @@
 #include "cppfunc.h"
 #include "ctldtwainhandle.h"
 #include "ctlsourceselect.h"
+#include "ctltwainavailable.h"
+#include "ctltwaindsm.h"
+#include "ctltwainlogging.h"
+#include "ctltwainsession.h"
+#include "errorcheck.h"
 #include "ocrselect.h"
+#include "sourceacquireopts.h"
 
 namespace strview = std;
 
@@ -160,6 +166,21 @@ namespace
         output[count] = CharT{};
     }
 
+    template <typename CharT>
+    LONG copy_to_buffer(const std::basic_string<CharT>& path,CharT* buffer,LONG nMaxLen)
+    {
+        const auto requiredLen = static_cast<LONG>(path.size() + 1);
+
+        if (buffer && nMaxLen > 0)
+        {
+            const auto copyLen = (std::min)(path.size(),static_cast<size_t>(nMaxLen - 1));
+            std::copy_n(path.data(), copyLen, buffer);
+            buffer[copyLen] = CharT{};
+        }
+
+        return requiredLen;
+    }
+
     template <class CharT, class Func>
     LONG output_with_length(CharT* output, LONG maxLen, Func&& func, UINT codePage = CP_ACP)
     {
@@ -265,24 +286,25 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_AcquireFileA(DTWAIN_SOURCE Source, LPCSTR lpszFile, LONG lFileType, LONG lFileFlags, LONG PixelType, LONG lMaxPages, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, LPLONG pStatus)
     {
-        return DTWAIN_AcquireFile(Source, dtwain_aw_detail::native_input(lpszFile).c_str(), lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus);
+        const std::wstring wideName = stringconversion::Convert_Ansi_To_Wide(lpszFile);
+        return AcquireFileImpl(Source, wideName.c_str(), lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus);
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_AcquireFileW(DTWAIN_SOURCE Source, LPCWSTR lpszFile, LONG lFileType, LONG lFileFlags, LONG PixelType, LONG lMaxPages, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, LPLONG pStatus)
     {
-        return DTWAIN_AcquireFile(Source, dtwain_aw_detail::native_input(lpszFile).c_str(), lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus);
+        return AcquireFileImpl(Source, lpszFile, lFileType, lFileFlags, PixelType, lMaxPages, bShowUI, bCloseSource, pStatus);
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_AcquireAudioFileA(DTWAIN_SOURCE Source, LPCSTR lpszFile, LONG lFileFlags, LONG lMaxPages, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, LPLONG pStatus)
     {
-        return DTWAIN_AcquireAudioFile(Source, dtwain_aw_detail::native_input(lpszFile).c_str(), lFileFlags, lMaxPages, bShowUI, bCloseSource, pStatus);
+        const std::wstring wideName = stringconversion::Convert_Ansi_To_Wide(lpszFile);
+        return AcquireAudioFileImpl(Source, wideName.c_str(), lFileFlags, lMaxPages, bShowUI, bCloseSource, pStatus);
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_AcquireAudioFileW(DTWAIN_SOURCE Source, LPCWSTR lpszFile, LONG lFileFlags, LONG lMaxPages, DTWAIN_BOOL bShowUI, DTWAIN_BOOL bCloseSource, LPLONG pStatus)
     {
-        return DTWAIN_AcquireAudioFile(Source, dtwain_aw_detail::native_input(lpszFile).c_str(), lFileFlags, lMaxPages, bShowUI, bCloseSource, pStatus);
+        return AcquireAudioFileImpl(Source, lpszFile, lFileFlags, lMaxPages, bShowUI, bCloseSource, pStatus);
     }
-
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_AddPDFTextW(DTWAIN_SOURCE Source, LPCWSTR szText, LONG xPos, LONG yPos, LPCWSTR fontName, DTWAIN_FLOAT fontSize, LONG colorRGB, LONG renderMode, DTWAIN_FLOAT scaling, DTWAIN_FLOAT charSpacing, DTWAIN_FLOAT wordSpacing, DTWAIN_FLOAT strokeWidth, DWORD Flags)
     {
@@ -1066,14 +1088,38 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetTwainAvailabilityExA(LPSTR szDirectories, LONG nLength)
     {
-        return output_with_length(szDirectories, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetTwainAvailabilityEx(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((szDirectories, nLength))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        std::wstring sDirs;
+        sDirs.resize((std::max)(nLength, 0L));
+        auto ret = GetTwainAvailabilityExImpl(pHandle, szDirectories ? sDirs.data() : nullptr, nLength);
+        if (ret.first == DTWAIN_NO_ERROR)
+        {
+            if (szDirectories)
+            {
+                auto retStr = stringconversion::Convert_UTF16_To_UTF8(sDirs).first;
+                auto actualLengthCopied = CopyInfoToCString(retStr, szDirectories, nLength);
+            }
+        }
+        // If not available set the error and exit
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return ret.first != DTWAIN_NO_ERROR; },
+                                            ret.first, 0, FUNC_MACRO);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szDirectories))
+        LOG_FUNC_EXIT_NONAME_PARAMS(ret.first)
+        CATCH_BLOCK(0)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetTwainAvailabilityExW(LPWSTR szDirectories, LONG nLength)
     {
-        return output_with_length(szDirectories, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetTwainAvailabilityEx(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((szDirectories, nLength))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto ret = GetTwainAvailabilityExImpl(pHandle, szDirectories, nLength);
+        // If not available set the error and exit
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return ret.first != DTWAIN_NO_ERROR; },
+                                            ret.first, 0, FUNC_MACRO);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szDirectories))
+        LOG_FUNC_EXIT_NONAME_PARAMS(ret.first)
+        CATCH_BLOCK(0)
     }
 
     LONG DLLENTRY_DEF DTWAIN_IsTwainAvailableExA(LPSTR szDirectories, LONG nLength)
@@ -1162,16 +1208,26 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetActiveDSMPathW(LPWSTR lpszBuffer, LONG nLength)
     {
-        return output_with_length(lpszBuffer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetActiveDSMPath(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((lpszBuffer, nLength))
+        VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        const auto path = GetActiveDSMPathImpl();
+        auto retVal = copy_to_buffer(path, lpszBuffer, nLength);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszBuffer))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        CATCH_BLOCK(-1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetActiveDSMPathA(LPSTR lpszBuffer, LONG nLength)
     {
-        return output_with_length(lpszBuffer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetActiveDSMPath(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((lpszBuffer, nLength))
+        VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        const auto widePath = GetActiveDSMPathImpl();
+        const auto ansiPath = stringconversion::Convert_Wide_To_Ansi(widePath);
+        auto retVal = copy_to_buffer(ansiPath, lpszBuffer, nLength);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszBuffer))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        CATCH_BLOCK(-1)
     }
-
 
     LONG DLLENTRY_DEF DTWAIN_GetActiveDSMVersionInfoW(LPWSTR lpszBuffer, LONG nLength)
     {
@@ -1712,22 +1768,18 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetDSMSearchOrderExW(LPCWSTR szFilePath, LPCWSTR szUserPath)
     {
-#ifdef _UNICODE
-        return DTWAIN_SetDSMSearchOrderEx(szFilePath, szUserPath);
-#else
-        return DTWAIN_SetDSMSearchOrderEx(stringconversion::Convert_WidePtr_To_Native(szFilePath).c_str(),
-            szUserPath ? stringconversion::Convert_WidePtr_To_Native(szUserPath).c_str() : nullptr);
-#endif
+        return SetDSMSearchOrderExImpl(szFilePath, szUserPath);
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetDSMSearchOrderExA(LPCSTR szFilePath, LPCSTR szUserPath)
     {
-#ifdef _UNICODE
-        return DTWAIN_SetDSMSearchOrderEx(stringconversion::Convert_AnsiPtr_To_Native(szFilePath).c_str(),
-            szUserPath ? stringconversion::Convert_AnsiPtr_To_Native(szUserPath).c_str() : nullptr);
-#else
-        return DTWAIN_SetDSMSearchOrderEx(szFilePath, szUserPath);
-#endif
+        LOG_FUNC_ENTRY_PARAMS((szFilePath, szUserPath))
+        if (!szFilePath)
+            LOG_FUNC_EXIT_NONAME_PARAMS(FALSE)
+        auto retVal = SetDSMSearchOrderExImpl(stringconversion::Convert_Ansi_To_Wide(szFilePath).c_str(),
+                szUserPath?stringconversion::Convert_Ansi_To_Wide(szFilePath).c_str():nullptr);
+        LOG_FUNC_EXIT_PARAMS(retVal)
+        CATCH_BLOCK(FALSE)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetResourcePathW(LPCWSTR szFilePath)
@@ -1752,12 +1804,13 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainLogA(DWORD LogFlags, LPCSTR lpszLogFile)
     {
-        return DTWAIN_SetTwainLog(LogFlags, dtwain_aw_detail::native_input(lpszLogFile).c_str());
+        const std::wstring wideName = stringconversion::Convert_Ansi_To_Wide(lpszLogFile);
+        return SetTwainLogImpl(LogFlags, wideName.c_str());
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainLogW(DWORD LogFlags, LPCWSTR lpszLogFile)
     {
-        return DTWAIN_SetTwainLog(LogFlags, dtwain_aw_detail::native_input(lpszLogFile).c_str());
+        return SetTwainLogImpl(LogFlags, lpszLogFile);
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetXResolutionStringW(DTWAIN_SOURCE Source, LPCWSTR Resolution)
@@ -1782,12 +1835,21 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_StartTwainSessionW(HWND hWndMsg, LPCWSTR lpszDLLName)
     {
-        return DTWAIN_StartTwainSession(hWndMsg, dtwain_aw_detail::native_input(lpszDLLName).c_str());
+        LOG_FUNC_ENTRY_PARAMS((hWndMsg, lpszDLLName))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto retVal = StartTwainSessionImpl(pHandle, hWndMsg, lpszDLLName);
+        LOG_FUNC_EXIT_NONAME_PARAMS(true)
+        CATCH_BLOCK(false)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_StartTwainSessionA(HWND hWndMsg, LPCSTR lpszDLLName)
     {
-        return DTWAIN_StartTwainSession(hWndMsg, dtwain_aw_detail::native_input(lpszDLLName).c_str());
+        LOG_FUNC_ENTRY_PARAMS((hWndMsg, lpszDLLName))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto retVal = StartTwainSessionImpl(pHandle, hWndMsg, lpszDLLName? 
+                                                stringconversion::Convert_AnsiPtr_To_Wide(lpszDLLName).c_str() : nullptr);
+        LOG_FUNC_EXIT_NONAME_PARAMS(true)
+        CATCH_BLOCK(false)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetDoubleFeedDetectLengthStringA(DTWAIN_SOURCE Source, LPCSTR szLength)
@@ -2427,30 +2489,31 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetDSMSearchOrderExA(LPSTR SearchDirectory, LPSTR UserDirectory)
     {
-#ifdef _UNICODE
-        std::array<LPSTR, 2> outarg = { SearchDirectory, UserDirectory };
-        std::array<std::wstring, 2> args = { {std::wstring(10, 0), std::wstring(32767, 0)} };
-        const LONG retVal = DTWAIN_GetDSMSearchOrderEx(args[0].data(), args[1].data());
-        for (size_t i = 0; i < args.size(); ++i)
-            null_terminator_copier(get_view(args[i]), outarg[i], retVal);
-        return retVal;
-#else
-        return DTWAIN_GetDSMSearchOrderEx(SearchDirectory, UserDirectory);
-#endif
+        LOG_FUNC_ENTRY_PARAMS((SearchDirectory, UserDirectory))
+        std::wstring searchOrder;
+        std::wstring userDir;
+        if (SearchDirectory)
+            searchOrder = stringconversion::Convert_Ansi_To_Wide(SearchDirectory);
+        if (UserDirectory)
+            userDir = stringconversion::Convert_Ansi_To_Wide(UserDirectory);
+        long retSize = GetDSMSearchOrderExImpl(SearchDirectory ? searchOrder.data() : nullptr,
+                                               UserDirectory ? userDir.data() : nullptr);
+        if (SearchDirectory)
+            CopyInfoToCString(stringconversion::Convert_Wide_To_Ansi(searchOrder), SearchDirectory, 6);
+        if (UserDirectory)
+            CopyInfoToCString(stringconversion::Convert_Wide_To_Ansi(userDir), UserDirectory, retSize);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((SearchDirectory, UserDirectory))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retSize)
+        CATCH_BLOCK(DTWAIN_FAILURE1)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_GetDSMSearchOrderExW(LPWSTR SearchDirectory, LPWSTR UserDirectory)
     {
-#ifdef _UNICODE
-        return DTWAIN_GetDSMSearchOrderEx(SearchDirectory, UserDirectory);
-#else
-        std::array<LPWSTR, 2> outarg = { SearchDirectory, UserDirectory };
-        std::array<std::string, 2> args = { {std::string(10, 0), std::string(32767, 0)} };
-        const LONG retVal = DTWAIN_GetDSMSearchOrderEx(args[0].data(), args[1].data());
-        for (size_t i = 0; i < args.size(); ++i)
-            null_terminator_copier(get_view(args[i]), outarg[i], retVal);
-        return retVal;
-#endif
+        LOG_FUNC_ENTRY_PARAMS((SearchDirectory, UserDirectory))
+        auto retSize = GetDSMSearchOrderExImpl(SearchDirectory, UserDirectory);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((SearchDirectory, UserDirectory))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retSize)
+        CATCH_BLOCK(DTWAIN_FAILURE1)
     }
 
     HANDLE DLLENTRY_DEF DTWAIN_RotateImageStringA(HANDLE hDib, LPCSTR angle)

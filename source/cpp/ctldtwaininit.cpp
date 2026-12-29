@@ -432,7 +432,7 @@ namespace
         const wchar_t* defName = L"|*;";
         std::wstring sParseDelims = customProfile->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_MISCELLANEOUS_KEY).data(),
                                                            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_PARSEDELIMS_ITEM).data(), defName);
-        parseDelims = stringconversion::Convert_Wide_To_Native(sParseDelims);
+        parseDelims = sParseDelims;
     }
 
     // This loads DTWAIN32.INI or DTWAIN64.INI, and checks the [FlatbedOnly]
@@ -663,7 +663,7 @@ namespace dynarithmic
     #else
         auto& sAppName = CTL_StaticData::GetApplicationName();
         if ( sAppName.empty() )
-            sAppName = WindowsAPIImplDef::GetModuleFileName(nullptr);
+            sAppName = WindowsAPIImplW::GetModuleFileName(nullptr);
     #endif    
         LOG_FUNC_ENTRY_PARAMS(())
 

@@ -97,7 +97,7 @@ namespace dynarithmic
 
         LONG StartupOCREngine() override;
         LONG StartOCR() override;
-        LONG StartOCR(CTL_StringType filename) override;
+        LONG StartOCR(std::wstring filename) override;
         LONG StartOCR(HANDLE hDib) override;
 
         std::string GetOCRVersionInfo() override;
@@ -120,8 +120,8 @@ namespace dynarithmic
         bool m_bInitialized = false;
         TesseractDynamicLoader m_TesseractSDK;
         TessBaseAPI* m_pTessAPI = nullptr;
-        CTL_StringType m_sTesseractLoadDir;
-        CTL_StringType m_sTesseractDataDir;
+        std::wstring m_sTesseractLoadDir;
+        std::wstring m_sTesseractDataDir;
         std::string m_sTesseractLang = "eng";
     };
 }

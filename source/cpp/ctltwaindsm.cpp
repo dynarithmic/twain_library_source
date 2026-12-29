@@ -27,17 +27,20 @@
 #include "ctltwainmanager.h"
 #include "ctlwindowsimpl.h"
 #include "errorcheck.h"
+#include "ctltwaindsm.h"
+
+#include "dtwstrfn.h"
 using namespace dynarithmic;
 
 namespace
 {
-    CTL_StringType CheckSearchOrderString(CTL_StringType str)
+    std::wstring CheckSearchOrderString(std::wstring str)
     {
-        static std::set<TCHAR> setValidChars = {_T('C'),_T('W'),_T('O'),_T('U'), _T('S')};
-        std::set<TCHAR> setDuplicates;
-        CTL_StringType strOut;
+        static std::set<wchar_t> setValidChars = {L'C', L'W', L'O', L'U', L'S'};
+        std::set<wchar_t> setDuplicates;
+        std::wstring strOut;
         basicstringutils::MakeUpperCase(str);
-        std::copy_if(str.begin(), str.end(), std::back_inserter(strOut), [&](TCHAR ch)
+        std::copy_if(str.begin(), str.end(), std::back_inserter(strOut), [&](wchar_t ch)
             {
                 bool isValidChar = false;
                 if (!setDuplicates.count(ch))
@@ -49,6 +52,63 @@ namespace
     }
 }
 
+namespace dynarithmic
+{
+    bool SetDSMSearchOrderExImpl(LPCWSTR SearchOrderStr, LPCWSTR UserDirectory)
+    {
+        if (!SearchOrderStr)
+            return false;
+        std::wstring SearchOrder = SearchOrderStr;
+
+        auto strValidString = CheckSearchOrderString(SearchOrder);
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE | DTWAIN_TEST_NOTHROW);
+        if (!pHandle)
+        {
+            if (!strValidString.empty())
+                CTL_StaticData::GetStartupDSMSearchOrder() = strValidString;
+            if (UserDirectory && !basicstringutils::IsAllSpace(UserDirectory))
+            {
+                std::wstring userDir = WindowsAPIImplW::AddBackslashToDirectory(UserDirectory);
+                CTL_StaticData::GetStartupDSMSearchOrderDir() = userDir;
+            }
+            else
+                CTL_StaticData::GetStartupDSMSearchOrderDir() = {};
+            return true;
+        }
+        else
+        {
+            if (!strValidString.empty())
+            {
+                std::wstring userDir;
+                if (UserDirectory && !basicstringutils::IsAllSpace(UserDirectory))
+                {
+                    userDir = WindowsAPIImplW::AddBackslashToDirectory(UserDirectory);
+                }
+
+                pHandle->m_TwainDSMSearchOrderStr = strValidString;
+                pHandle->m_TwainDSMUserDirectory = userDir;
+                pHandle->m_TwainDSMSearchOrder = -1;
+                CTL_StaticData::GetStartupDSMSearchOrder() =  strValidString;
+                CTL_StaticData::GetStartupDSMSearchOrderDir() = userDir;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    long GetDSMSearchOrderExImpl(LPWSTR SearchOrderStr, LPWSTR UserDirectory)
+    {
+        CopyInfoToCString(CTL_StaticData::GetStartupDSMSearchOrder(), SearchOrderStr, 6);
+        LONG nSize = static_cast<LONG>(CTL_StaticData::GetStartupDSMSearchOrderDir().size() + 1);
+        LONG retSize = CopyInfoToCString(CTL_StaticData::GetStartupDSMSearchOrderDir(), UserDirectory, nSize);
+        return retSize;
+    }
+
+    std::wstring GetActiveDSMPathImpl()
+    {
+        return CTL_TwainAppMgr::GetDSMPath();
+    }
+}
 extern "C"
 {
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDSM(LONG DSMType)
@@ -63,13 +123,13 @@ extern "C"
         if ( DSMType == DTWAIN_TWAINDSM_LEGACY || DSMType == DTWAIN_TWAINDSM_LATESTVERSION)
         {
             pHandle->m_SessionStruct.nSessionType = DSMType;
-            pHandle->m_SessionStruct.DSMName = TWAINDLLVERSION_1;
+            pHandle->m_SessionStruct.DSMName = WIDEN(TWAINDLLVERSION_1);
         }
         else
         if ( DSMType == DTWAIN_TWAINDSM_VERSION2 || DSMType == DTWAIN_TWAINDSM_VERSION2FALLBACK)
         {
             pHandle->m_SessionStruct.nSessionType = DTWAIN_TWAINDSM_VERSION2;
-            pHandle->m_SessionStruct.DSMName = TWAINDLLVERSION_2;
+            pHandle->m_SessionStruct.DSMName = WIDEN(TWAINDLLVERSION_2);
             if (DSMType == DTWAIN_TWAINDSM_VERSION2FALLBACK)
                 pHandle->m_SessionStruct.m_bFallbackDSMToLegacy = true;
         }
@@ -104,51 +164,26 @@ extern "C"
         LOG_FUNC_ENTRY_PARAMS((SearchOrder, UserDirectory))
         if (!SearchOrder)
             LOG_FUNC_EXIT_NONAME_PARAMS(FALSE)
-        auto strValidString = CheckSearchOrderString(SearchOrder);
-        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE | DTWAIN_TEST_NOTHROW);
-        if (!pHandle)
-        {
-            if (!strValidString.empty())
-                CTL_StaticData::GetStartupDSMSearchOrder() = strValidString;
-            if (UserDirectory && !basicstringutils::IsAllSpace(UserDirectory))
-            {
-                CTL_StringType userDir = WindowsAPIImplDef::AddBackslashToDirectory(UserDirectory);
-                CTL_StaticData::GetStartupDSMSearchOrderDir() = userDir;
-            }
-            else
-                CTL_StaticData::GetStartupDSMSearchOrderDir() = _T("");
-            LOG_FUNC_EXIT_NONAME_PARAMS(TRUE)
-        }
-        else
-        {
-            if (!strValidString.empty())
-            {
-                CTL_StringType userDir;
-                if (UserDirectory && !basicstringutils::IsAllSpace(UserDirectory))
-                {
-                    userDir = WindowsAPIImplDef::AddBackslashToDirectory(UserDirectory);
-                }
 
-                pHandle->m_TwainDSMSearchOrderStr = strValidString;
-                pHandle->m_TwainDSMUserDirectory = userDir;
-                pHandle->m_TwainDSMSearchOrder = -1;
-                CTL_StaticData::GetStartupDSMSearchOrder() =  strValidString;
-                CTL_StaticData::GetStartupDSMSearchOrderDir() = userDir;
-                LOG_FUNC_EXIT_NONAME_PARAMS(TRUE)
-            }
-        }
-        LOG_FUNC_EXIT_NONAME_PARAMS(FALSE)
+        #ifdef _UNICODE
+        bool bRetVal = SetDSMSearchOrderExImpl(SearchOrder, UserDirectory);
+        #else
+        bool bRetVal = SetDSMSearchOrderExImpl(stringconversion::Convert_Ansi_To_Wide(SearchOrder).c_str(), 
+                                               UserDirectory?stringconversion::Convert_Ansi_To_Wide(UserDirectory).c_str():nullptr);
+        #endif
+        LOG_FUNC_EXIT_NONAME_PARAMS(bRetVal)
         CATCH_BLOCK(false)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetDSMSearchOrderEx(LPTSTR SearchOrder, LPTSTR UserDirectory)
     {
         LOG_FUNC_ENTRY_PARAMS((SearchOrder, UserDirectory))
-        if (SearchOrder)
-            CopyInfoToCString(CTL_StaticData::GetStartupDSMSearchOrder(), SearchOrder, 6);
 
-        LONG nSize = static_cast<LONG>(CTL_StaticData::GetStartupDSMSearchOrderDir().size() + 1);
-        LONG retSize = CopyInfoToCString(CTL_StaticData::GetStartupDSMSearchOrderDir(), UserDirectory, nSize);
+#ifdef _UNICODE
+            long retSize = GetDSMSearchOrderExImpl(SearchOrder, UserDirectory);
+#else
+            long retSize = DTWAIN_GetDSMSearchOrderExA(SearchOrder, UserDirectory);
+#endif            
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((SearchOrder, UserDirectory))
         LOG_FUNC_EXIT_NONAME_PARAMS(retSize)
         CATCH_BLOCK(DTWAIN_FAILURE1)
@@ -157,14 +192,14 @@ extern "C"
     LONG DLLENTRY_DEF DTWAIN_GetDSMFullName(LONG DSMType, LPTSTR szDLLName, LONG nMaxLen, LPLONG pWhichSearch)
     {
         LOG_FUNC_ENTRY_PARAMS((DSMType, szDLLName, nMaxLen, pWhichSearch))
-        CTL_StringType sName;
+        std::wstring sName;
         if ( DSMType == DTWAIN_TWAINDSM_LEGACY )
-            sName = TWAINDLLVERSION_1;
+            sName = WIDEN(TWAINDLLVERSION_1);
         else
-            sName = TWAINDLLVERSION_2;
+            sName = WIDEN(TWAINDLLVERSION_2);
 
-        CTL_StringType sPath;
-        CTL_StringType* strToSet = &sPath;
+        std::wstring sPath;
+        std::wstring* strToSet = &sPath;
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE | DTWAIN_TEST_NOTHROW);
         if (pHandle)
         {
@@ -198,9 +233,13 @@ extern "C"
             LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
         }
 
-        CTL_StringType sDLLName;
-        std::copy(strToSet->begin(), strToSet->end(), std::back_inserter(sDLLName));
+        std::wstring sDLLName = *strToSet;
+        #ifdef _UNICODE
         nTotalBytes = CopyInfoToCString(sDLLName, szDLLName, nMaxLen);
+        #else
+        auto sTemp = stringconversion::Convert_Wide_To_Ansi(sDLLName);
+        nTotalBytes = CopyInfoToCString(sTemp, szDLLName, nMaxLen);
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szDLLName, pWhichSearch))
         LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
         CATCH_BLOCK(0)
@@ -210,7 +249,11 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((szDLLName, nMaxLen))
         VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        auto retVal = CopyInfoToCString(CTL_TwainAppMgr::GetDSMPath(), szDLLName, nMaxLen);
+        #ifdef _UNICODE
+            auto retVal = DTWAIN_GetActiveDSMPathW(szDLLName, nMaxLen);
+        #else
+            auto retVal = DTWAIN_GetActiveDSMPathA(szDLLName, nMaxLen);
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szDLLName))
         LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
         CATCH_BLOCK(-1)

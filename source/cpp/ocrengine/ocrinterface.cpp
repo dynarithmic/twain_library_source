@@ -58,7 +58,7 @@ namespace
 
     struct OCREngineFactory
     {
-        const char* name;
+        LPCWSTR name;
         OCRFactory create;
     };
 
@@ -80,8 +80,8 @@ namespace dynarithmic
 
         const std::array<OCREngineFactory, 2> OCRFactories =
         {{
-            { "Transym OCR",   &CreateOCREngine<TransymOCR> },
-            { "Tesseract OCR", &CreateOCREngine<TesseractOCR> }
+            { L"Transym OCR",   &CreateOCREngine<TransymOCR> },
+            { L"Tesseract OCR", &CreateOCREngine<TesseractOCR> }
         }};
 
         for (const auto& factory: OCRFactories)
@@ -98,33 +98,33 @@ namespace dynarithmic
                 }
                 else
                 {
-                    std::string sMsg = GetResourceString_Internal(DTWAIN_ERR_OCR_LOADFAILURE) +  
-                                        " " + basicstringutils::QuoteString<std::string>(factory.name);
+                    std::wstring sMsg = GetResourceStringFromMapW(DTWAIN_ERR_OCR_LOADFAILURE) +  
+                                        L" " + basicstringutils::QuoteString<std::wstring>(factory.name);
                     if (pInterface)
                     {
                         auto loadInfo = pInterface->GetLoadingInfo();
-                        sMsg += "\nError Number: " + std::to_string(loadInfo.m_lastError);
-                        sMsg += " (" + LogWin32Error(loadInfo.m_lastError) + ")";
-                        sMsg += "\nFailing Function: " + loadInfo.m_failedFunction;
+                        sMsg += L"\nError Number: " + std::to_wstring(loadInfo.m_lastError);
+                        sMsg += L" (" + LogWin32ErrorW(loadInfo.m_lastError) + L")";
+                        sMsg += L"\nFailing Function: " + loadInfo.m_failedFunction;
                     }
                     else
                     {
-                        sMsg += "\nError Number: Unknown";
-                        sMsg += "\nFailing Function: Unknown";
+                        sMsg += L"\nError Number: Unknown";
+                        sMsg += L"\nFailing Function: Unknown";
                     }
                     if (anyLogFlags)
-                        LogWriterUtils::WriteMultiLineInfoIndentedA(sMsg,"\n");
+                        LogWriterUtils::WriteMultiLineInfoIndentedW(sMsg,L"\n");
                     else
-                        OutputDebugStringA(sMsg.c_str());
+                        OutputDebugStringW(sMsg.c_str());
                 }
             }
             catch (const DTWAINException& ex)
             {
                 if (anyLogFlags)
                 {
-                    std::string sMsg = "Could not load OCR Engine: ";
+                    std::wstring sMsg = L"Could not load OCR Engine: ";
                     sMsg += factory.name;
-                    LogWriterUtils::WriteLogInfoIndentedA(sMsg);
+                    LogWriterUtils::WriteLogInfoIndentedW(sMsg);
                 }
             }
             catch (...)
@@ -439,9 +439,16 @@ extern "C"
         if (nStartPage > nEndPage)
             LOG_FUNC_EXIT_NONAME_PARAMS(false)
 
-        const CTL_StringType sFileName = szFileName;
         int stat;
-        const LONG nPages = pEngine->GetNumPagesInFile(sFileName, stat);
+        #ifdef _UNICODE
+            const std::wstring sFileName = szFileName;
+            const LONG nPages = pEngine->GetNumPagesInFile(sFileName, stat);
+        #else
+            const auto [sFileName, converted] =
+                stringconversion::Convert_UTF8_To_UTF16(szFileName);
+            const LONG nPages = pEngine->GetNumPagesInFile(sFileName, stat);
+        #endif
+
         if (nPages < 0)
         {
             std::string s = pEngine->GetReturnCodeString(stat);

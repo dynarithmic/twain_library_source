@@ -91,7 +91,7 @@ namespace dynarithmic
             return m_lastError;
         }
 
-        const std::string& GetFailedFunction() const noexcept
+        const std::wstring& GetFailedFunction() const noexcept
         {
             return m_failedFunction;
         }
@@ -107,7 +107,7 @@ namespace dynarithmic
         bool m_loaded = false;
 
         DWORD m_lastError = ERROR_SUCCESS;
-        std::string m_failedFunction;
+        std::wstring m_failedFunction;
     };
 }
 #endif

@@ -59,15 +59,15 @@ namespace dynarithmic
             int      ProcessManualDuplexState(LONG Msg) const;
             int      MergeDuplexFilesEx(const sDuplexFileData& DupData,
                                         CTL_ImageIOHandlerPtr& pHandler,
-                                        CTL_StringViewType strTempFile,
+                                        std::wstring_view strTempFile,
                                         int MultiPageOption) const;
 
             int     CopyDibToFileEx(CTL_TwainDibPtr pCurDib,
                                      int MultipageOption,
                                      CTL_ImageIOHandlerPtr& pHandler,
-                                     CTL_StringViewType strTempFile) const;
+                                     std::wstring_view strTempFile) const;
 
-            void     ManualDuplexCleanUp(CTL_StringViewType strFile, bool bDeleteFile=false) const;
+            void     ManualDuplexCleanUp(std::wstring_view strFile, bool bDeleteFile=false) const;
             bool     ProcessFailureCondition(int nAction) const;
             LONG     CloseMultiPageDibFile(bool bSaveFile=true) const;
             void     EndProcessingImageFile(bool bSaveFile=true) const;

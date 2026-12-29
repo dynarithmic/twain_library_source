@@ -16,6 +16,8 @@ namespace dynarithmic
     };
 
     CTL_StringType GetWinVersion();
+    std::string GetWinVersionA();
+    std::wstring GetWinVersionW();
     CTL_StringType GetVersionInfo();
     CTL_StringType GetVersionInfo(HMODULE dllModule, int indent,
                                     std::basic_string_view<CTL_StringType::value_type> crlf =

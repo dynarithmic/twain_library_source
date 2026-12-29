@@ -40,6 +40,8 @@ namespace dynarithmic
     class CTL_TwainDLLHandle;
     void ArrayCopyWideToNative(CTL_TwainDLLHandle* pHandle, DTWAIN_ARRAY ArraySource, DTWAIN_ARRAY ArrayDest);
     void ArrayCopyAnsiToNative(CTL_TwainDLLHandle* pHandle, DTWAIN_ARRAY ArraySource, DTWAIN_ARRAY ArrayDest);
+    void ArrayCopyWideToWide(CTL_TwainDLLHandle* pHandle, DTWAIN_ARRAY ArraySource, DTWAIN_ARRAY ArrayDest);
+
     std::shared_ptr<CTL_ArrayFactory>& GetArrayFactoryFromHandle(CTL_TwainDLLHandle* pHandle);
     std::pair<int, DTWAIN_ARRAY> CreateArrayFromFactory(const CTL_TwainDLLHandle* pHandle, LONG nEnumType, LONG nInitialSize);
     void DestroyArrayFromFactory(const CTL_TwainDLLHandle* pHandle, DTWAIN_ARRAY pArray);

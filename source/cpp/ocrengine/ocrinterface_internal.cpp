@@ -59,7 +59,7 @@ OCREngine::~OCREngine() = default;
 bool OCREngine::IsInitialized() const { return false; }
 bool OCREngine::SetOptions(OCRJobOptions& /*options*/) { return false; }
 LONG OCREngine::StartOCR() { return 0; }
-LONG OCREngine::StartOCR(CTL_StringType /*filename*/) {return 0;}
+LONG OCREngine::StartOCR(std::wstring /*filename*/) {return 0;}
 LONG OCREngine::GetLastError() const { return m_nLastOCRError; }
 std::string OCREngine::GetErrorString(LONG /*errCode*/) { return ""; }
 void OCREngine::SetOkErrorCode() { m_nLastOCRError = 0; }

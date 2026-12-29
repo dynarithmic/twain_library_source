@@ -71,6 +71,14 @@ namespace dynarithmic
             [](const std::string& val) { return stringconversion::Convert_Ansi_To_Native(val); });
     }
 
+    void ArrayCopyWideToWide(CTL_TwainDLLHandle* pHandle, DTWAIN_ARRAY ArraySource, DTWAIN_ARRAY ArrayDest)
+    {
+        auto& factory = pHandle->m_ArrayFactory;
+
+        // Copy the arrays
+        factory->copy(ArrayDest, ArraySource);
+    }
+
     std::shared_ptr<CTL_ArrayFactory>& GetArrayFactoryFromHandle(CTL_TwainDLLHandle* pHandle)
     {
         return pHandle->m_ArrayFactory;

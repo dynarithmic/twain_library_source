@@ -212,7 +212,7 @@ namespace dynarithmic
             // Convert Dib to HBITMAP
             static HBITMAP DIBToBitmap(HANDLE hDib, HPALETTE hPal = nullptr);
 
-            virtual bool OpenOutputFile(LPCTSTR pFileName);
+            virtual bool OpenOutputFile(LPCWSTR pFileName);
             virtual bool CloseOutputFile();
 
         protected:

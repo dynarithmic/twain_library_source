@@ -34,11 +34,11 @@
 #include "dtwain_resource_constants2.h"
 
 using namespace dynarithmic;
-bool CTextImageHandler::OpenOutputFile(LPCTSTR pFileName)
+bool CTextImageHandler::OpenOutputFile(LPCWSTR pFileName)
 {
     if (m_MultiPageStruct.Stage == DIB_MULTI_FIRST || m_MultiPageStruct.Stage == 0)
     {
-        m_fileName = stringconversion::Convert_NativePtr_To_Ansi(pFileName);
+        m_fileName = pFileName;
         m_hFile = std::make_unique<std::ofstream>(m_fileName, std::ios::binary);
         if (m_hFile.get())
             return true;
@@ -54,7 +54,7 @@ bool CTextImageHandler::CloseOutputFile()
 
 int CTextImageHandler::WriteGraphicFile(CTL_ImageIOHandler* ptrHandler, LPCWSTR path, HANDLE bitmap, void *pUserInfo/*=nullptr*/)
 {
-    return WriteImage(ptrHandler, 0, 0, 0, 0, 0, nullptr, const_cast<LPTSTR>(path)); 
+    return WriteImage(ptrHandler, 0, 0, 0, 0, 0, nullptr, (void *)path); 
 }
 
 void CTextImageHandler::SetMultiPageStatus(DibMultiPageStruct *pStruct)
@@ -109,8 +109,8 @@ int CTextImageHandler::WriteImage(CTL_ImageIOHandler* ptrHandler, BYTE* /*pImage
             m_pTextPageInfo = std::make_shared<CTextPageInfo>(0);
 
             // Open the file
-            LPCTSTR fileName = reinterpret_cast<LPCTSTR>(path);
-            std::string fNameStr = stringconversion::Convert_NativePtr_To_Ansi(fileName);
+            LPCWSTR fileName = reinterpret_cast<LPCWSTR>(path);
+            std::wstring fNameStr = fileName;
             auto isOk = OpenOutputFile(fileName);
             if (!isOk)
                 return DTWAIN_ERR_FILEOPEN;
@@ -120,13 +120,14 @@ int CTextImageHandler::WriteImage(CTL_ImageIOHandler* ptrHandler, BYTE* /*pImage
             m_pTextPageInfo->fh = std::move(m_hFile);
 
             // This is a temp file
-            CTL_StringType szTempPath = GetDTWAINTempFilePath(m_ImageInfoEx.theSource->GetDTWAINHandle());
+            auto szTempPath = GetDTWAINTempFilePath(m_ImageInfoEx.theSource->GetDTWAINHandle());
             if (szTempPath.empty())
                 return DTWAIN_ERR_FILEWRITE;
 
-            szTempPath += GetGUID() + _T("OCR");
+            szTempPath += GetGUIDW() + L"OCR";
 
-            LogWriterUtils::WriteLogInfo(GetResourceStringFromMap_Native(IDS_LOGMSG_TEMPIMAGEFILETEXT) + _T(" ") + szTempPath + _T("\n"));
+            LogWriterUtils::WriteLogInfoW(GetResourceStringFromMapW(IDS_LOGMSG_TEMPIMAGEFILETEXT) + L" " + 
+                                         szTempPath + L"\n");
 
             // OK, now convert DIB to the correct file type -- only do this if the input format
             // is not DIB

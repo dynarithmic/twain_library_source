@@ -91,7 +91,7 @@ namespace dynarithmic
         pDoc->SetImageType(iType);
     }
 
-    bool PDFInterface::DTWLIB_PDFWritePage(const PdfDocumentPtr& pDoc, LPCTSTR szPath)
+    bool PDFInterface::DTWLIB_PDFWritePage(const PdfDocumentPtr& pDoc, LPCWSTR szPath)
     {
         return pDoc->WritePage(szPath);
     }
@@ -120,7 +120,7 @@ namespace dynarithmic
         pDoc->SetScaling(xscale, yscale);
     }
 
-    void PDFInterface::DTWLIB_PDFSetThumbnailFile(const PdfDocumentPtr& pDoc, LPCTSTR szPath)
+    void PDFInterface::DTWLIB_PDFSetThumbnailFile(const PdfDocumentPtr& pDoc, LPCWSTR szPath)
     {
         pDoc->SetThumbnailFile(szPath);
     }
