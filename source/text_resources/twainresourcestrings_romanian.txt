@@ -257,6 +257,10 @@
 2510 Eroare la salvarea paginii de imagine
 2511 Eroare la salvarea fișierului de imagine
 2512 Nu au fost găsite coduri de bare
+2513 Nu există niciun director temporar adecvat compatibil cu ANSI.
+2514 Directorul nu permite scrierea.
+2515 Numele complet al fișierului temporar depășește limita de lungime a numelor de fișiere TWAIN.
+2516 Calea nu poate fi reprezentată în ANSI fără pierdere de date.
 3000 Selectați sursa
 3001 &Selectați
 3002 &Anulați

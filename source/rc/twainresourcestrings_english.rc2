@@ -256,6 +256,11 @@
 2510,"Error saving image page"
 2511,"Error saving image file"
 2512,"No barcodes found"
+2513,"No suitable ANSI-compatible temporary directory."
+2514,"Directory is not writable."
+2515,"Complete temporary filename exceeds the TWAIN filename length limit."
+2516,"Path cannot be represented in ANSI without data loss."
+
 3000,"Select Source"
 3001,"&Select"
 3002,"&Cancel"

@@ -257,6 +257,10 @@
 2510 Erro ao salvar a página de imagem
 2511 Erro ao salvar o arquivo de imagem
 2512 Nenhum código de barras encontrado
+2513 Não há um diretório temporário adequado compatível com ANSI.
+2514 Não é possível gravar no diretório.
+2515 O nome completo do arquivo temporário excede o limite de comprimento dos nomes de arquivos do TWAIN.
+2516 O caminho não pode ser representado em ANSI sem perda de dados.
 3000 Selecionar fonte de dados
 3001 &Selecionar
 3002 &Cancelar

@@ -257,6 +257,10 @@
 2510 Fehler beim Speichern einer Bildseite
 2511 Fehler beim Speichern der Bilddatei
 2512 Keine Barcodes gefunden
+2513 Kein geeignetes ANSI-kompatibles temporäres Verzeichnis vorhanden.
+2514 Das Verzeichnis ist nicht beschreibbar.
+2515 Der vollständige temporäre Dateiname überschreitet die TWAIN-Längenbegrenzung für Dateinamen.
+2516 Der Pfad kann nicht ohne Datenverlust in ANSI dargestellt werden.
 3000 Quelle auswählen
 3001 &Auswählen
 3002 A&bbrechen

@@ -31,7 +31,14 @@ namespace dynarithmic
     std::wstring GetDTWAINTempFilePath(CTL_TwainDLLHandle* pHandle);
     std::wstring GetDTWAININIPath();
     std::string GetDTWAININIPathA();
-    std::optional<std::wstring> GetTwainFileTransferTempPath(CTL_TwainDLLHandle* pHandle,
+
+    struct TwainTransferPathInfo
+    {
+        std::wstring pathName;
+        int errorCode;
+    };
+
+    std::pair<bool, std::vector<TwainTransferPathInfo>> GetTwainFileTransferTempPath(CTL_TwainDLLHandle* pHandle,
                                                              const std::wstring& sampleFileName,
                                                              const std::wstring& configuredFileTransferPath = {});
 }

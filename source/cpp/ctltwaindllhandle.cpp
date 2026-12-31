@@ -170,7 +170,7 @@ FileSaveNode::FileSaveNode(int fType, const std::wstring& filter1, const std::ws
 
 CTL_StaticDataStruct::CTL_StaticDataStruct() : 
     s_aINIKeys{ 
-                {{INI_SOURCEXFERWAITINFO_KEY,    L"SourceXferWaitInfo",   },
+                {{INI_SOURCEXFERWAITINFO_KEY, L"SourceXferWaitInfo",   },
                 {INI_TWAINLOOPPEEK_KEY,          L"TwainLoopPeek",        },
                 {INI_PAPERDETECTIONSTATUS_KEY,   L"PaperDetectionStatus", },
                 {INI_FLATBEDONLY_KEY,            L"FlatbedOnly",          },
@@ -201,6 +201,8 @@ CTL_StaticDataStruct::CTL_StaticDataStruct() :
                 {INI_JXLPATH_ITEM,               L"LibJxlPath"  },
                 {INI_TRANSYMPATH_ITEM,           L"TransymPath"},
                 {INI_RESOURCEPATH_ITEM,          L"path"},
+                {INI_FILETRANSFER_KEY,           L"FileTransfer"},
+                {INI_FILETRANSFERPATH_ITEM,      L"TempPath"}
              } }, s_SavedSelectSourcePos{ std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::max() } {}
 
 std::pair<bool, std::string> CTL_StaticData::GetTwainNameFromConstantA(int lConstantType, TwainConstantType lTwainConstant)

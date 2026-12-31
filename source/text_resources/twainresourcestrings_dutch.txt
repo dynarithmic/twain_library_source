@@ -257,6 +257,10 @@
 2510 Fout bij het opslaan van een afbeeldingspagina
 2511 Fout bij het opslaan van het afbeeldingsbestand
 2512 Geen barcodes gevonden
+2513 Geen geschikte ANSI-compatibele tijdelijke map gevonden.
+2514 De map is niet beschrijfbaar.
+2515 De volledige tijdelijke bestandsnaam overschrijdt de TWAIN-limiet voor de lengte van bestandsnamen.
+2516 Het pad kan niet zonder gegevensverlies in ANSI worden weergegeven.
 3000 Bron selecteren
 3001 &Selecteren
 3002 &Annuleren

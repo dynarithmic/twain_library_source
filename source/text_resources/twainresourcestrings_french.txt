@@ -256,6 +256,10 @@
 2510 Erreur lors de l’enregistrement d’une page d’image
 2511 Erreur lors de l’enregistrement du fichier image
 2512 Aucun code-barres trouvé
+2513 Aucun répertoire temporaire compatible ANSI approprié.
+2514 Le répertoire n'est pas accessible en écriture.
+2515 Le nom complet du fichier temporaire dépasse la limite de longueur des noms de fichiers TWAIN.
+2516 Le chemin ne peut pas être représenté en ANSI sans perte de données.
 3000 Sélectionner une source
 3001 &Sélectionner
 3002 &Annuler

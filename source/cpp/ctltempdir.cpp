@@ -105,37 +105,42 @@ namespace
         return result;
     }
 
-    bool IsValidTwainTempDirectory(const std::wstring& directory, const std::wstring& sampleFileName)
+    std::pair<bool, LONG> IsValidTwainTempDirectory(const std::wstring& directory, const std::wstring& sampleFileName)
     {
         namespace fs = std::filesystem;
 
         if (directory.empty())
-            return false;
+            return { false, DTWAIN_ERR_INVALID_DIRECTORY };
 
         std::error_code ec;
 
         const fs::path dir(directory);
 
         if (!dir.is_absolute())
-            return false;
+            return { false, DTWAIN_ERR_INVALID_DIRECTORY };
 
         if (!fs::is_directory(dir, ec) || ec)
-            return false;
+            return { false, DTWAIN_ERR_INVALID_DIRECTORY };
 
         const auto fullPath =
-            (dir / sampleFileName).wstring();
+            (dir / sampleFileName).make_preferred().wstring();
 
         const auto ansiPath = ConvertToLosslessANSI(fullPath);
 
+        // Path cannot be represented in ANSI without data loss.
         if (!ansiPath)
-            return false;
+            return { false, DTWAIN_ERR_DIRECTORY_NOT_ANSI };
 
         // TW_STR255 includes space for the terminating NULL.
         if (ansiPath->size() >= sizeof(TW_STR255))
-            return false;
+            return { false, DTWAIN_ERR_DIRECTORY_EXCEEDS_LENGTH };
 
-        return IsWritableTempDirectory(directory);
-    }    
+        // Directory must be writable.
+        if (!IsWritableTempDirectory(directory))
+            return { false, DTWAIN_ERR_DIRECTORY_NOT_WRITEABLE };
+
+        return { true, DTWAIN_NO_ERROR };
+    }
 
     std::wstring GetShortPath(const std::wstring& path)
     {
@@ -176,12 +181,10 @@ namespace dynarithmic
             else
                 pHandle->m_sTempFilePath = tempPath;
         }
-        std::wstring msg = L"Temp path is " + pHandle->m_sTempFilePath;
-        LogWriterUtils::WriteLogInfoIndentedW(msg);
         return pHandle->m_sTempFilePath;
     }
 
-    std::optional<std::wstring> GetTwainFileTransferTempPath(CTL_TwainDLLHandle* pHandle, 
+    std::pair<bool, std::vector<TwainTransferPathInfo>> GetTwainFileTransferTempPath(CTL_TwainDLLHandle* pHandle, 
                                                              const std::wstring& sampleFileName,
                                                              const std::wstring& configuredFileTransferPath)
     {
@@ -195,15 +198,25 @@ namespace dynarithmic
         // Get the current DTWAIN temporary directory.
         const std::wstring dtwainTempPath = GetDTWAINTempFilePath(pHandle);
 
+        std::vector<TwainTransferPathInfo> vAttemptedDirectories;
+        vAttemptedDirectories.push_back({ dtwainTempPath, DTWAIN_NO_ERROR });
+
         // Priority 1: Current DTWAIN temporary directory.
-        if (isValid(dtwainTempPath))
-            return dtwainTempPath;
+        auto retTest = isValid(dtwainTempPath);
+        if (retTest.first)
+            return { true, vAttemptedDirectories };
+        vAttemptedDirectories.back().errorCode = retTest.second;
 
         // Priority 2: Short pathname of DTWAIN temp directory.
         const std::wstring shortDTWAINPath = GetShortPath(dtwainTempPath);
-
-        if (shortDTWAINPath != dtwainTempPath && isValid(shortDTWAINPath))
-            return shortDTWAINPath;
+        if (shortDTWAINPath != dtwainTempPath)
+        {
+            vAttemptedDirectories.push_back({ shortDTWAINPath, DTWAIN_NO_ERROR });
+            retTest = isValid(shortDTWAINPath);
+            if (retTest.first)
+                return { true, vAttemptedDirectories };
+            vAttemptedDirectories.back().errorCode = retTest.second;
+        }
 
         // Get the default Windows temporary directory.
         std::error_code ec;
@@ -212,30 +225,41 @@ namespace dynarithmic
 
         if (!ec)
         {
-            const std::wstring systemTempPath =
-                systemTemp.wstring();
-
+            const std::wstring systemTempPath = systemTemp.wstring();
             // Priority 3: Windows temporary directory.
-            if (systemTempPath != dtwainTempPath &&
-                isValid(systemTempPath))
-                return systemTempPath;
+            if (systemTempPath != dtwainTempPath)
+            {
+                vAttemptedDirectories.push_back({ systemTempPath, DTWAIN_NO_ERROR });
+                retTest = isValid(systemTempPath);
+                if (retTest.first)
+                    return { true, vAttemptedDirectories };
+                vAttemptedDirectories.back().errorCode = retTest.second;
+            }
 
             // Priority 4: Short pathname of Windows temp directory.
             const std::wstring shortSystemPath = GetShortPath(systemTempPath);
 
-            if (shortSystemPath != systemTempPath &&
-                shortSystemPath != dtwainTempPath &&
-                shortSystemPath != shortDTWAINPath &&
-                isValid(shortSystemPath))
-                return shortSystemPath;
+            if (shortSystemPath != systemTempPath && shortSystemPath != dtwainTempPath &&
+                shortSystemPath != shortDTWAINPath)
+            {
+                vAttemptedDirectories.push_back({ shortSystemPath, DTWAIN_NO_ERROR });
+                retTest = isValid(shortSystemPath);
+                if (retTest.first)
+                    return { true, vAttemptedDirectories };
+                vAttemptedDirectories.back().errorCode = retTest.second;
+            }
         }
-
         // Priority 5: Explicitly configured file-transfer directory.
-        if (isValid(configuredFileTransferPath))
-            return configuredFileTransferPath;
+        vAttemptedDirectories.push_back({ configuredFileTransferPath, DTWAIN_NO_ERROR });
+        retTest = isValid(configuredFileTransferPath);
+        if (retTest.first)
+        {
+            return { true, vAttemptedDirectories };
+        }
+        vAttemptedDirectories.back().errorCode = retTest.second;
 
         // No suitable directory was found.
-        return std::nullopt;
+        return { false, vAttemptedDirectories };
     }
 }
 

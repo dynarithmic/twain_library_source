@@ -90,6 +90,8 @@ namespace dynarithmic
                INI_JXLPATH_ITEM,
                INI_TRANSYMPATH_ITEM,
                INI_RESOURCEPATH_ITEM,
+               INI_FILETRANSFER_KEY,
+               INI_FILETRANSFERPATH_ITEM,
                LASTINIENTRY };
 
         std::array<std::pair<int, std::wstring_view>, LASTINIENTRY> s_aINIKeys;

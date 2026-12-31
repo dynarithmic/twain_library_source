@@ -103,6 +103,54 @@ static constexpr std::array<std::pair<int, int>, 32> mapCondCode = { {
 constexpr int TWRC_Error = 1;
 constexpr int TWCC_Error = 2;
 
+namespace
+{
+    std::wstring GetConfiguredTempFilePath()
+    {
+        auto* iniInterface= CTL_StaticData::GetINIInterface();
+        if (!iniInterface)
+            return {};
+        auto* transferPath = iniInterface->GetValue(CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_FILETRANSFER_KEY).data(),
+            CTL_StaticData::GetINIKey(CTL_StaticDataStruct::INI_FILETRANSFERPATH_ITEM).data(), L"");
+        return transferPath;
+    }
+
+    void LogAttemptedFilePaths(const std::pair<bool, std::vector<TwainTransferPathInfo>>& szTempPath, bool bPassed)
+    {
+        LogWriterUtils::WriteMultiLineInfoIndentedW(L"\nSearching for an ANSI-compatible temporary directory for TWAIN file transfer.:\n", L"\n");
+        std::vector<std::wstring> vOutput;
+        for (size_t curPos = 0; curPos < szTempPath.second.size(); ++curPos )
+        {
+            auto fixeddirectory = szTempPath.second[curPos].pathName;
+            std::replace(fixeddirectory.begin(), fixeddirectory.end(), L'/', L'\\');
+            std::wstring passFailStr = (curPos == szTempPath.second.size() - 1) ? L"Selected: ": L"Rejected: ";
+            if (!bPassed)
+                passFailStr = L"Rejected: ";
+            int errCode = szTempPath.second[curPos].errorCode;
+            auto reterrDescription = 
+                CTL_StaticData::GetTwainNameFromConstantW(DTWAIN_CONSTANT_ERROR_NAMES, errCode);
+            std::wstring errDescription;
+            if (reterrDescription.first)
+                errDescription = reterrDescription.second;
+            else
+                errDescription = std::to_wstring(errCode);
+            std::wstring errInfo = L" (" + GetResourceStringFromMapW(errCode) + L")" + L" (" + errDescription + L")";
+            std::wstring totalString = passFailStr + stringutils::QuoteString<std::wstring>(fixeddirectory);
+                            totalString += errInfo;
+            vOutput.push_back(totalString);
+        }
+        auto allLines = stringutils::Join<std::wstring>(vOutput.begin(), vOutput.end(), L"\n");
+        allLines += L"\n";
+        if (!bPassed)
+        {
+            allLines += L"No ANSI-compatible temporary directory found.\nResetting pending TWAIN transfers.\n";
+        }
+        else
+            allLines += L"ANSI-compatible temporary directory found.\n";
+        LogWriterUtils::WriteMultiLineInfoIndentedW(allLines, L"\n");
+    }
+}
+
 namespace dynarithmic
 {
     TW_UINT16 CTL_TwainAppMgr::GetConditionCode( CTL_ITwainSession *pSession,
@@ -981,16 +1029,24 @@ int  CTL_TwainAppMgr::FileTransfer( CTL_ITwainSession *pSession,
     auto sGUID = GetGUIDImpl<std::wstring>();
     std::wstring sTempFile = sGUID + L".IDT";
 
-    auto szTempPath = GetTwainFileTransferTempPath(pSource->GetDTWAINHandle(), sTempFile);
+    // Get the configured transfer path if it exists
+    auto configuredPath = GetConfiguredTempFilePath();
+    auto szTempPath = GetTwainFileTransferTempPath(pSource->GetDTWAINHandle(), sTempFile, configuredPath);
 
-    if (!szTempPath)
+    LogAttemptedFilePaths(szTempPath, szTempPath.first);
+
+    if (!szTempPath.first)
     {
         // Set appropriate DTWAIN error.
         // No suitable ANSI-compatible temporary directory.
+        SetError(DTWAIN_ERR_NOANSI_TEMP_DIRECTORY, {}, false);
+        SendTwainMsgToWindow(pSession, nullptr, DTWAIN_TN_FILESAVEERROR, reinterpret_cast<LPARAM>(pSource));
+        CTL_ImagePendingTriplet Pending(pSession, pSource, MSG_RESET);
+        const TW_UINT16 rc = Pending.Execute();
         return FALSE;
     }
 
-    std::wstring& directory = *szTempPath;
+    std::wstring& directory = szTempPath.second.back().pathName;
     directory = WindowsAPIImplW::AddBackslashToDirectory(directory) + sTempFile;
     stringutils::TrimAll(directory);
 

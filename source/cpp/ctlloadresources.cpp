@@ -780,6 +780,10 @@ namespace dynarithmic
         static std::string retString;
 
         // Check if string is in cache
+
+        // All resources are positive
+        nResourceID = std::abs(nResourceID);
+
         auto& sKey = CTL_StaticData::GetCurrentLanguageResourceKey();
         auto& resCache = CTL_StaticData::GetResourceCache();
         auto iter = resCache.find({ nResourceID, sKey });

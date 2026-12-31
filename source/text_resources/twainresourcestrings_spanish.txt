@@ -257,6 +257,10 @@
 2510 Error al guardar la página de imagen
 2511 Error al guardar el archivo de imagen
 2512 No se encontraron códigos de barras
+2513 No hay ningún directorio temporal adecuado compatible con ANSI.
+2514 No se puede escribir en el directorio.
+2515 El nombre completo del archivo temporal supera el límite de longitud de los nombres de archivo de TWAIN.
+2516 La ruta no se puede representar en ANSI sin pérdida de datos.
 3000 Seleccionar fuente
 3001 &Seleccionar
 3002 &Cancelar
