@@ -105,6 +105,8 @@ namespace dynarithmic
             std::wstring m_strAcquireFile;
             std::wstring m_strLastAcquiredFile;
             std::wstring m_ActualFileName;
+            std::wstring m_RequestedFileName;     // Used only for TWSX_FILE transfers
+            std::string  m_TwainTransferFileName; // Used only for TWSX_FILE transfers
             long m_lFileFlags = 0;
             long m_FileSavePageCount = 0;
             CTL_TwainFileFormatEnum m_nFileFormat = TWAINFileFormat_Invalid;
@@ -125,6 +127,12 @@ namespace dynarithmic
             void  SetLastAcquiredFileName(const std::wstring& szFile) { m_strLastAcquiredFile = std::move(szFile); }
             CTL_TwainFileFormatEnum GetAcquireFileFormat() const { return m_nFileFormat; }
             void  SetAcquireFileFormat(CTL_TwainFileFormatEnum file_format) { m_nFileFormat = file_format; }
+            auto& GetRequestedFileNameRef() { return  m_RequestedFileName; }
+            auto& GetTwainTransferFileNameRef() { return m_TwainTransferFileName;  }
+            auto GetRequestedFileName() const { return  m_RequestedFileName; }
+            auto GetTwainTransferFileName() const { return m_TwainTransferFileName;  }
+            void SetRequestedFileName(const std::wstring& szFile) { m_RequestedFileName = std::move(szFile); }
+            void SetTwainTransferFileName(const std::string& szFile) { m_TwainTransferFileName = std::move(szFile);  }
     };
 
     struct CapGetInfo

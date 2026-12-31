@@ -193,7 +193,7 @@ namespace
                     descr.clear();
                     getline(strm, descr);
                     if (resourceID == IDS_DTWAIN_APPTITLE || resourceID == IDS_DTWAIN_APPTITLE_HTML)
-                        descr = CTL_StaticData::GetTwainNameFromConstant(DTWAIN_CONSTANT_DLLINFO, resourceID).second;
+                        descr = CTL_StaticData::GetTwainNameFromConstantA(DTWAIN_CONSTANT_DLLINFO, resourceID).second;
                     stringutils::TrimAll(descr);
                     descr = stringutils::ReplaceAll<std::string>(descr, "{short_version}", DTWAIN_VERINFO_FILEVERSION);
                     descr = stringutils::ReplaceAll<std::string>(descr, "{company_name}", DTWAIN_VERINFO_COMPANYNAME);
@@ -760,9 +760,8 @@ namespace dynarithmic
 
     size_t GetResourceStringW(UINT nResNumber, LPWSTR buffer, LONG bufSize)
     {
-        auto str = GetResourceString_Internal(nResNumber);
-        auto native_str = stringconversion::Convert_Ansi_To_Wide(str); 
-        return CopyInfoToCString(native_str, buffer, bufSize);
+        auto str = GetResourceStringFromMapW(nResNumber);
+        return CopyInfoToCString(str, buffer, bufSize);
     }
 
     size_t GetResourceString(UINT nResNumber, LPTSTR buffer, LONG bufSize)

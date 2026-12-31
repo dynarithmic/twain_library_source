@@ -31,11 +31,11 @@
 #include "ctlglobalhandletraits.h"
 #include "dtwainx.h"
 
-#define DTWAIN_PAGEMISSINGSTR _T("<missing_page>")
+#define DTWAIN_PAGEMISSINGSTR "<missing_page>"
 
 using namespace dynarithmic;
 static void SendFileAcquireError(CTL_ITwainSource* pSource, const CTL_ITwainSession* pSession, LONG Error, LONG ErrorMsg,
-                                const std::string& extraInfo = "");
+                                const std::wstring& extraInfo = L"");
 
 ImageXferFileWriter::ImageXferFileWriter() : m_pTrip(nullptr), m_pSession(nullptr),
 m_pSource(nullptr)
@@ -114,7 +114,7 @@ int ImageXferFileWriter::CopyDibToFile(CTL_TwainDibPtr pCurDib,
                 if ( !fh )
                 {
                     SendFileAcquireError(m_pSource, m_pSession, DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR,
-                                         stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
+                                         acquireFileStatus.GetActualFileName());
                     return DTWAIN_ERR_FILEWRITE;
                 }
                 fh.write(pImage, rawBytes);
@@ -123,8 +123,8 @@ int ImageXferFileWriter::CopyDibToFile(CTL_TwainDibPtr pCurDib,
                 {
                     SendFileAcquireError(m_pSource, m_pSession,
                                          DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR,
-                                         stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
-                    CTL_TwainAppMgr::SetError(DTWAIN_ERR_FILEWRITE, "", true);
+                                         acquireFileStatus.GetActualFileName());
+                    CTL_TwainAppMgr::SetError(DTWAIN_ERR_FILEWRITE, {}, true);
                     return DTWAIN_ERR_FILEWRITE;
                 }
                 else
@@ -140,7 +140,7 @@ int ImageXferFileWriter::CopyDibToFile(CTL_TwainDibPtr pCurDib,
             {
                 SendFileAcquireError(m_pSource, m_pSession,
                                      DTWAIN_ERR_DIB, DTWAIN_TN_FILESAVEERROR,
-                                     stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
+                                     acquireFileStatus.GetActualFileName());
                 return DTWAIN_ERR_DIB;
             }
         }
@@ -196,7 +196,7 @@ int ImageXferFileWriter::CopyDibToFileEx(CTL_TwainDibPtr pCurDib,
         const int retval = pCurDib->WriteDibBitmap(ImageInfo, strTempFile.data(), acquireFileStatus.GetAcquireFileFormat());
         if ( retval != 0 )
            SendFileAcquireError(m_pSource, m_pSession, retval, DTWAIN_TN_FILEPAGESAVEERROR, 
-                stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
+                acquireFileStatus.GetActualFileName());
 
         else
         {
@@ -226,7 +226,7 @@ int ImageXferFileWriter::CopyDibToFileEx(CTL_TwainDibPtr pCurDib,
     {
         SendFileAcquireError(m_pSource, m_pSession,
                              nStatus, DTWAIN_TN_FILEPAGESAVEERROR,
-                             stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName()));
+                             acquireFileStatus.GetActualFileName());
     }
     else
     {
@@ -570,7 +570,7 @@ void ImageXferFileWriter::ManualDuplexCleanUp(std::wstring_view strFile/* = ""*/
 
     if ( nStatus != 0 )
         SendFileAcquireError(m_pSource, m_pSession, nStatus, DTWAIN_TN_FILESAVEERROR,
-                             stringconversion::Convert_Wide_To_Ansi(m_pSource->GetAcquireFileStatusRef().GetActualFileName()));
+                             m_pSource->GetAcquireFileStatusRef().GetActualFileName());
 
     else
     {
@@ -612,7 +612,7 @@ LONG ImageXferFileWriter::CopyDuplexDibToFile(CTL_TwainDibPtr pCurDib, bool bIsJ
         std::ofstream fh;
         // save the raw dib data to this file.
         fh.open(p.string(), std::ios::binary);
-        auto sFile = stringconversion::Convert_Wide_To_Ansi(m_pSource->GetAcquireFileStatusRef().GetActualFileName());
+        auto sFile = m_pSource->GetAcquireFileStatusRef().GetActualFileName();
         if ( !fh )
         {
             SendFileAcquireError(m_pSource, m_pSession, DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR,
@@ -772,7 +772,7 @@ void ImageXferFileWriter::EndProcessingImageFile(bool bSaveFile/*=true*/) const
 }
 
 void SendFileAcquireError(CTL_ITwainSource* pSource, const CTL_ITwainSession* pSession, LONG Error, LONG ErrorMsg,
-                          const std::string& extraInfo)
+                          const std::wstring& extraInfo)
 {
     CTL_TwainAppMgr::SetAndLogError(Error, extraInfo, true);
     CTL_TwainAppMgr::SendTwainMsgToWindow(pSession, nullptr, ErrorMsg, reinterpret_cast<LPARAM>(pSource));

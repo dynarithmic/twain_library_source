@@ -150,7 +150,7 @@ namespace dynarithmic
                 return *this;
             }
 
-            std::pair<bool, std::wstring> Load(const std::vector<std::wstring>& dllNames, const std::wstring& directory = L"");
+            std::pair<bool, std::vector<std::wstring>> Load(const std::vector<std::wstring>& dllNames, const std::wstring& directory = L"");
 
             template<typename FunctionPointer>
             bool GetFunction(const std::wstring& dllName,const std::string& functionName, FunctionPointer& output)
@@ -211,7 +211,7 @@ namespace dynarithmic
                 return m_failedName;
             }
 
-            const std::wstring& GetLoadDirectory() const noexcept
+            const auto& GetLoadDirectory() const noexcept
             {
                 return m_loadDirectory;
             }
@@ -224,7 +224,7 @@ namespace dynarithmic
             bool m_loaded = false;
             DWORD m_lastError = ERROR_SUCCESS;
             std::wstring m_failedName;
-            std::wstring m_loadDirectory;
+            std::vector<std::wstring> m_loadDirectory;
     };
 }
 #endif

@@ -58,6 +58,8 @@
 #include "ctltwaindllpath.h"
 #include "ctltwainlogging.h"
 #include "ctlglobalhandletraits.h"
+#include "ctlwindowsimpl.h"
+#include "ctlfileutils.h"
 #include "dtwain_resource_constants2.h"
 #include <dtwainx.h>
 
@@ -286,7 +288,9 @@ bool CTL_TwainAppMgr::IsVersion2DSMUsed()
 
 bool CTL_TwainAppMgr::CopyFile(std::wstring_view strIn, std::wstring_view strOut)
 {
-    return copy_file(strIn, strOut, filesys::copy_options::overwrite_existing);
+    auto [successcode, errorcode] = 
+        fileutils::copy_file(strIn.data(), strOut.data(), filesys::copy_options::overwrite_existing);
+    return successcode;
 }
 
 const CTL_ITwainSource* CTL_TwainAppMgr::SelectSourceDlg(  CTL_ITwainSession *pSession, LPCTSTR pProduct/*=nullptr*/)
@@ -946,22 +950,53 @@ int  CTL_TwainAppMgr::FileTransfer( CTL_ITwainSession *pSession,
                                     CTL_ITwainSource  *pSource,
                                     CTL_TwainAcquireEnum AcquireType)
 {
-#if 0
+    struct TempFileRAII
+    {
+        AcquireFileStatus* m_fileStatus = nullptr;
+        TempFileRAII(AcquireFileStatus* pStatus ) : m_fileStatus(pStatus) {}
+        ~TempFileRAII()
+        {
+            if (m_fileStatus)
+            {
+                try
+                {
+                    std::wstring sWideActualName =
+                        stringconversion::Convert_Ansi_To_Wide(m_fileStatus->GetTwainTransferFileName());
+                    fileutils::delete_file(sWideActualName.c_str());
+                    m_fileStatus->SetTwainTransferFileName({});
+                    m_fileStatus->SetRequestedFileName({});
+                }
+                catch (...)
+                {}
+            }
+        }
+    };
+
     auto& acquireFileStatus = pSource->GetAcquireFileStatusRef();
     // Set the file type
     std::wstring sFileName;
     long lFlags = pSource->GetAcquireFileStatus().GetAcquireFileFlags();
+
+    // Create a temporary file name
+    auto sGUID = GetGUIDImpl<std::wstring>();
+    std::wstring sTempFile = sGUID + L".IDT";
+
+    auto szTempPath = GetTwainFileTransferTempPath(pSource->GetDTWAINHandle(), sTempFile);
+
+    if (!szTempPath)
+    {
+        // Set appropriate DTWAIN error.
+        // No suitable ANSI-compatible temporary directory.
+        return FALSE;
+    }
+
+    std::wstring& directory = *szTempPath;
+    directory = WindowsAPIImplW::AddBackslashToDirectory(directory) + sTempFile;
+    stringutils::TrimAll(directory);
+
     if ( lFlags & DTWAIN_USEPROMPT)
     {
-        // Set the temp file name here
-        auto szTempPath = GetDTWAINTempFilePath(pSource->GetDTWAINHandle());
-        if ( szTempPath.empty() )
-            return 0;
-
-        auto sGUID = GetGUIDImpl<std::pmr::wstring>();
-        szTempPath += sGUID + L".IDT";
-        stringutils::TrimAll(szTempPath);
-        pSource->GetAcquireFileStatus().SetAcquireFileName(szTempPath);
+        pSource->GetAcquireFileStatus().SetAcquireFileName(directory);
     }
     else
     {
@@ -977,10 +1012,23 @@ int  CTL_TwainAppMgr::FileTransfer( CTL_ITwainSession *pSession,
         std::swap(sFileNameNew, sFileName);  // swap the names, even if they may not have changed.
     }
 
+    std::string sActualName = stringconversion::Convert_Wide_To_Ansi(directory);
+    acquireFileStatus.SetTwainTransferFileName(sActualName);
+    acquireFileStatus.SetRequestedFileName(sFileName);
+
+    bool loggingOn = CTL_StaticData::GetLogFilterFlags();
+    if ( loggingOn )
+    {
+        std::wostringstream strm;
+        strm << L"Source File Transfer:  Created temp file: " << basicstringutils::QuoteString(directory) <<
+            L".  Actual file to create: " << basicstringutils::QuoteString(sFileName);
+        LogWriterUtils::WriteLogInfoIndentedW(strm.str());
+    }
+
     CTL_SetSetupFileXferTriplet  FileXferSetup(pSession,
                                        pSource,
                                        acquireFileStatus.GetAcquireFileFormat(),
-                                       sFileName
+                                       sActualName
                                        );
     // Set the file type and name
     if ( FileXferSetup.Execute() == TWRC_FAILURE )
@@ -1025,15 +1073,29 @@ int  CTL_TwainAppMgr::FileTransfer( CTL_ITwainSession *pSession,
         }
     }
 
+    TempFileRAII raii(&acquireFileStatus);
 
     // Start the transferring of the image
     CTL_ImageXferTriplet IXfer(pSession,
                                pSource,
                                DAT_IMAGEFILEXFER);
 
-    return StartTransfer( pSession, pSource, &IXfer );
-#endif
-    return 1;
+    auto retVal = StartTransfer( pSession, pSource, &IXfer );
+    if (retVal == 0) // Successful File transfer
+    {
+        std::wstring sWideActualName = stringconversion::Convert_Ansi_To_Wide(sActualName);
+        auto [successcode, errorcode] = fileutils::copy_file(sWideActualName.c_str(), sFileName.c_str());
+        int notificationToSend = successcode ? DTWAIN_TN_FILESAVEOK : DTWAIN_TN_FILESAVEERROR;
+        SendTwainMsgToWindow(pSession, nullptr, notificationToSend, reinterpret_cast<LPARAM>(pSource));
+        if (!successcode)
+        {
+            LogWin32Error(errorcode.value());
+            LogWriterUtils::WriteLogInfoIndentedA(errorcode.message());
+        }
+    }
+    else
+        SendTwainMsgToWindow(pSession, nullptr, DTWAIN_TN_FILESAVEERROR, reinterpret_cast<LPARAM>(pSource));
+    return retVal;
 }
 
 int  CTL_TwainAppMgr::BufferTransfer( CTL_ITwainSession *pSession,
@@ -1463,12 +1525,12 @@ bool CTL_TwainAppMgr::CloseSourceManager(CTL_ITwainSession* pSession)
 
 
 ////////// These are static error functions that get errors from the RC file
-void CTL_TwainAppMgr::SetError(int nError, std::string_view extraInfo, bool bMustReportGeneralError,
-                               const std::vector<std::string>& replacementArgs)
+void CTL_TwainAppMgr::SetError(int nError, std::wstring_view extraInfo, bool bMustReportGeneralError,
+                               const std::vector<std::wstring>& replacementArgs)
 {
     const auto pHandle = static_cast<CTL_TwainDLLHandle *>(GetDTWAINHandle_Internal());
 
-    char szBuffer[1024] = {0};
+    wchar_t szBuffer[DTWAIN_USERRES_MAXSIZE] = {0};
     int nRealError = nError;
     if ( nRealError > 0 )
         nRealError = -nRealError;
@@ -1477,9 +1539,9 @@ void CTL_TwainAppMgr::SetError(int nError, std::string_view extraInfo, bool bMus
 
     if ( nError < 0 )
         nError = -nError;  // Can't have negative error codes
-    GetResourceStringA(nError, szBuffer, 1024);
+    GetResourceStringW(nError, szBuffer, 1024);
     s_strLastError  = szBuffer;
-    s_strLastError += " ";
+    s_strLastError += L" ";
     s_strLastError += extraInfo;
     s_nLastError    = nError;
 
@@ -1529,30 +1591,30 @@ int CTL_TwainAppMgr::GetLastError()
     return s_nLastError;
 }
 
-LPSTR CTL_TwainAppMgr::GetLastErrorString(LPSTR lpszBuffer, int nSize)
+LPWSTR CTL_TwainAppMgr::GetLastErrorString(LPWSTR lpszBuffer, int nSize)
 {
     return GetErrorString(GetLastError(), lpszBuffer, nSize);
 }
 
 
-LPSTR CTL_TwainAppMgr::GetErrorString(int nError, LPSTR lpszBuffer, int nSize)
+LPWSTR CTL_TwainAppMgr::GetErrorString(int nError, LPWSTR lpszBuffer, int nSize)
 {
     if ( nError == s_nLastError && (s_nLastError != 0))
-        CopyInfoToCString(s_strLastError, lpszBuffer, nSize);
+        CopyInfoToCString<std::wstring>(s_strLastError, lpszBuffer, nSize);
     else
-        GetResourceStringA(nError, lpszBuffer, nSize);
+        GetResourceStringW(nError, lpszBuffer, nSize);
     return lpszBuffer;
 }
 
-void CTL_TwainAppMgr::SetAndLogError(int nError, std::string_view extraInfo, bool bMustReportGeneralError)
+void CTL_TwainAppMgr::SetAndLogError(int nError, std::wstring_view extraInfo, bool bMustReportGeneralError)
 {
     int nActualError = std::abs(nError);
     SetError(nActualError, extraInfo.data(), bMustReportGeneralError);
     if (CTL_StaticData::GetLogFilterFlags() != 0)
     {
-        char szBuf[DTWAIN_USERRES_MAXSIZE + 1] = {};
+        wchar_t szBuf[DTWAIN_USERRES_MAXSIZE + 1] = {};
         GetLastErrorString(szBuf, DTWAIN_USERRES_MAXSIZE);
-        LogWriterUtils::WriteLogInfoIndentedA(szBuf);
+        LogWriterUtils::WriteLogInfoIndentedW(szBuf);
     }
 }
 
@@ -2040,6 +2102,11 @@ int CTL_TwainAppMgr::FindConditionCode(TW_UINT16 nCode)
     return mapCondCode[it.second].second;
 }
 
+std::wstring CTL_TwainAppMgr::GetCapNameFromCapW(LONG Cap)
+{
+    return stringconversion::Convert_Ansi_To_Wide(GetCapNameFromCap(Cap));
+}
+
 std::string CTL_TwainAppMgr::GetCapNameFromCap( LONG Cap )
 {
     if ( static_cast<UINT>(Cap) >= CAP_CUSTOMBASE )
@@ -2340,7 +2407,7 @@ bool CTL_TwainAppMgr::LoadSourceManager( LPCWSTR pszDLLName )
         if ( loadReturnCode != boost::system::errc::success)
         {
             const std::wstring dllName = L" : " + m_strTwainDSMPath;
-            DTWAIN_ERROR_CONDITION_EX(IDS_ErrTwainDLLNotFound, stringconversion::Convert_Wide_To_Ansi(dllName, dllName.length()), false, true)
+            DTWAIN_ERROR_CONDITION_EX(IDS_ErrTwainDLLNotFound, dllName, false, true)
         }
 
         // Attempt to load the DSM_Entry point
@@ -2376,7 +2443,7 @@ bool CTL_TwainAppMgr::LoadSourceManager( LPCWSTR pszDLLName )
                     if (numAttempts == curAttempt) 
                     {
                         const std::wstring dllName = L" : " + tempStr;
-                        DTWAIN_ERROR_CONDITION_EX(IDS_ErrTwainDLLNotFound, stringconversion::Convert_Wide_To_Ansi(dllName, dllName.length()), false, true)
+                        DTWAIN_ERROR_CONDITION_EX(IDS_ErrTwainDLLNotFound, dllName, false, true)
                     }
                     else
                     {
@@ -2745,5 +2812,5 @@ CTL_TwainAppMgrPtr CTL_TwainAppMgr::s_pGlobalAppMgr;
 TW_IDENTITY CTL_TwainAppMgr::s_AppId = {};
 CTL_ITwainSession* CTL_TwainAppMgr::s_pSelectedSession = nullptr;
 int          CTL_TwainAppMgr::s_nLastError = 0;
-std::string  CTL_TwainAppMgr::s_strLastError;
+std::wstring CTL_TwainAppMgr::s_strLastError;
 HINSTANCE    CTL_TwainAppMgr::s_ThisInstance = nullptr;

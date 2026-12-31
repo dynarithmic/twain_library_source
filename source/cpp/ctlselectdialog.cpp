@@ -228,14 +228,14 @@ namespace dynarithmic
                                                     reinterpret_cast<DLGPROC>(DisplayTwainDlgProc), reinterpret_cast<LPARAM>(&selectStruct));
         if (bRet == -1)
         {
-            CTL_TwainAppMgr::SetError(DTWAIN_ERR_WIN32_ERROR, LogWin32Error(GetLastError()), false);
+            CTL_TwainAppMgr::SetError(DTWAIN_ERR_WIN32_ERROR, LogWin32ErrorW(GetLastError()), false);
             return {};
         }
 
         // See if cancel was selected
         if (selectStruct.SourceName.empty() || selectStruct.nItems == 0 )
         {
-            CTL_TwainAppMgr::SetError(DTWAIN_ERR_SOURCESELECTION_CANCELED, "", false);
+            CTL_TwainAppMgr::SetError(DTWAIN_ERR_SOURCESELECTION_CANCELED, L"", false);
             return {};
         }
 
@@ -381,19 +381,24 @@ namespace dynarithmic
                 if (bLogMessages)
                 {
                     int nCounter = 1;
-                    CTL_StringStreamType strm2;
-                    auto nl = _T("\n");
-                    strm2 << "----- " << GetResourceStringFromMap_Native(IDS_SOURCES_TEXT) <<
+                    std::wostringstream strm2;
+                    auto joined_names =
                         stringutils::JoinEx(vNewSourceNames.begin(), vNewSourceNames.end(),
                             [&](const CTL_StringType& str, const CTL_StringType& val)
                             {
                                 CTL_StringStreamType strmInner;
-                                strmInner << str << nl << nCounter << _T(") ") << val;
+                                strmInner << str << _T("\n") << nCounter << _T(") ") << val;
                                 ++nCounter;
                                 return strmInner.str();
-                            }
-                        ) << nl << "-----";
-                    LogWriterUtils::WriteMultiLineInfoIndented(strm2.str(), nl);
+                            });
+                    strm2 << L"----- " << GetResourceStringFromMapW(IDS_SOURCES_TEXT) <<
+                    #ifdef _UNICODE
+                        joined_names
+                    #else
+                        stringconversion::Convert_UTF8_To_UTF16(joined_names).first
+                    #endif
+                    << L"\n-----";
+                    LogWriterUtils::WriteMultiLineInfoIndentedW(strm2.str(), L"\n");
                 }
                 for (auto& sName : vNewSourceNames)
                 {

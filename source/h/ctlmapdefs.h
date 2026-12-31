@@ -65,7 +65,7 @@ namespace dynarithmic
     using CTL_TwainConstantToStringMapNode = BASIC_MAPTYPE_<TwainConstantType, std::vector<std::string>>;
     using CTL_TwainConstantsMap = BASIC_MAPTYPE_<int, CTL_TwainConstantToStringMapNode>;
     using CTL_TwainIDToStringMap = BASIC_MAPTYPE_<TwainConstantType, std::string>;
-    using CTL_ErrorToExtraInfoMap = BASIC_MAPTYPE_<int32_t, std::string>;
+    using CTL_ErrorToExtraInfoMap = BASIC_MAPTYPE_<int32_t, std::wstring>;
     using CTL_ThreadMap = BASIC_MAPTYPE_<std::string, unsigned long>;
     using CTL_StringToConstantMap = BASIC_MAPTYPE_<std::string, TwainConstantType>;
     using CTL_UINT16ToInfoMap = BASIC_MAPTYPE_<TW_UINT16, TW_INFO>;

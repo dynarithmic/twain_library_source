@@ -606,10 +606,10 @@ namespace dynarithmic
         if (pStatus)
             *pStatus = actualOpts.getStatus();
         if (actualOpts.getStatus() == DTWAIN_TN_ACQUIRECANCELED)
-            CTL_TwainAppMgr::SetError(DTWAIN_ERR_ACQUISITION_CANCELED, "", false);
+            CTL_TwainAppMgr::SetError(DTWAIN_ERR_ACQUISITION_CANCELED, {}, false);
         else
         if (pSource->GetLastAcquireError() != 0)
-            CTL_TwainAppMgr::SetError(pSource->GetLastAcquireError(), "", false);
+            CTL_TwainAppMgr::SetError(pSource->GetLastAcquireError(), {}, false);
         return { aDibs, bRet };
     }
 

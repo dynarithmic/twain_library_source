@@ -32,6 +32,133 @@
 using namespace dynarithmic;
 namespace stringutils = basicstringutils;
 
+namespace
+{
+    bool IsWritableTempDirectory(const std::wstring& path)
+    {
+        wchar_t tempFile[MAX_PATH] = {};
+
+        if (GetTempFileNameW(path.c_str(),
+                L"DTW",
+                0,
+                tempFile) == 0)
+            return false;
+
+        return DeleteFileW(tempFile) != FALSE;
+    }
+
+    std::optional<std::string> ConvertToLosslessANSI(
+        const std::wstring& str)
+    {
+        if (str.empty() ||
+            str.size() > static_cast<size_t>(
+                (std::numeric_limits<int>::max)()))
+            return std::nullopt;
+
+        const UINT codePage = GetACP();
+        const bool isUTF8 = (codePage == CP_UTF8);
+
+        const DWORD flags = isUTF8 ? WC_ERR_INVALID_CHARS: WC_NO_BEST_FIT_CHARS;
+
+        BOOL usedDefaultChar = FALSE;
+
+        LPBOOL pUsedDefaultChar = isUTF8 ? nullptr: &usedDefaultChar;
+
+        const int inputLen = static_cast<int>(str.size());
+
+        const int len = WideCharToMultiByte(codePage,flags,str.data(),inputLen,nullptr,
+                                        0,nullptr,pUsedDefaultChar);
+
+        if (len <= 0 || usedDefaultChar)
+            return std::nullopt;
+
+        std::string result(len, '\0');
+
+        usedDefaultChar = FALSE;
+
+        const int converted = WideCharToMultiByte(codePage,flags,
+                                        str.data(),
+                                        inputLen,
+                                        result.data(),
+                                        len,
+                                        nullptr,
+                                        pUsedDefaultChar);
+
+        if (converted != len || usedDefaultChar)
+            return std::nullopt;
+
+        // Verify that the conversion is reversible.
+        const int wideLen = MultiByteToWideChar(
+            codePage, 0, result.data(), len, nullptr, 0);
+
+        if (wideLen <= 0)
+            return std::nullopt;
+
+        std::wstring roundTrip(wideLen, L'\0');
+
+        if (MultiByteToWideChar(
+                codePage, 0, result.data(), len,
+                roundTrip.data(), wideLen) != wideLen ||
+            roundTrip != str)
+            return std::nullopt;
+
+        return result;
+    }
+
+    bool IsValidTwainTempDirectory(const std::wstring& directory, const std::wstring& sampleFileName)
+    {
+        namespace fs = std::filesystem;
+
+        if (directory.empty())
+            return false;
+
+        std::error_code ec;
+
+        const fs::path dir(directory);
+
+        if (!dir.is_absolute())
+            return false;
+
+        if (!fs::is_directory(dir, ec) || ec)
+            return false;
+
+        const auto fullPath =
+            (dir / sampleFileName).wstring();
+
+        const auto ansiPath = ConvertToLosslessANSI(fullPath);
+
+        if (!ansiPath)
+            return false;
+
+        // TW_STR255 includes space for the terminating NULL.
+        if (ansiPath->size() >= sizeof(TW_STR255))
+            return false;
+
+        return IsWritableTempDirectory(directory);
+    }    
+
+    std::wstring GetShortPath(const std::wstring& path)
+    {
+        if (path.empty())
+            return {};
+
+        const DWORD len = GetShortPathNameW(path.c_str(), nullptr, 0);
+
+        if (len == 0)
+            return {};
+
+        std::wstring result(len, L'\0');
+
+        const DWORD copied = GetShortPathNameW(path.c_str(), result.data(), len);
+
+        if (copied == 0 || copied >= len)
+            return {};
+
+        result.resize(copied);
+        return result;
+    }
+}
+
 namespace dynarithmic
 {
     std::wstring GetDTWAINTempFilePath(CTL_TwainDLLHandle* pHandle)
@@ -52,6 +179,63 @@ namespace dynarithmic
         std::wstring msg = L"Temp path is " + pHandle->m_sTempFilePath;
         LogWriterUtils::WriteLogInfoIndentedW(msg);
         return pHandle->m_sTempFilePath;
+    }
+
+    std::optional<std::wstring> GetTwainFileTransferTempPath(CTL_TwainDLLHandle* pHandle, 
+                                                             const std::wstring& sampleFileName,
+                                                             const std::wstring& configuredFileTransferPath)
+    {
+        namespace fs = std::filesystem;
+
+        const auto isValid = [&sampleFileName](const std::wstring& path)
+            {
+                return IsValidTwainTempDirectory(path, sampleFileName);
+            };
+
+        // Get the current DTWAIN temporary directory.
+        const std::wstring dtwainTempPath = GetDTWAINTempFilePath(pHandle);
+
+        // Priority 1: Current DTWAIN temporary directory.
+        if (isValid(dtwainTempPath))
+            return dtwainTempPath;
+
+        // Priority 2: Short pathname of DTWAIN temp directory.
+        const std::wstring shortDTWAINPath = GetShortPath(dtwainTempPath);
+
+        if (shortDTWAINPath != dtwainTempPath && isValid(shortDTWAINPath))
+            return shortDTWAINPath;
+
+        // Get the default Windows temporary directory.
+        std::error_code ec;
+
+        const auto systemTemp = fs::temp_directory_path(ec);
+
+        if (!ec)
+        {
+            const std::wstring systemTempPath =
+                systemTemp.wstring();
+
+            // Priority 3: Windows temporary directory.
+            if (systemTempPath != dtwainTempPath &&
+                isValid(systemTempPath))
+                return systemTempPath;
+
+            // Priority 4: Short pathname of Windows temp directory.
+            const std::wstring shortSystemPath = GetShortPath(systemTempPath);
+
+            if (shortSystemPath != systemTempPath &&
+                shortSystemPath != dtwainTempPath &&
+                shortSystemPath != shortDTWAINPath &&
+                isValid(shortSystemPath))
+                return shortSystemPath;
+        }
+
+        // Priority 5: Explicitly configured file-transfer directory.
+        if (isValid(configuredFileTransferPath))
+            return configuredFileTransferPath;
+
+        // No suitable directory was found.
+        return std::nullopt;
     }
 }
 
@@ -85,7 +269,7 @@ extern "C"
         if (CreationFlags & DTWAIN_TEMPDIR_CREATEDIRECTORY)
         {
             #ifdef _UNICODE
-            sFilePathW = szFilePath;
+            std::wstring sFilePathW = szFilePath;
             #else
                 const auto [sFilePathW, converted] =
                     stringconversion::Convert_UTF8_To_UTF16(szFilePath);

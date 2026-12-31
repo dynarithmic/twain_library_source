@@ -349,7 +349,7 @@ namespace dynarithmic
             else
                 sVer += L"\n" + stringconversion::Convert_Ansi_To_Wide(sTwainSessionInfo);
             #ifdef _WIN32
-            // All log messages must be ANSI
+
             auto logFilterFlags = CTL_StaticData::GetLogFilterFlags();
             if (logFilterFlags & (DTWAIN_LOG_USEFILE | DTWAIN_LOG_CONSOLE))
             {

@@ -107,7 +107,7 @@ namespace
             if (retVal != DTWAIN_NO_ERROR)
             {
                 if ( opts.nWhich == SELECTSOURCEBYNAME )
-                    CTL_TwainAppMgr::SetError(retVal, stringconversion::Convert_NativePtr_To_Ansi(opts.szProduct), false);
+                    CTL_TwainAppMgr::SetError(retVal, stringconversion::Convert_NativePtr_To_Wide(opts.szProduct), false);
                 return nullptr;
             }
             iter->second.SetStatus(SourceStatus::SOURCE_STATUS_OPEN, CTL_TwainAppMgr::IsSourceOpen(pSource));
@@ -119,7 +119,7 @@ namespace
 
         if ( !Source && opts.nWhich == SELECTSOURCEBYNAME )
             CTL_TwainAppMgr::SetError(pHandle->m_lLastError,
-                                      stringconversion::Convert_NativePtr_To_Ansi(opts.szProduct), false);
+                                      stringconversion::Convert_NativePtr_To_Wide(opts.szProduct), false);
         return Source;
     }
 

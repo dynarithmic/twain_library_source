@@ -121,5 +121,18 @@ namespace dynarithmic
             }
             return false;
         }
+
+        std::pair<bool, std::error_code> copy_file(const wchar_t* strIn, const wchar_t* strOut, filesys::copy_options opts)
+        {
+            if (strIn && strOut)
+            {
+                std::wstring inFile = strIn;
+                std::wstring outFile = strOut;
+                std::error_code ec;
+                const bool copied = filesys::copy_file(filesys::path(inFile), filesys::path(outFile), opts, ec);
+                return { copied, ec };
+            }
+            return { false, {} };
+        }
     }
 }

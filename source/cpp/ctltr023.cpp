@@ -242,7 +242,7 @@ TW_UINT16 CTL_ImageMemXferTriplet::Execute()
 
                             if ( !pMem )
                             {
-                               CTL_TwainAppMgr::SetAndLogError(DTWAIN_ERR_OUT_OF_MEMORY, "", true);
+                                CTL_TwainAppMgr::SetAndLogError(DTWAIN_ERR_OUT_OF_MEMORY, {}, true);
                                CTL_TwainAppMgr::SendTwainMsgToWindow(pSession,
                                                                      nullptr, DTWAIN_TN_TRANSFERSTRIPFAILED,
                                                                      reinterpret_cast<LPARAM>(pSource));
@@ -567,7 +567,7 @@ TW_UINT16 CTL_ImageMemXferTriplet::Execute()
                                                           pSource->GetAcquireNum());
                 if ( errfile != 0 )
                 {
-                   CTL_TwainAppMgr::SetAndLogError(errfile, "", false);
+                    CTL_TwainAppMgr::SetAndLogError(errfile, {}, false);
                    CTL_TwainAppMgr::SendTwainMsgToWindow(pSession,
                                                          nullptr, DTWAIN_TN_INVALIDIMAGEFORMAT,
                                                          reinterpret_cast<LPARAM>(pSource));

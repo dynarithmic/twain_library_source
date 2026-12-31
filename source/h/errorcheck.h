@@ -35,14 +35,17 @@ namespace dynarithmic
                                             RetType retErr,
                                             const std::string::value_type* fnName,
                                             bool logError,
-                                            const std::vector<std::string>& replacementArgs = {})
+                                            const std::vector<std::wstring>& replacementArgs = {})
     {
         Handle->m_lLastError = 0;
         const bool bRet = f() ? true : false;
         if (bRet)
         {
             Handle->m_lLastError = Err;
-            CTL_TwainAppMgr::SetError(Err, extraInfo, false, replacementArgs);
+            std::wstring wExtra;
+            if (extraInfo)
+                wExtra = stringconversion::Convert_UTF8_To_UTF16(extraInfo).first;
+            CTL_TwainAppMgr::SetError(Err, wExtra.c_str(), false, replacementArgs);
             OutputDTWAINErrorA(Handle, fnName);
             #if DTWAIN_BUILD_LOGCALLSTACK == 1
             if (logError && (CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_CALLSTACK))
@@ -74,7 +77,7 @@ namespace dynarithmic
                                                         RetType retErr,
                                                         const std::string::value_type* fnName,
                                                         bool logError,
-                                                        const std::vector<std::string>& replacementArgs)
+                                                        const std::vector<std::wstring>& replacementArgs)
     {
         DTWAIN_Check_Error_Condition_0_Impl<Func, RetType, true>(Handle, f, Err, "", retErr, fnName, logError, replacementArgs);
     }
@@ -97,7 +100,7 @@ namespace dynarithmic
     template <typename Func, typename RetType>
     void DTWAIN_Check_Error_Condition_NoThrow_Ex_WithParams(CTL_TwainDLLHandle* Handle, Func f, int32_t Err, RetType retErr,
                                                      const std::string::value_type* fnName, bool logError,
-                                                     const std::vector<std::string>& replacementArgs)       
+                                                     const std::vector<std::wstring>& replacementArgs)       
     {
         DTWAIN_Check_Error_Condition_0_Impl<Func, RetType, false>(Handle, f, Err, "", retErr, fnName, logError, replacementArgs);
     }
@@ -109,7 +112,7 @@ namespace dynarithmic
                                            const char *errInfo, 
                                            RetType retErr,
                                            const std::string::value_type* fnName,
-                                           const std::vector<std::string>& replacementArgs = {})
+                                           const std::vector<std::wstring>& replacementArgs = {})
     {
         DTWAIN_Check_Error_Condition_0_Impl<Func, RetType, true>(Handle, f, Err, errInfo, retErr, fnName, false, replacementArgs);
     }

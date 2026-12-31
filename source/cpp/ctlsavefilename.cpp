@@ -72,7 +72,7 @@ extern "C"
         auto [pHandle, pSource] = VerifyHandles(Source);
         auto sFileName = pSource->GetAcquireFileStatusRef().GetLastAcquiredFileName();
         #ifdef _UNICODE
-            const LONG nTotalBytes = CopyInfoToCString(sFileName, szName, nMaxLen);
+            const LONG nTotalBytes = CopyInfoToCString(sFileName, szName, MaxLen);
         #else
             const auto [sFileNameA, converted] = stringconversion::Convert_UTF16_To_UTF8(sFileName);
             const LONG nTotalBytes = CopyInfoToCString(sFileNameA, szName, MaxLen);

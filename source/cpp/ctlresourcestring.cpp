@@ -142,9 +142,13 @@ namespace dynarithmic
 
         size_t nAdditionalBytes = 0;
         auto& extraInfoMap = CTL_StaticData::GetExtraErrorInfoMap();
+        std::string extraTemp;
         auto iter = extraInfoMap.find(resourceID);
         if (iter != extraInfoMap.end())
-            nAdditionalBytes += iter->second.size();
+        {
+            extraTemp = stringconversion::Convert_UTF16_To_UTF8(iter->second).first;
+            nAdditionalBytes += extraTemp.size();
+        }
 
         std::vector<char> szTemp(nBytes, 0);
         GetResourceStringA(static_cast<UINT>(resourceID), szTemp.data(), static_cast<LONG>(nBytes));
@@ -155,7 +159,7 @@ namespace dynarithmic
             szTemp.push_back(' ');
             szTemp.push_back('-');
             szTemp.push_back(' ');
-            szTemp.insert(szTemp.end(), iter->second.begin(), iter->second.end());
+            szTemp.insert(szTemp.end(), extraTemp.begin(), extraTemp.end());
             szTemp.push_back(0);
         }
         #if _UNICODE

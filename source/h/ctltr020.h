@@ -37,13 +37,13 @@ namespace dynarithmic
             CTL_SetupFileXferTripletImpl(CTL_ITwainSession* pSession,
                 CTL_ITwainSource* pSource,
                 CTL_TwainFileFormatEnum FileFormat,
-                CTL_StringType strFileName
+                std::string strFileName
             ) : m_SetupFileXfer()
             {
                 SetSessionPtr(pSession);
                 SetSourcePtr(pSource);
                 basicstringutils::SafeStrcpy(m_SetupFileXfer.FileName,
-                    stringconversion::Convert_Native_To_Ansi(strFileName).c_str(),
+                    strFileName.c_str(),
                     sizeof m_SetupFileXfer.FileName - 1);
 
                 m_SetupFileXfer.Format = static_cast<TW_UINT16>(FileFormat);

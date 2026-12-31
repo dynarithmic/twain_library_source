@@ -57,7 +57,7 @@ extern "C"
             pHandle->m_ArrayFactory->clear(*Array);
 
         DTWAIN_Check_Error_Condition_WithThrow_Ex_WithParams(pHandle, [&] { return !pS->IsExtendedImageInfoSupported(); },
-                                                    DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { "ICAP_EXTIMAGEINFO" });
+                                                    DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { L"ICAP_EXTIMAGEINFO" });
         if (!pS->IsSupportedExtImageInfoCap()) 
         {
             // This is done for TWAIN 1.x sources or 2.x sources that do not have the ICAP_SUPPORTEDEXTIMAGEINFO
@@ -116,7 +116,7 @@ extern "C"
         CTL_ITwainSource* pS = pSource;
 
         DTWAIN_Check_Error_Condition_WithThrow_Ex_WithParams(pHandle, [&] { return !pS->IsExtendedImageInfoSupported(); },
-                                                     DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { "ICAP_EXTIMAGEINFO" });
+                                                     DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { L"ICAP_EXTIMAGEINFO" });
 
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return pS->GetState() != SOURCE_STATE_TRANSFERRING; }, 
                                             DTWAIN_ERR_INVALID_STATE, false, FUNC_MACRO);
@@ -199,7 +199,7 @@ extern "C"
         auto pTheSource = pSource;
 
         DTWAIN_Check_Error_Condition_WithThrow_Ex_WithParams(pHandle, [&] { return !pTheSource->IsExtendedImageInfoSupported(); },
-                                                     DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { "ICAP_EXTIMAGEINFO" });
+                                                     DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { L"ICAP_EXTIMAGEINFO" });
 
         // This will only work in STATE 7 of the source!
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return pTheSource->GetState() != SOURCE_STATE_TRANSFERRING; }, 
@@ -228,7 +228,7 @@ extern "C"
         auto [pHandle, pSource] = VerifyHandles(Source, DTWAIN_TEST_SOURCEOPEN_SETLASTERROR);
         CTL_ITwainSource* pTheSource = pSource;
         DTWAIN_Check_Error_Condition_WithThrow_Ex_WithParams(pHandle, [&] { return !pTheSource->IsExtendedImageInfoSupported(); },
-                                                      DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { "ICAP_EXTIMAGEINFO" });
+                                                      DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { L"ICAP_EXTIMAGEINFO" });
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return pTheSource->GetState() != SOURCE_STATE_TRANSFERRING; }, 
                                             DTWAIN_ERR_INVALID_STATE, false, FUNC_MACRO);
         const TW_INFO Info = pTheSource->GetExtImageInfoItem(nWhich, DTWAIN_BYID);
@@ -287,7 +287,7 @@ extern "C"
 
         CTL_ITwainSource* pTheSource = pSource;
         DTWAIN_Check_Error_Condition_WithThrow_Ex_WithParams(pHandle, [&] { return !pTheSource->IsExtendedImageInfoSupported(); },
-                                                     DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { "ICAP_EXTIMAGEINFO" });
+                                                     DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { L"ICAP_EXTIMAGEINFO" });
 
         // Must be in State 7 for this function to be called
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return pTheSource->GetState() != SOURCE_STATE_TRANSFERRING; },
@@ -310,7 +310,7 @@ extern "C"
         CTL_ITwainSource* pTheSource = pSource;
     
         DTWAIN_Check_Error_Condition_WithThrow_Ex_WithParams(pHandle, [&] { return !pTheSource->IsExtendedImageInfoSupported(); },
-                                                    DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { "ICAP_EXTIMAGEINFO" });
+                                                    DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, { L"ICAP_EXTIMAGEINFO" });
 
         pTheSource->DestroyExtImageInfo();
         LOG_FUNC_EXIT_NONAME_PARAMS(true)

@@ -28,9 +28,9 @@
 #include "ctlstringdefs.h"
 #include "dtwain_standard_defs.h"
 
-#define DTWAINLANGRESOURCEFILE _T("twainresourcestrings_")
-#define DTWAINRESOURCEINFOFILE _T("twaininfo.txt")
-#define DTWAINLANGRESOURCENAMESFILE  _T("twainlanguage.txt")
+#define DTWAINLANGRESOURCEFILE "twainresourcestrings_"
+#define DTWAINRESOURCEINFOFILE "twaininfo.txt"
+#define DTWAINLANGRESOURCENAMESFILE  "twainlanguage.txt"
 
 namespace dynarithmic
 {

@@ -76,7 +76,7 @@ extern "C"
         auto [pHandle, pSource] = VerifyHandles(Source);
 
         #ifdef _UNICODE
-        bool bRetVal = AcquireAudioFileImpl(Source, lpszFile, lFileflags, nMaxAudioClips, bShowUI, bCloseSource, pStatus);
+        bool bRetVal = AcquireAudioFileImpl(Source, lpszFile, lFileFlags, nMaxAudioClips, bShowUI, bCloseSource, pStatus);
         #else
 
         bool bRetVal = AcquireAudioFileImpl(Source, stringconversion::Convert_Ansi_To_Wide(lpszFile).c_str(), lFileFlags,
@@ -107,7 +107,7 @@ namespace dynarithmic
 
         FileAcquireOptions fileOps = {};
         fileOps.fileFlags = lFileFlags &= ~DTWAIN_USELIST;
-        fileOps.fileList = nullptr;
+        fileOps.fileList = {};
         fileOps.fileName = lpszFile;
     
         const bool bRetval = AcquireHelper(pHandle, pSource, ACQUIREAUDIOFILE,false,0,false,

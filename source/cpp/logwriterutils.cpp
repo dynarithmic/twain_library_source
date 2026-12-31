@@ -31,15 +31,15 @@ namespace stringutils = dynarithmic::basicstringutils;
 
 namespace dynarithmic
 {
-    void LogWriterUtils::LogDTWAINErrorToMsgBox(int nError, LPCSTR func, std::string_view s)
+    void LogWriterUtils::LogDTWAINErrorToMsgBox(int nError, LPCWSTR func, std::wstring_view s)
     {
-        std::ostringstream strm;
+        std::wostringstream strm;
         if (!func)
-            func = "(Uninitialized DTWAIN DLL)";
-        strm << "DTWAIN Function " << func << " returned error code " << nError << '\n' << '\n';
+            func = L"(Uninitialized DTWAIN DLL)";
+        strm << L"DTWAIN Function " << func << " returned error code " << nError << L'\n' << L'\n';
         strm << s.data();
-        const std::string st = strm.str();
-        MessageBoxA(nullptr, st.c_str(), "DTWAIN Error", MB_ICONSTOP);
+        auto st = strm.str();
+        MessageBoxW(nullptr, st.c_str(), L"DTWAIN Error", MB_ICONSTOP);
     }
 
     void LogWriterUtils::WriteLogInfoExA(uint32_t filterFlags, std::string_view s, bool bFlush)
@@ -64,12 +64,16 @@ namespace dynarithmic
 
     void LogWriterUtils::WriteLogInfoW(std::wstring_view s, bool bFlush)
     {
-        WriteLogInfoA(stringconversion::Convert_Wide_To_Ansi(s.data()), bFlush);
+        WriteLogInfoA(stringconversion::Convert_UTF16_To_UTF8(s.data()).first, bFlush);
     }
 
     void LogWriterUtils::WriteLogInfo(CTL_StringViewType s, bool bFlush)
     {
-        WriteLogInfoA(stringconversion::Convert_NativePtr_To_Ansi(s.data()));
+        #ifdef _UNICODE
+        WriteLogInfoW(s.data());
+        #else
+        WriteLogInfoA(s.data());
+        #endif
     }
 
     void LogWriterUtils::WriteLogInfoIndentedA(std::string_view s)
@@ -81,7 +85,7 @@ namespace dynarithmic
 
     void LogWriterUtils::WriteLogInfoIndentedW(std::wstring_view s)
     {
-        WriteLogInfoIndentedA(stringconversion::Convert_WidePtr_To_Ansi(s.data()));
+        WriteLogInfoIndentedA(stringconversion::Convert_UTF16_To_UTF8(s.data()).first);
     }
 
     void LogWriterUtils::WriteLogInfoIndented(CTL_StringViewType s)
@@ -112,14 +116,20 @@ namespace dynarithmic
     
     void LogWriterUtils::WriteMultiLineInfoW(std::wstring_view s, const wchar_t* pszDelim)
     {
-        WriteMultiLineInfoA(stringconversion::Convert_WidePtr_To_Ansi(s.data()),
-                            stringconversion::Convert_WidePtr_To_Ansi(pszDelim).c_str());
+        auto strData = stringconversion::Convert_UTF16_To_UTF8(s.data()).first;
+        std::string delim;
+        if (pszDelim)
+            delim = stringconversion::Convert_UTF16_To_UTF8(pszDelim).first;
+        WriteMultiLineInfoA(strData, delim.c_str());
     }
 
     void LogWriterUtils::WriteMultiLineInfoIndented(CTL_StringViewType s, const CTL_StringType::traits_type::char_type* pszDelim)
     {
-        WriteMultiLineInfoIndentedA(stringconversion::Convert_NativePtr_To_Ansi(s.data()),
-                                    stringconversion::Convert_NativePtr_To_Ansi(pszDelim).c_str());
+        #ifdef _UNICODE
+        WriteMultiLineInfoIndentedW(s, pszDelim);
+        #else
+        WriteMultiLineInfoIndentedA(s, pszDelim);
+        #endif
     }
     
     void LogWriterUtils::WriteMultiLineInfoIndentedA(std::string_view s, const char* pszDelim)
@@ -129,14 +139,17 @@ namespace dynarithmic
 
     void LogWriterUtils::WriteMultiLineInfoIndentedW(std::wstring_view s, const wchar_t* pszDelim)
     {
-        WriteMultiLineInfoIndentedA(stringconversion::Convert_WidePtr_To_Ansi(s.data()),
-                                    stringconversion::Convert_WidePtr_To_Ansi(pszDelim).c_str());
+        auto converted = stringconversion::Convert_UTF16_To_UTF8(s.data()).first;
+        std::string delimConverted;
+        if ( pszDelim )
+            delimConverted = stringconversion::Convert_UTF16_To_UTF8(pszDelim).first;
+        WriteMultiLineInfoIndentedA(converted, delimConverted.c_str());
     }
 
     void OutputDTWAINErrorW(const CTL_TwainDLLHandle* pHandle, LPCWSTR pFunc)
     {
         if ( pFunc )
-            OutputDTWAINError(pHandle, stringconversion::Convert_Wide_To_Ansi(pFunc).c_str());
+            OutputDTWAINError(pHandle, stringconversion::Convert_UTF16_To_UTF8(pFunc).first.c_str());
         else
             OutputDTWAINError(pHandle);
     }
@@ -152,17 +165,18 @@ namespace dynarithmic
         if (!(logFilterFlags & DTWAIN_LOG_DTWAINERRORS))
             return;
         static constexpr int MaxMessage = DTWAIN_USERRES_MAXSIZE;
-        char szBuf[MaxMessage + 1]{};
+        wchar_t szBuf[MaxMessage + 1]{};
         if (!pHandle)
-            DTWAIN_GetErrorStringA(DTWAIN_ERR_BAD_HANDLE, szBuf, MaxMessage);
+            DTWAIN_GetErrorStringW(DTWAIN_ERR_BAD_HANDLE, szBuf, MaxMessage);
         else
             CTL_TwainAppMgr::GetLastErrorString(szBuf, MaxMessage);
-        std::string_view s(szBuf);
+        std::wstring_view s(szBuf);
         if (pHandle)
-            LogWriterUtils::WriteLogInfoIndentedA(s);
+            LogWriterUtils::WriteLogInfoIndentedW(s);
 
         if (logFilterFlags & DTWAIN_LOG_ERRORMSGBOX && pHandle)
-            LogWriterUtils::LogDTWAINErrorToMsgBox(pHandle->m_lLastError, pFunc, s);
+            LogWriterUtils::LogDTWAINErrorToMsgBox(pHandle->m_lLastError, 
+                stringconversion::Convert_UTF8_To_UTF16(pFunc).first.c_str(),  s);
         else
         if (!pHandle && logFilterFlags & DTWAIN_LOG_INITFAILURE)
             LogWriterUtils::LogDTWAINErrorToMsgBox(DTWAIN_ERR_BAD_HANDLE, nullptr, s);

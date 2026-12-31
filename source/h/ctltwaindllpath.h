@@ -20,6 +20,7 @@
  */
 #ifndef CTLTWAINDLLPATH_H
 #define CTLTWAINDLLPATH_H
+#include <optional>
 #include "ctlstringdefs.h"
 
 namespace dynarithmic
@@ -30,5 +31,8 @@ namespace dynarithmic
     std::wstring GetDTWAINTempFilePath(CTL_TwainDLLHandle* pHandle);
     std::wstring GetDTWAININIPath();
     std::string GetDTWAININIPathA();
+    std::optional<std::wstring> GetTwainFileTransferTempPath(CTL_TwainDLLHandle* pHandle,
+                                                             const std::wstring& sampleFileName,
+                                                             const std::wstring& configuredFileTransferPath = {});
 }
 #endif

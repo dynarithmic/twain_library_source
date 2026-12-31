@@ -77,14 +77,14 @@ namespace
 namespace
 {
     void SendFileAcquireError(CTL_ITwainSource* pSource, const CTL_ITwainSession* pSession,
-                              LONG Error, LONG ErrorMsg, std::string_view extraInfo)
+                              LONG Error, LONG ErrorMsg, std::wstring_view extraInfo)
     {
         CTL_TwainAppMgr::SetError(Error, extraInfo.data(), true);
         if ( CTL_StaticData::GetLogFilterFlags() & DTWAIN_LOG_DTWAINERRORS)
         {
-            char szBuf[DTWAIN_USERRES_MAXSIZE + 1];
+            wchar_t szBuf[DTWAIN_USERRES_MAXSIZE + 1];
             CTL_TwainAppMgr::GetLastErrorString(szBuf, DTWAIN_USERRES_MAXSIZE);
-            LogWriterUtils::WriteLogInfoIndentedA(szBuf);
+            LogWriterUtils::WriteLogInfoIndentedW(szBuf);
         }
         CTL_TwainAppMgr::SendTwainMsgToWindow(pSession, nullptr, static_cast<WPARAM>(ErrorMsg), reinterpret_cast<LPARAM>(pSource));
     }
@@ -186,8 +186,8 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                                                               reinterpret_cast<LPARAM>(pSource));
 
                         // Log the error
-                        auto sErr = GetResourceStringFromMap(-DTWAIN_ERR_TWAINDSM2_BADBITMAP);
-                        sErr += " (" + pSource->GetProductNameA() + ")";
+                        auto sErr = GetResourceStringFromMapW(-DTWAIN_ERR_TWAINDSM2_BADBITMAP);
+                        sErr += L" (" + pSource->GetProductNameW() + L")";
                         CTL_TwainAppMgr::SetAndLogError(DTWAIN_ERR_TWAINDSM2_BADBITMAP, sErr, true);
                         pSource->SetLastAcquireError(DTWAIN_ERR_TWAINDSM2_BADBITMAP);
 
@@ -221,7 +221,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                     else
                     {
                         // Not enough memory to copy the DIB
-                        CTL_TwainAppMgr::SetAndLogError(DTWAIN_ERR_OUT_OF_MEMORY, "", true);
+                        CTL_TwainAppMgr::SetAndLogError(DTWAIN_ERR_OUT_OF_MEMORY, {}, true);
                         FailAcquisition();
                         return rc;
                     }
@@ -325,7 +325,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                 {
                     bPageDiscarded = true;
                     // Set the error code
-                    CTL_TwainAppMgr::SetAndLogError(DTWAIN_ERR_BAD_DIB_PAGE, "", false);
+                    CTL_TwainAppMgr::SetAndLogError(DTWAIN_ERR_BAD_DIB_PAGE, {}, false);
                     break;
                 }
 
@@ -398,7 +398,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
 
             // Use for native and native/file transfers
             auto& acquireFileStatus = pSource->GetAcquireFileStatusRef();
-            auto sFile = stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName());
+            auto sFile = acquireFileStatus.GetActualFileName();
             switch( pSource->GetAcquireType() )
             {
                 // Check if source acquire is file using native mode
@@ -488,7 +488,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                         if ( strTempFile.empty())
                         {
                             SendFileAcquireError(pSource, pSession, DTWAIN_ERR_BAD_FILENAME, DTWAIN_TN_FILESAVECANCELLED,
-                                           sFile.c_str());
+                                           sFile);
                             acquireFileStatus.SetLastAcquiredFileName({});
                         }
                         else
@@ -498,7 +498,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                             {
                                 // Error in copying the file
                                 SendFileAcquireError(pSource, pSession, DTWAIN_ERR_FILEWRITE, DTWAIN_TN_FILESAVEERROR,
-                                                     stringconversion::Convert_Native_To_Ansi(sFile.c_str()));
+                                                     sFile);
                                 acquireFileStatus.SetLastAcquiredFileName({});
                             }
                             else
@@ -514,7 +514,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                     else
                     {
                         // We can't get here if the file copy did not work, so assume success
-                        CTL_TwainAppMgr::SendTwainMsgToWindow(pSession, nullptr, DTWAIN_TN_FILESAVEOK,
+                        CTL_TwainAppMgr::SendTwainMsgToWindow(pSession, nullptr, DTWAIN_TN_FILEPAGESAVEOK,
                                                               reinterpret_cast<LPARAM>(pSource));
                     }
                 }
@@ -524,7 +524,7 @@ TW_UINT16 CTL_ImageXferTriplet::Execute()
                     break;
             }
             if ( errfile != 0 )
-               SendFileAcquireError(pSource, pSession, errfile, DTWAIN_TN_FILESAVEERROR, sFile.c_str());
+               SendFileAcquireError(pSource, pSession, errfile, DTWAIN_TN_FILESAVEERROR, sFile);
             break;
         }
 
@@ -1110,14 +1110,14 @@ int CTL_ImageXferTriplet::PromptAndSaveImage(size_t nImageNum)
     }
 
     std::wstring strTempFile;
-    auto sFile = stringconversion::Convert_Wide_To_Ansi(acquireFileStatus.GetActualFileName());
+    auto sFile = acquireFileStatus.GetActualFileName();
     if ( nMultiStage == 0 || nMultiStage == DIB_MULTI_FIRST)
     {
         strTempFile = PromptForFileName(pSource->GetDTWAINHandle(), acquireFileStatus.GetAcquireFileFormat());
         if ( strTempFile.empty() )
         {
             SendFileAcquireError(pSource, pSession,
-                DTWAIN_ERR_BAD_FILENAME, DTWAIN_TN_FILESAVECANCELLED, sFile.c_str()); 
+                DTWAIN_ERR_BAD_FILENAME, DTWAIN_TN_FILESAVECANCELLED, sFile); 
             return 0;
         }
         const filesys::path p{ strTempFile };

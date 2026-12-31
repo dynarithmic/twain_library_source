@@ -378,7 +378,7 @@ namespace
                     // Error occurred
                     DTWAIN_Check_Error_Condition_NoThrow_Ex_WithParams(pHandle, [&] { return true; },
                         DTWAIN_ERR_BAD_CONTAINER, 0, FUNC_MACRO, false,
-                        { CTL_TwainAppMgr::GetCapNameFromCap(lCap) });
+                        { CTL_TwainAppMgr::GetCapNameFromCapW(lCap) });
                     break;
             }
             MoveArray(pHandle, pArray, &arrayToUse);
@@ -387,7 +387,7 @@ namespace
         {
             // Error occurred
             DTWAIN_Check_Error_Condition_NoThrow_Ex_WithParams(pHandle, [&] { return true; }, pHandle->m_lLastError,
-                0, FUNC_MACRO, false, { CTL_TwainAppMgr::GetCapNameFromCap(lCap) });
+                0, FUNC_MACRO, false, { CTL_TwainAppMgr::GetCapNameFromCapW(lCap) });
         }
         LOG_FUNC_EXIT_NONAME_PARAMS(nValues)
         CATCH_BLOCK_LOG_PARAMS(0) //DTWAIN_FAILURE1)
@@ -1091,12 +1091,12 @@ extern "C"
         LOG_FUNC_ENTRY_PARAMS((Source, Resolution))
         auto [pHandle, pSource] = VerifyHandles(Source, DTWAIN_TEST_SOURCEOPEN_SETLASTERROR);
         LONG lCap = 0;
-        const char* pCapName = "ICAP_XRESOLUTION";
+        const wchar_t* pCapName = L"ICAP_XRESOLUTION";
         if ( pSource->IsCapInSupportedList(ICAP_XRESOLUTION))
             lCap = ICAP_XRESOLUTION;
         else
         {
-            pCapName = "ICAP_XNATIVERESOLUTION";
+            pCapName = L"ICAP_XNATIVERESOLUTION";
             if (pSource->IsCapInSupportedList(ICAP_XNATIVERESOLUTION))
                 lCap = ICAP_XNATIVERESOLUTION;
         }

@@ -147,16 +147,17 @@ namespace dynarithmic
         if (nWhich == LOG_INDENT_OUT)
         {
             const auto* pHandle = static_cast<CTL_TwainDLLHandle*>(GetDTWAINHandle_Internal());
-            char buffer[1024] = {};
+            wchar_t buffer[DTWAIN_USERRES_MAXSIZE] = {};
             CTL_TwainAppMgr::GetErrorString(-pHandle->m_lLastError, buffer, 1023);
-            std::ostringstream strm;
-            std::string resString = GetResourceStringFromMap(IDS_LOGMSG_LASTERROR);
-            auto errorName = CTL_StaticData::GetTwainNameFromConstantA(DTWAIN_CONSTANT_ERROR_NAMES, pHandle->m_lLastError).second;
-            strm << " -- "
+            std::wostringstream strm;
+            auto resString = GetResourceStringFromMapW(IDS_LOGMSG_LASTERROR);
+            auto errorName = CTL_StaticData::GetTwainNameFromConstantW(DTWAIN_CONSTANT_ERROR_NAMES, pHandle->m_lLastError).second;
+            strm << L" -- "
                 << resString
-                << " (" << errorName << ") "
-                << "(" << buffer << ")";
-            s += strm.str();
+                << L" (" << errorName << L") "
+                << L"(" << buffer << L")";
+            auto sConverted = stringconversion::Convert_UTF16_To_UTF8(strm.str()).first;
+            s += sConverted;
         }
         return s;
     }

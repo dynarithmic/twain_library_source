@@ -236,6 +236,17 @@ namespace
 
 namespace dynarithmic
 {
+    void DumpWideStringVector(const std::vector<std::wstring>& vItems)
+    {
+        if (!CTL_StaticData::GetLogFilterFlags())
+            return;
+        auto allValues = stringutils::Join<std::wstring>(vItems, L"\n");
+        std::wostringstream strm;
+        strm << L"Dumping contents of string vector.  Number of elements: " << vItems.size();
+        LogWriterUtils::WriteMultiLineInfoIndentedW(strm.str(), L"\n");
+        LogWriterUtils::WriteMultiLineInfoIndentedW(allValues, L"\n");
+    }
+
     void DumpArrayContents(DTWAIN_ARRAY Array, LONG lCap, bool anyLogFlags, bool bAsUnsigned)
     {
         auto logFlags = CTL_StaticData::GetLogFilterFlags();

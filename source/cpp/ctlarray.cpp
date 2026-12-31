@@ -221,9 +221,10 @@ using CharType = CTL_StringType::value_type;
 
 namespace
 {
-    std::string CreateIndexErrorMsg(const CTL_TwainDLLHandle* pHandle, DTWAIN_ARRAY arr, LONG invalidIndex)
+    std::wstring CreateIndexErrorMsg(const CTL_TwainDLLHandle* pHandle, DTWAIN_ARRAY arr, LONG invalidIndex)
     {
-        return "Index " + std::to_string(invalidIndex) + " >= size (" + std::to_string(pHandle->m_ArrayFactory->size(arr)) + ")";
+        return L"Index " + std::to_wstring(invalidIndex) + L" >= size (" + std::to_wstring(pHandle->m_ArrayFactory->size(arr)) 
+        + L")";
     }
 
     struct ArrayChecker
@@ -244,7 +245,7 @@ namespace
         mutable bool m_bAnsiArray = false;
 
     public:
-        using ArrayReturn = std::pair<int, std::string>;
+        using ArrayReturn = std::pair<int, std::wstring>;
 
         ArrayChecker() : m_Array{}, m_ArrayPos{} {}
         ArrayChecker& SetArray1(DTWAIN_ARRAY a1) { m_Array[0] = a1; return *this; }

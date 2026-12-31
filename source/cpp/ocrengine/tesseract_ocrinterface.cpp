@@ -314,7 +314,10 @@ TesseractOCR::TesseractOCR(CTL_TwainDLLHandle* pHandle) : OCREngine(pHandle)
             // Base DLL was found via Windows search
             auto& dllLoader = GetDynamicLoader();
             const auto loadDir = dllLoader.GetLibraryLoader().GetLoadDirectory();
-            m_sTesseractDataDir = WindowsAPIImplW::AddBackslashToDirectory(loadDir) + L"tessdata";
+            std::wstring firstLoadDir;
+            if ( !loadDir.empty() )
+                firstLoadDir = loadDir.front();
+            m_sTesseractDataDir = WindowsAPIImplW::AddBackslashToDirectory(firstLoadDir) + L"tessdata";
         }
     }
     if (bRet.first)

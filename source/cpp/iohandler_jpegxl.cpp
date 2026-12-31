@@ -33,15 +33,21 @@ void CTL_JPegXLIOHandler::InitializeJXLSupport()
     try
     {
         auto jxlPath = CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_JPEGXL);
-        auto jxlLoadVal = CTL_StaticData::GetJPEGXLLoader().Load(jxlPath);
-        if (!jxlLoadVal.first)
+        auto& jxlLoader = CTL_StaticData::GetJPEGXLLoader();
+        if (!jxlLoader.IsLoaded())
         {
-            jxlError.windowsError = jxlLoadVal.second;
-            m_bJxlAvailable = false;
-            LogWin32Error(jxlError.windowsError);
-            return;
+            auto jxlLoadVal = jxlLoader.Load(jxlPath);
+            if (!jxlLoadVal.first)
+            {
+                jxlError.windowsError = jxlLoadVal.second;
+                m_bJxlAvailable = false;
+                LogWin32Error(jxlError.windowsError);
+                return;
+            }
+            m_bJxlAvailable = jxlLoadVal.first;
         }
-        m_bJxlAvailable = jxlLoadVal.first;
+        else
+            m_bJxlAvailable = true;
     }
     catch (...)
     {

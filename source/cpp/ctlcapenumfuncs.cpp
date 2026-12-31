@@ -280,7 +280,7 @@ extern "C"
         bool isSupported = pSource->IsCapInSupportedList(static_cast<TW_UINT16>(lCapability));
         DTWAIN_Check_Error_Condition_WithThrow_Ex_WithParams(pHandle, [&] { return isSupported == false; },
                                                      DTWAIN_ERR_CAP_NO_SUPPORT, false, FUNC_MACRO, false, 
-                                                    { CTL_TwainAppMgr::GetCapNameFromCap(lCapability) });
+                                                    { CTL_TwainAppMgr::GetCapNameFromCapW(lCapability) });
         // Get the capability operations
         *lpOps = GetCapOperationsInternal(pHandle, pSource, lCapability);
 

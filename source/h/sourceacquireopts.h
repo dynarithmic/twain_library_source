@@ -48,7 +48,7 @@ namespace dynarithmic
         LONG     lFileType; // = -1,
         LONG     lFileFlags; // = 0,
         std::wstring lpszFile; // = _T(""),
-        DTWAIN_ARRAY  FileList; //
+        std::vector<std::wstring> FileList; //
         bool bUseClipboard = false;
 
         SourceAcquireOptions(DTWAIN_HANDLE hnd = nullptr,
@@ -83,8 +83,7 @@ namespace dynarithmic
                              bDiscardDibs(discardPages),
                              lFileType(fileType),
                              lFileFlags(fileflags),
-                             lpszFile(fileName),
-                             FileList(fList)
+                             lpszFile(fileName)
                               {}
 
         SourceAcquireOptions& setHandle(DTWAIN_HANDLE handle) { DLLHandle = handle; return *this;}
@@ -100,7 +99,7 @@ namespace dynarithmic
         SourceAcquireOptions& setFileType(LONG nType) { lFileType = nType; return *this; }
         SourceAcquireOptions& setFileFlags(LONG nFlags) { lFileFlags = nFlags; return *this; }
         SourceAcquireOptions& setFileName(LPCWSTR szFile) { lpszFile = szFile?szFile:L""; return *this; }
-        SourceAcquireOptions& setFileList(DTWAIN_ARRAY fList) { FileList = fList; return *this; }
+        SourceAcquireOptions& setFileList(const std::vector<std::wstring>& fList) { FileList = fList; return *this; }
         SourceAcquireOptions& setStatus(LONG nStatus) { return_status = nStatus; return *this;}
         SourceAcquireOptions& setActualAcquireType(LONG acqType) { nActualAcquireType = acqType; return *this;}
         SourceAcquireOptions& setIsUIIOnly(bool bSet) { bIsUIOnly = bSet; return *this; }
@@ -116,7 +115,7 @@ namespace dynarithmic
         DTWAIN_ARRAY getUserArray() const { return UserArray; }
         bool getShowUI() const { return bShowUI; }
         LONG getMaxPages() const { return nMaxPages; }
-        DTWAIN_ARRAY getFileList() const { return FileList; }
+        auto getFileList() const { return FileList; }
         LONG getFileFlags() const { return lFileFlags; }
         LONG getFileType() const { return lFileType; }
         std::wstring getFileName() const { return lpszFile; }
@@ -145,8 +144,7 @@ namespace dynarithmic
             << L", bDiscardDibs=" << src.bDiscardDibs
             << L", lFileType=" << src.lFileType
             << L", lFileFlags=" << src.lFileFlags
-            << L", lpszFile=" << src.lpszFile
-            << L", FileList=" << src.FileList;
+            << L", lpszFile=" << src.lpszFile;
         return strm;
     }
 
@@ -167,8 +165,7 @@ namespace dynarithmic
             << ", bDiscardDibs=" << src.bDiscardDibs
             << ", lFileType=" << src.lFileType
             << ", lFileFlags=" << src.lFileFlags
-            << ", lpszFile=" << stringconversion::Convert_UTF16_To_UTF8(src.lpszFile).first
-            << ", FileList=" << src.FileList;
+            << ", lpszFile=" << stringconversion::Convert_UTF16_To_UTF8(src.lpszFile).first;
         return strm;
     }
 
@@ -183,7 +180,7 @@ namespace dynarithmic
         int fileType;
         int fileFlags;
         std::wstring fileName;
-        DTWAIN_ARRAY fileList;
+        std::vector<std::wstring> fileList;
     };
 
     std::pair<DTWAIN_ARRAY, bool> AcquireHelper(CTL_TwainDLLHandle* pHandle, CTL_ITwainSource* pSource,

@@ -20,9 +20,14 @@
  */
 #ifndef CTLARRAYDUMPER_H
 #define CTLARRAYDUMPER_H
+#include <vector>
+#include <string>
+
 #include "dtwtype.h"
+
 namespace dynarithmic
 {
     void DumpArrayContents(DTWAIN_ARRAY Array, LONG lCap, bool anyLogFlags = false, bool bAsUnsigned  = false);
+    void DumpWideStringVector(const std::vector<std::wstring>& vItems);
 }
 #endif

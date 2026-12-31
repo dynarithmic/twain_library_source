@@ -104,7 +104,7 @@ extern "C"
         bool bInList = pSource->IsCapInSupportedList(static_cast<TW_UINT16>(lCapability));
         DTWAIN_Check_Error_Condition_NoThrow_Ex_WithParams(pHandle, [&] {return !bInList; }, DTWAIN_ERR_CAP_NO_SUPPORT, 
                                                             false, FUNC_MACRO, false, 
-                                                     { CTL_TwainAppMgr::GetCapNameFromCap(lCapability) });
+                                                     { CTL_TwainAppMgr::GetCapNameFromCapW(lCapability) });
         LOG_FUNC_EXIT_NONAME_PARAMS(bInList)
         CATCH_BLOCK_LOG_PARAMS(false)
     }

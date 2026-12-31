@@ -24,8 +24,10 @@
 
 namespace dynarithmic
 {
-    std::pair<bool, std::wstring> DynamicLibraryLoader::Load(const std::vector<std::wstring>& dllNames, const std::wstring& directory)
+    std::pair<bool, std::vector<std::wstring>> DynamicLibraryLoader::Load(const std::vector<std::wstring>& dllNames, const std::wstring& directory)
     {
+        std::vector<std::wstring> vAllPaths;
+        int lastDLLErrorCode = 0;
         Unload();
 
         m_lastError = ERROR_SUCCESS;
@@ -42,20 +44,19 @@ namespace dynarithmic
                 path = fs::path(directory) / fs::path(name);
 
             auto [dllLoadCode, dllErrCode, pPath] = LoadSharedLibrary(library, path.wstring());
+            vAllPaths.push_back(pPath);
+            lastDLLErrorCode = dllErrCode;
             if (dllErrCode != boost::system::errc::success)
             {
                 m_lastError = dllErrCode;
                 m_failedName = name;
                 Unload();
-                return { dllErrCode == boost::system::errc::success, pPath };
+                return { dllErrCode == boost::system::errc::success, vAllPaths};
             }
             m_libraries.emplace_back(name, std::move(library));
-            m_loaded = !m_libraries.empty();
-            m_loadDirectory = pPath;
-            return { dllErrCode == boost::system::errc::success, pPath };
         }
-
         m_loaded = !m_libraries.empty();
-        return {};
+        m_loadDirectory = vAllPaths;
+        return { lastDLLErrorCode == boost::system::errc::success, vAllPaths };
     }
 }

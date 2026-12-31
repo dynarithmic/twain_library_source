@@ -176,15 +176,15 @@ namespace dynarithmic
             static void NotifyFeederStatus();
             static bool IsJobControlSupported( const CTL_ITwainSource *pSource, TW_UINT16& nValue );
 
-            static void     SetError(int nError, std::string_view extraInfo, bool bMustReportGeneralError,
-                                     const std::vector<std::string>& replacementArgs = {});
+            static void     SetError(int nError, std::wstring_view extraInfo, bool bMustReportGeneralError,
+                                     const std::vector<std::wstring>& replacementArgs = {});
             static int      GetLastError();
             static int      GetLastTwainError();
             static int      GetLastConditionCodeError();
 
-            static LPSTR    GetLastErrorString(LPSTR lpszBuffer, int nSize);
-            static LPSTR    GetErrorString(int nError, LPSTR lpszBuffer, int nSize);
-            static void     SetAndLogError(int nError, std::string_view extraInfo, bool bMustReportGeneralError);
+            static LPWSTR   GetLastErrorString(LPWSTR lpszBuffer, int nSize);
+            static LPWSTR   GetErrorString(int nError, LPWSTR lpszBuffer, int nSize);
+            static void     SetAndLogError(int nError, std::wstring_view extraInfo, bool bMustReportGeneralError);
 
             static void     SetDLLInstance(HINSTANCE hDLLInstance);
             // Generic capability setting functions
@@ -220,6 +220,7 @@ namespace dynarithmic
                                            CTL_EnumTwainVersion TVersion,
                                            CTL_TwainCapArray & rArray);
             static std::string  GetCapNameFromCap( LONG Cap );
+            static std::wstring GetCapNameFromCapW(LONG Cap);
             static int          GetDataTypeFromCap( TW_UINT16  Cap, CTL_ITwainSource *pSource=nullptr);
             static UINT         GetContainerTypesFromCap( TW_UINT16  Cap, bool nType );
             static LONG DoCapContainerTest(CTL_TwainDLLHandle* pHandle, CTL_ITwainSource* pSource, TW_UINT16 nCap, LONG lGetType);
@@ -441,12 +442,12 @@ namespace dynarithmic
             const CTL_TwainTriplet* m_pCurrentTriplet;
             CTL_TwainDLLHandle* m_pDLLHandle;
             static int               s_nLastError;
-            static std::string        s_strLastError;
+            static std::wstring        s_strLastError;
             static HINSTANCE         s_ThisInstance;
     };
 
     #define DTWAIN_ERROR_CONDITION(Err, RetVal, mustReport) {               \
-            CTL_TwainAppMgr::SetError(Err, "", mustReport);               \
+            CTL_TwainAppMgr::SetError(Err, L"", mustReport);               \
             return(RetVal); }
 
     #define DTWAIN_ERROR_CONDITION_EX(Err, ExtraInfo, RetVal, mustReport) {               \

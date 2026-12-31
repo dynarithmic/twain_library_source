@@ -47,8 +47,8 @@ namespace dynarithmic
         std::wstring temp_directory_path(bool bWithSeparator = true);
         std::wstring get_parent_directory(const wchar_t* filename, bool bAddBackSlash = true);
         bool directory_writeable(const wchar_t* filename);
-        bool copy_file(const wchar_t* strIn, const wchar_t* strOut, 
-                       filesys::copy_options opts = filesys::copy_options::overwrite_existing);
+        std::pair<bool, std::error_code> copy_file(const wchar_t* strIn, const wchar_t* strOut, 
+            filesys::copy_options opts = filesys::copy_options::overwrite_existing);
     }
 
     namespace filenameutils
