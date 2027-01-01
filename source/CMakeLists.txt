@@ -497,6 +497,7 @@ set(MAIN_HEADERS
         ${PROJECT_SOURCE_DIR}/h/ctlstaticdata.h
         ${PROJECT_SOURCE_DIR}/h/ctlsupport.h
         ${PROJECT_SOURCE_DIR}/h/ctlthreadutils.h
+        ${PROJECT_SOURCE_DIR}/h/ctltempdir.h
         ${PROJECT_SOURCE_DIR}/h/ctltimer.h
         ${PROJECT_SOURCE_DIR}/h/ctltimeutils.h
         ${PROJECT_SOURCE_DIR}/h/ctlgetsetcapsinternal.h
