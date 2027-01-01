@@ -29,12 +29,13 @@
 #include "ctldtwainhandle.h"
 #include "ctlsourceselect.h"
 #include "ctltwainavailable.h"
-#include "ctltwaindsm.h"
 #include "ctltwainlogging.h"
 #include "ctltwainsession.h"
 #include "errorcheck.h"
 #include "ocrselect.h"
 #include "sourceacquireopts.h"
+#include "ctltwaindsm.h"
+#include "ctltempdir.h"
 
 namespace strview = std;
 
@@ -1222,7 +1223,7 @@ extern "C"
         LOG_FUNC_ENTRY_PARAMS((lpszBuffer, nLength))
         VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
         const auto widePath = GetActiveDSMPathImpl();
-        const auto ansiPath = stringconversion::Convert_Wide_To_Ansi(widePath);
+        const auto ansiPath = stringconversion::Convert_UTF16_To_UTF8(widePath).first;
         auto retVal = copy_to_buffer(ansiPath, lpszBuffer, nLength);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszBuffer))
         LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
@@ -1758,12 +1759,25 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryW(LPCWSTR szFilePath)
     {
-        return DTWAIN_SetTempFileDirectory(dtwain_aw_detail::native_input(szFilePath).c_str());
+        LOG_FUNC_ENTRY_PARAMS((szFilePath))
+        auto ret = SetTempFileDirectoryImpl(szFilePath);
+        LOG_FUNC_EXIT_PARAMS(ret)
+        CATCH_BLOCK(false)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryA(LPCSTR szFilePath)
     {
-        return DTWAIN_SetTempFileDirectory(dtwain_aw_detail::native_input(szFilePath).c_str());
+        LOG_FUNC_ENTRY_PARAMS((szFilePath))
+        LPCWSTR actualPtr = nullptr;
+        std::wstring wideName;
+        if (szFilePath)
+        {
+            wideName = stringconversion::Convert_AnsiPtr_To_Wide(szFilePath);
+            actualPtr = wideName.c_str();
+        }
+        auto ret = SetTempFileDirectoryImpl(actualPtr);
+        LOG_FUNC_EXIT_PARAMS(ret)
+        CATCH_BLOCK(false)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetDSMSearchOrderExW(LPCWSTR szFilePath, LPCWSTR szUserPath)
@@ -2222,14 +2236,27 @@ extern "C"
     }
 
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExW(LPCWSTR sFileName, DTWAIN_BOOL bClear)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExW(LPCWSTR sFileName, LONG CreationFlags)
     {
-        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sFileName).c_str(), bClear);
+        LOG_FUNC_ENTRY_PARAMS((sFileName, CreationFlags))
+        auto bRet = SetTempFileDirectoryImpl(sFileName, CreationFlags);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(false)
     }
 
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExA(LPCSTR sFileName, DTWAIN_BOOL bClear)
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryExA(LPCSTR sFileName, LONG CreationFlags)
     {
-        return DTWAIN_SetTempFileDirectoryEx(dtwain_aw_detail::native_input(sFileName).c_str(), bClear);
+        LOG_FUNC_ENTRY_PARAMS((sFileName, CreationFlags))
+        std::wstring sActualName;
+        LPCWSTR actualPtr = nullptr;
+        if ( sFileName )
+        {
+            sActualName = stringconversion::Convert_AnsiPtr_To_Wide(sFileName);
+            actualPtr = sActualName.c_str();
+        }
+        auto bRet = SetTempFileDirectoryImpl(actualPtr, CreationFlags);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(false)
     }
 
     LONG DLLENTRY_DEF DTWAIN_ConvertToAPIStringExA(LPCSTR lpOrigString, LPSTR lpOutString, LONG nSize)

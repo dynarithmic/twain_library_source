@@ -28,7 +28,7 @@
 #include "ctldtwainhandle.h"
 #include "ctltwaindllpath.h"
 #include "dtwstrfn.h"
-
+#include "ctltempdir.h"
 using namespace dynarithmic;
 namespace stringutils = basicstringutils;
 
@@ -261,11 +261,8 @@ namespace dynarithmic
         // No suitable directory was found.
         return { false, vAttemptedDirectories };
     }
-}
 
-extern "C"
-{
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryEx(LPCTSTR szFilePath, LONG CreationFlags)
+    bool SetTempFileDirectoryImpl(LPCTSTR szFilePath, LONG CreationFlags)
     {
         LOG_FUNC_ENTRY_PARAMS((szFilePath, CreationFlags))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
@@ -295,8 +292,8 @@ extern "C"
             #ifdef _UNICODE
             std::wstring sFilePathW = szFilePath;
             #else
-                const auto [sFilePathW, converted] =
-                    stringconversion::Convert_UTF8_To_UTF16(szFilePath);
+            const auto [sFilePathW, converted] =
+                stringconversion::Convert_UTF8_To_UTF16(szFilePath);
             #endif
 
             bool bLogMessages = (CTL_StaticData::GetLogFilterFlags()) ? true : false;
@@ -319,11 +316,30 @@ extern "C"
         LOG_FUNC_EXIT_NONAME_PARAMS(false)
         CATCH_BLOCK(false)
     }
+}
+
+extern "C"
+{
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectoryEx(LPCTSTR szFilePath, LONG CreationFlags)
+    {
+        LOG_FUNC_ENTRY_PARAMS((szFilePath, CreationFlags))
+        #ifdef _UNICODE
+            auto bRet = DTWAIN_SetTempFileDirectoryExW(szFilePath, CreationFlags);
+        #else
+            auto bRet = DTWAIN_SetTempFileDirectoryExA(szFilePath, CreationFlags);
+        #endif
+        LOG_FUNC_EXIT_NONAME_PARAMS(bRet)
+        CATCH_BLOCK(false)
+    }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTempFileDirectory(LPCTSTR szFilePath)
     {
         LOG_FUNC_ENTRY_PARAMS((szFilePath))
-        const DTWAIN_BOOL bRetval = DTWAIN_SetTempFileDirectoryEx(szFilePath, 0);
+        #ifdef _UNICODE
+        const DTWAIN_BOOL bRetval = DTWAIN_SetTempFileDirectoryW(szFilePath);
+        #else
+        const DTWAIN_BOOL bRetval = DTWAIN_SetTempFileDirectoryA(szFilePath);
+        #endif
         LOG_FUNC_EXIT_NONAME_PARAMS(bRetval)
         CATCH_BLOCK(false)
     }

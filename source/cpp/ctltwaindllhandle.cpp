@@ -170,7 +170,7 @@ FileSaveNode::FileSaveNode(int fType, const std::wstring& filter1, const std::ws
 
 CTL_StaticDataStruct::CTL_StaticDataStruct() : 
     s_aINIKeys{ 
-                {{INI_SOURCEXFERWAITINFO_KEY, L"SourceXferWaitInfo",   },
+                {{INI_SOURCEXFERWAITINFO_KEY,    L"SourceXferWaitInfo",   },
                 {INI_TWAINLOOPPEEK_KEY,          L"TwainLoopPeek",        },
                 {INI_PAPERDETECTIONSTATUS_KEY,   L"PaperDetectionStatus", },
                 {INI_FLATBEDONLY_KEY,            L"FlatbedOnly",          },
