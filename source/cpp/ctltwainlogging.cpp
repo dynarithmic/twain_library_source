@@ -442,7 +442,6 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((LogFlags, lpszLogFile))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-
         #ifdef _UNICODE
         bool bRetVal = SetTwainLogImpl(LogFlags, lpszLogFile);
         #else

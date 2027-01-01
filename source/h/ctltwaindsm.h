@@ -27,5 +27,6 @@ namespace dynarithmic
     bool SetDSMSearchOrderExImpl(LPCWSTR SearchOrder, LPCWSTR UserDirectory);
     long GetDSMSearchOrderExImpl(LPWSTR SearchOrderStr, LPWSTR UserDirectory);
     std::wstring GetActiveDSMPathImpl();
+    std::wstring GetDSMFullNameImpl(LONG DSMType, LPLONG pWhichSearch);
 }
 #endif

@@ -200,6 +200,23 @@ namespace dynarithmic
         }
         return { true, DTWAIN_NO_ERROR };
     }
+
+    bool SetResourcePathImpl(LPCWSTR ResourcePath)
+    {
+        LOG_FUNC_ENTRY_PARAMS((ResourcePath))
+        auto& resourceStr = CTL_StaticData::GetResourcePath();
+        if (ResourcePath)
+            resourceStr = ResourcePath;
+        else
+            resourceStr = {};
+        if (!DTWAIN_IsInitialized())
+            CTL_StaticData::GetPersistentResourcePath() = resourceStr;
+        else
+            CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_RESOURCES) = resourceStr;
+        LOG_FUNC_EXIT_NONAME_PARAMS(TRUE)
+        CATCH_BLOCK(false)
+    }
+
 }
 
 extern "C"
@@ -319,7 +336,11 @@ extern "C"
     LONG DLLENTRY_DEF  DTWAIN_GetResourceString(LONG ResourceID, LPTSTR lpszBuffer, LONG nMaxLen)
     {
         LOG_FUNC_ENTRY_PARAMS((ResourceID, lpszBuffer, nMaxLen))
-        auto nTotalBytes = GetResourceStringInternal(ResourceID, lpszBuffer, nMaxLen);
+        #ifdef _UNICODE
+        auto nTotalBytes = DTWAIN_GetResourceStringW(ResourceID, lpszBuffer, nMaxLen);
+        #else
+        auto nTotalBytes = DTWAIN_GetResourceStringA(ResourceID, lpszBuffer, nMaxLen();
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszBuffer))
         LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
         CATCH_BLOCK(0)
@@ -328,7 +349,12 @@ extern "C"
     LONG DLLENTRY_DEF  DTWAIN_GetErrorString(LONG lError, LPTSTR lpszBuffer, LONG nMaxLen)
     {
         LOG_FUNC_ENTRY_PARAMS((lError, lpszBuffer, nMaxLen))
-        auto nTotalBytes = GetResourceStringInternal(lError, lpszBuffer, nMaxLen);
+        #ifdef _UNICODE
+        auto nTotalBytes = DTWAIN_GetErrorStringW(lError, lpszBuffer, nMaxLen);
+        #else
+        auto nTotalBytes = DTWAIN_GetErrorStringA(lError, lpszBuffer, nMaxLen);
+        #endif
+//        auto nTotalBytes = GetResourceStringInternal(lError, lpszBuffer, nMaxLen);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszBuffer))
         LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
         CATCH_BLOCK(0)
@@ -337,19 +363,11 @@ extern "C"
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetResourcePath(LPCTSTR ResourcePath)
     {
         LOG_FUNC_ENTRY_PARAMS((ResourcePath))
-        auto& resourcePath = CTL_StaticData::GetResourcePath();
-        if (ResourcePath)
         #ifdef _UNICODE
-            resourcePath = ResourcePath;
+        auto bRet = DTWAIN_SetResourcePathW(ResourcePath);
         #else
-            resourcePath = stringconversion::Convert_AnsiPtr_To_Wide(ResourcePath);
+        auto bRet = DTWAIN_SetResourcePathA(ResourcePath);
         #endif
-        else
-            resourcePath = {};
-        if ( !DTWAIN_IsInitialized() ) 
-            CTL_StaticData::GetPersistentResourcePath() = resourcePath;
-        else
-            CTL_StaticData::GetComponentPath(DTWAIN_COMPONENT_RESOURCES) = resourcePath;
         LOG_FUNC_EXIT_NONAME_PARAMS(TRUE)
         CATCH_BLOCK(false)
     }

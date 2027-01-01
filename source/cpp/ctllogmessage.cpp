@@ -25,18 +25,38 @@
 #include "ctlloadresources.h"
 #include "dtwain_resource_constants2.h"
 #include "winconst.h"
+#include "ctllogmessage.h"
+
+#include "dtwstrfn.h"
 using namespace dynarithmic;
+
+namespace dynarithmic
+{
+    bool LogMessageImpl(LPCWSTR message)
+    {
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE | DTWAIN_TEST_NOTHROW);
+        if (pHandle)
+        {
+            std::wstring actualMessage;
+            if (message)
+                actualMessage = message;
+            auto sMsg = GetResourceStringFromMapW(IDS_DTWAIN_USERMSG_INDICATOR) + L' ' + actualMessage;
+
+            LogWriterUtils::WriteLogInfoW(sMsg);
+            return true;
+        }
+        return false;
+    }
+}
 
 extern "C" DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LogMessage(LPCTSTR message)
 {
     auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE | DTWAIN_TEST_NOTHROW);
-    if ( pHandle )
-    {
-        const CTL_StringType sMsg = stringconversion::Convert_Ansi_To_Native(GetResourceStringFromMap(IDS_DTWAIN_USERMSG_INDICATOR)) 
-                                    + _T(' ') + message;
-        LogWriterUtils::WriteLogInfo(sMsg);
-        return TRUE;
-    }
-    return FALSE;
+    #ifdef _UNICODE
+    auto bRet = DTWAIN_LogMessageW(message);
+    #else
+    auto bRet = DTWAIN_LogMessageA(message);
+    #endif
+    return bRet;
 }
 

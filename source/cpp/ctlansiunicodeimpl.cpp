@@ -27,6 +27,8 @@
 #include "arrayfactory.h"
 #include "cppfunc.h"
 #include "ctldtwainhandle.h"
+#include "ctllogmessage.h"
+#include "ctlsavefilename.h"
 #include "ctlsourceselect.h"
 #include "ctltwainavailable.h"
 #include "ctltwainlogging.h"
@@ -36,6 +38,10 @@
 #include "sourceacquireopts.h"
 #include "ctltwaindsm.h"
 #include "ctltempdir.h"
+#include "ctlsavefilename.h"
+#include "ctllogmessage.h"
+#include "ctlresourcestring.h"
+#include "ctltwaindllpath.h"
 
 namespace strview = std;
 
@@ -579,14 +585,23 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetDSMFullNameW(LONG DSMType, LPWSTR szDLLName, LONG nMaxLen, LPLONG pWhichSearch)
     {
-        return output_with_length(szDLLName, nMaxLen,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetDSMFullName(DSMType, nativeOut, nativeCap, pWhichSearch); });
+        LOG_FUNC_ENTRY_PARAMS((DSMType, szDLLName, nMaxLen, pWhichSearch))
+        auto wideName = GetDSMFullNameImpl(DSMType, pWhichSearch);
+        auto nTotalBytes = copy_to_buffer(wideName, szDLLName, nMaxLen);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szDLLName, pWhichSearch))
+        LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
+        CATCH_BLOCK(DTWAIN_FAILURE1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetDSMFullNameA(LONG DSMType, LPSTR szDLLName, LONG nMaxLen, LPLONG pWhichSearch)
     {
-        return output_with_length(szDLLName, nMaxLen,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetDSMFullName(DSMType, nativeOut, nativeCap, pWhichSearch); });
+        LOG_FUNC_ENTRY_PARAMS((DSMType, szDLLName, nMaxLen, pWhichSearch))
+        auto wideName = GetDSMFullNameImpl(DSMType, pWhichSearch);
+        auto ansiName = stringconversion::Convert_UTF16_To_UTF8(wideName).first;
+        auto nTotalBytes = copy_to_buffer(ansiName, szDLLName, nMaxLen);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szDLLName, pWhichSearch))
+        LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
+        CATCH_BLOCK(DTWAIN_FAILURE1)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_GetDeviceTimeDateA(DTWAIN_SOURCE Source, LPSTR szTimeDate)
@@ -613,34 +628,40 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetErrorStringA(LONG lError, LPSTR lpszBuffer, LONG nLength)
     {
-        return output_with_length(lpszBuffer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetErrorString(lError, nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((lError, lpszBuffer, nLength))
+        auto wideString = GetResourceStringFromMapW(lError);
+        auto ansiString = stringconversion::Convert_UTF16_To_UTF8(wideString).first;
+        auto nTotalBytes = copy_to_buffer(ansiString, lpszBuffer, nLength);
+        LOG_FUNC_EXIT_PARAMS(nTotalBytes)
+        CATCH_BLOCK(-1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetErrorStringW(LONG lError, LPWSTR lpszBuffer, LONG nLength)
     {
-        return output_with_length(lpszBuffer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap)
-            {
-                return DTWAIN_GetErrorString(lError, nativeOut, nativeCap);
-            },CP_UTF8);
+        LOG_FUNC_ENTRY_PARAMS((lError, lpszBuffer, nLength))
+        auto wideString = GetResourceStringFromMapW(lError);
+        auto nTotalBytes = copy_to_buffer(wideString, lpszBuffer, nLength);
+        LOG_FUNC_EXIT_PARAMS(nTotalBytes)
+        CATCH_BLOCK(-1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetResourceStringA(LONG ResourceID, LPSTR lpszBuffer, LONG nLength)
     {
-        return output_with_length(lpszBuffer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetResourceString(ResourceID, nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((ResourceID, lpszBuffer, nLength))
+        auto wideString = GetResourceStringFromMapW(ResourceID);
+        auto ansiString = stringconversion::Convert_UTF16_To_UTF8(wideString).first;
+        auto nTotalBytes = copy_to_buffer(ansiString, lpszBuffer, nLength);
+        LOG_FUNC_EXIT_PARAMS(nTotalBytes)
+        CATCH_BLOCK(-1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetResourceStringW(LONG ResourceID, LPWSTR lpszBuffer, LONG nLength)
     {
-        return output_with_length(
-            lpszBuffer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap)
-            {
-                return DTWAIN_GetResourceString(ResourceID, nativeOut, nativeCap);
-            },
-            CP_UTF8);
+        LOG_FUNC_ENTRY_PARAMS((ResourceID, lpszBuffer, nLength))
+        auto wideString = GetResourceStringFromMapW(ResourceID);
+        auto nTotalBytes = copy_to_buffer(wideString, lpszBuffer, nLength);
+        LOG_FUNC_EXIT_PARAMS(nTotalBytes)
+        CATCH_BLOCK(-1)
     }   
 
     LONG DLLENTRY_DEF DTWAIN_GetConditionCodeStringA(LONG lError, LPSTR lpszBuffer, LONG nLength)
@@ -951,14 +972,25 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetSaveFileNameW(DTWAIN_SOURCE Source, LPWSTR fName, LONG nMaxLen)
     {
-        return output_with_length(fName, nMaxLen,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetSaveFileName(Source, nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((Source, fName, nMaxLen))
+        auto [pHandle, pSource] = VerifyHandles(Source);
+        const auto widePath = GetSaveFileNameImpl(Source);
+        auto retVal = copy_to_buffer(widePath, fName, nMaxLen);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((fName))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        CATCH_BLOCK(-1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetSaveFileNameA(DTWAIN_SOURCE Source, LPSTR fName, LONG nMaxLen)
     {
-        return output_with_length(fName, nMaxLen,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetSaveFileName(Source, nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((Source, fName, nMaxLen))
+        auto [pHandle, pSource] = VerifyHandles(Source);
+        const auto widePath = GetSaveFileNameImpl(Source);
+        const auto ansiPath = stringconversion::Convert_UTF16_To_UTF8(widePath).first;
+        auto retVal = copy_to_buffer(ansiPath, fName, nMaxLen);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((fName))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        CATCH_BLOCK(-1)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_GetShadowStringW(DTWAIN_SOURCE Source, LPWSTR Shadow)
@@ -1033,14 +1065,25 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetTempFileDirectoryW(LPWSTR szFilePath, LONG nLength)
     {
-        return output_with_length(szFilePath, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetTempFileDirectory(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((szFilePath, nLength))
+        VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        const auto path = GetTempFileDirectoryImpl();
+        auto retVal = copy_to_buffer(path, szFilePath, nLength);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szFilePath))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        CATCH_BLOCK(-1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetTempFileDirectoryA(LPSTR szFilePath, LONG nLength)
     {
-        return output_with_length(szFilePath, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetTempFileDirectory(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((szFilePath, nLength))
+        VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        const auto widePath = GetTempFileDirectoryImpl();
+        const auto ansiPath = stringconversion::Convert_UTF16_To_UTF8(widePath).first;
+        auto retVal = copy_to_buffer(ansiPath, szFilePath, nLength);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szFilePath))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        CATCH_BLOCK(-1)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_GetThresholdStringA(DTWAIN_SOURCE Source, LPSTR Threshold)
@@ -1155,14 +1198,21 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetLibraryPathA(LPSTR lpszVer, LONG nLength)
     {
-        return output_with_length(lpszVer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetLibraryPath(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((lpszVer, nLength))
+        auto wideString = GetDTWAINDLLPath();
+        auto ansiString = stringconversion::Convert_UTF16_To_UTF8(wideString).first;
+        auto len = copy_to_buffer(ansiString, lpszVer, nLength);
+        LOG_FUNC_EXIT_PARAMS(len)
+        CATCH_BLOCK(-1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetLibraryPathW(LPWSTR lpszVer, LONG nLength)
     {
-        return output_with_length(lpszVer, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetLibraryPath(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((lpszVer, nLength))
+        auto wideString = GetDTWAINDLLPath();
+        auto len = copy_to_buffer(wideString, lpszVer, nLength);
+        LOG_FUNC_EXIT_PARAMS(len)
+        CATCH_BLOCK(-1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetVersionStringA(LPSTR lpszVer, LONG nLength)
@@ -1328,12 +1378,19 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LogMessageW(LPCWSTR message)
     {
-        return DTWAIN_LogMessage(dtwain_aw_detail::native_input(message).c_str());
+        return LogMessageImpl(message);
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LogMessageA(LPCSTR message)
     {
-        return DTWAIN_LogMessage(dtwain_aw_detail::native_input(message).c_str());
+        LPCWSTR actualPtr;
+        std::wstring wideMessage;
+        if ( message )
+        {
+            wideMessage = stringconversion::Convert_AnsiPtr_To_Wide(message);
+            actualPtr = wideMessage.c_str();
+        }
+        return LogMessageImpl(actualPtr);
     }
 
     DTWAIN_OCRENGINE DLLENTRY_DEF DTWAIN_SelectOCREngineByNameW(LPCWSTR lpszName)
@@ -1739,12 +1796,25 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetSaveFileNameW(DTWAIN_SOURCE Source, LPCWSTR fName)
     {
-        return DTWAIN_SetSaveFileName(Source, dtwain_aw_detail::native_input(fName).c_str());
+        LOG_FUNC_ENTRY_PARAMS((Source, fName))
+        auto bRet = SetSaveFileNameImpl(Source, fName);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(false)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetSaveFileNameA(DTWAIN_SOURCE Source, LPCSTR fName)
     {
-        return DTWAIN_SetSaveFileName(Source, dtwain_aw_detail::native_input(fName).c_str());
+        LOG_FUNC_ENTRY_PARAMS((Source, fName))
+        std::wstring wideName;
+        LPCWSTR actualPtr = nullptr;
+        if (fName)
+        {
+            wideName = stringconversion::Convert_AnsiPtr_To_Wide(fName);
+            actualPtr = wideName.c_str();
+        }
+        auto bRet = SetSaveFileNameImpl(Source, actualPtr);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(false)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetShadowStringA(DTWAIN_SOURCE Source, LPCSTR Shadow)
@@ -1798,12 +1868,25 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetResourcePathW(LPCWSTR szFilePath)
     {
-        return DTWAIN_SetResourcePath(dtwain_aw_detail::native_input(szFilePath).c_str());
+        LOG_FUNC_ENTRY_PARAMS((szFilePath))
+        auto bRet = SetResourcePathImpl(szFilePath);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(false)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetResourcePathA(LPCSTR szFilePath)
     {
-        return DTWAIN_SetResourcePath(dtwain_aw_detail::native_input(szFilePath).c_str());
+        LOG_FUNC_ENTRY_PARAMS((szFilePath))
+        std::wstring wideName;
+        LPCWSTR actualPtr = nullptr;
+        if (szFilePath)
+        {
+            wideName = stringconversion::Convert_AnsiPtr_To_Wide(szFilePath);
+            actualPtr = wideName.c_str();
+        }
+        auto bRet = SetResourcePathImpl(actualPtr);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(false)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetThresholdStringA(DTWAIN_SOURCE Source, LPCSTR Threshold, DTWAIN_BOOL bSetBitDepthReduction)

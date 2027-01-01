@@ -219,15 +219,13 @@ extern "C"
     LONG DLLENTRY_DEF DTWAIN_GetLibraryPath(LPTSTR lpszVer, LONG nLength)
     {
         LOG_FUNC_ENTRY_PARAMS((lpszVer, nLength))
-    #ifdef _UNICODE
-        const LONG RetVal = CopyInfoToCString(GetDTWAINDLLPath(), lpszVer, nLength);
-    #else
-        const auto [utf8Path, converted] =
-            stringconversion::Convert_UTF16_To_UTF8(GetDTWAINDLLPath());
-        const LONG RetVal = CopyInfoToCString(utf8Path, lpszVer, nLength);
-    #endif
+        #ifdef _UNICODE
+            auto bRet = DTWAIN_GetLibraryPathW(lpszVer, nLength);
+        #else
+            auto bRet = DTWAIN_GetLibraryPathA(lpszVer, nLength);
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszVer))
-        LOG_FUNC_EXIT_NONAME_PARAMS(RetVal)
+        LOG_FUNC_EXIT_NONAME_PARAMS(bRet)
         CATCH_BLOCK(-1)
     }
 

@@ -108,7 +108,47 @@ namespace dynarithmic
     {
         return CTL_TwainAppMgr::GetDSMPath();
     }
+
+    std::wstring GetDSMFullNameImpl(LONG DSMType, LPLONG pWhichSearch)
+    {
+        std::wstring sName;
+        if (DSMType == DTWAIN_TWAINDSM_LEGACY)
+            sName = WIDEN(TWAINDLLVERSION_1);
+        else
+            sName = WIDEN(TWAINDLLVERSION_2);
+
+        std::wstring sPath;
+        std::wstring* strToSet = &sPath;
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE | DTWAIN_TEST_NOTHROW);
+        if (pHandle)
+        {
+            if (DSMType == DTWAIN_TWAINDSM_LEGACY &&
+                pHandle->m_bSessionAllocated &&
+                pHandle->m_SessionStruct.nSessionType == DSMType)
+            {
+                strToSet = &pHandle->m_strTWAINPath;
+            }
+            else
+                if (IsTwainDSM2(DSMType) &&
+                    IsTwainDSM2(pHandle->m_SessionStruct.nSessionType) &&
+                    pHandle->m_bSessionAllocated)
+                {
+                    strToSet = &pHandle->m_strTWAINPath2;
+                }
+
+            if (pWhichSearch)
+                *pWhichSearch = pHandle->m_nTwainPathLocation;
+        }
+        if (strToSet->empty())
+            *strToSet = CTL_TwainAppMgr::GetTwainDirFullName(sName.c_str(), pWhichSearch);
+
+        const size_t nBytes = strToSet->length();
+        if (nBytes == 0)
+            LOG_FUNC_EXIT_NONAME_PARAMS(0)
+        return *strToSet;
+    }
 }
+
 extern "C"
 {
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDSM(LONG DSMType)
@@ -192,53 +232,10 @@ extern "C"
     LONG DLLENTRY_DEF DTWAIN_GetDSMFullName(LONG DSMType, LPTSTR szDLLName, LONG nMaxLen, LPLONG pWhichSearch)
     {
         LOG_FUNC_ENTRY_PARAMS((DSMType, szDLLName, nMaxLen, pWhichSearch))
-        std::wstring sName;
-        if ( DSMType == DTWAIN_TWAINDSM_LEGACY )
-            sName = WIDEN(TWAINDLLVERSION_1);
-        else
-            sName = WIDEN(TWAINDLLVERSION_2);
-
-        std::wstring sPath;
-        std::wstring* strToSet = &sPath;
-        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE | DTWAIN_TEST_NOTHROW);
-        if (pHandle)
-        {
-            if (DSMType == DTWAIN_TWAINDSM_LEGACY &&
-                pHandle->m_bSessionAllocated &&
-                pHandle->m_SessionStruct.nSessionType == DSMType)
-            {
-                strToSet = &pHandle->m_strTWAINPath;
-            }
-            else
-            if (IsTwainDSM2(DSMType) && 
-                IsTwainDSM2(pHandle->m_SessionStruct.nSessionType) &&
-                pHandle->m_bSessionAllocated)
-            {
-                strToSet = &pHandle->m_strTWAINPath2;
-            }
-        
-            if ( pWhichSearch )
-                *pWhichSearch = pHandle->m_nTwainPathLocation;
-        }
-        if ( strToSet->empty() )
-            *strToSet = CTL_TwainAppMgr::GetTwainDirFullName(sName.c_str(), pWhichSearch);
-
-        const size_t nBytes = strToSet->length();
-        if ( nBytes == 0)
-            LOG_FUNC_EXIT_NONAME_PARAMS(0)
-        LONG nTotalBytes;
-        if ( !szDLLName )
-        {
-            nTotalBytes = static_cast<LONG>(strToSet->length() + 1);
-            LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
-        }
-
-        std::wstring sDLLName = *strToSet;
         #ifdef _UNICODE
-        nTotalBytes = CopyInfoToCString(sDLLName, szDLLName, nMaxLen);
+        auto nTotalBytes= DTWAIN_GetDSMFullNameW(DSMType, szDLLName, nMaxLen, pWhichSearch);
         #else
-        auto sTemp = stringconversion::Convert_Wide_To_Ansi(sDLLName);
-        nTotalBytes = CopyInfoToCString(sTemp, szDLLName, nMaxLen);
+        auto nTotalBytes = DTWAIN_GetDSMFullNameA(DSMType, szDLLName, nMaxLen, pWhichSearch);
         #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szDLLName, pWhichSearch))
         LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)

@@ -23,6 +23,8 @@
 #include "ctlstringutilsx.h"
 #include "ctldtwainhandle.h"
 #include "errorcheck.h"
+#include "ctlsavefilename.h"
+#include "dtwstrfn.h"
 
 #ifdef _MSC_VER
 #pragma warning (disable:4702)
@@ -31,38 +33,54 @@
 using namespace dynarithmic;
 
 //////////////////// Source information functions /////////////////////////
-extern "C"
+///
+///
+namespace dynarithmic
 {
-    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetSaveFileName(DTWAIN_SOURCE Source, LPCTSTR fileName)
+    bool SetSaveFileNameImpl(DTWAIN_SOURCE Source, LPCWSTR fileName)
     {
         LOG_FUNC_ENTRY_PARAMS((Source, fileName))
         auto [pHandle, pSource] = VerifyHandles(Source);
         DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return !fileName; },
             DTWAIN_ERR_INVALID_PARAM, false, FUNC_MACRO);
-        #ifdef _UNICODE
-            std::wstring sFileName = fileName;
-        #else
-            const auto [sFileName, converted] =
-                stringconversion::Convert_UTF8_To_UTF16(fileName);
-        #endif
+        std::wstring sFileName = fileName;
         pSource->GetAcquireFileStatusRef().SetActualFileName(sFileName);
         LOG_FUNC_EXIT_NONAME_PARAMS(true)
-        CATCH_BLOCK_LOG_PARAMS(-1)
+        CATCH_BLOCK_LOG_PARAMS(false)
+    }
+
+    std::wstring GetSaveFileNameImpl(DTWAIN_SOURCE Source)
+    {
+        auto* pSource = reinterpret_cast<CTL_ITwainSource*>(Source);
+        return pSource->GetAcquireFileStatusRef().GetActualFileName();
+    }
+}
+
+extern "C"
+{
+    DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetSaveFileName(DTWAIN_SOURCE Source, LPCTSTR fileName)
+    {
+        LOG_FUNC_ENTRY_PARAMS((Source, fileName))
+        #ifdef _UNICODE
+        auto bRet = DTWAIN_SetSaveFileNameW(Source, fileName);
+        #else
+        auto bRet = DTWAIN_SetSaveFileNameA(Source, fileName);
+        #endif
+        LOG_FUNC_EXIT_NONAME_PARAMS(true)
+        CATCH_BLOCK_LOG_PARAMS(false)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetSaveFileName(DTWAIN_SOURCE Source, LPTSTR fileName, LONG nMaxLen)
     {
         LOG_FUNC_ENTRY_PARAMS((Source, fileName, nMaxLen))
         auto [pHandle, pSource] = VerifyHandles(Source);
-        auto sFileName = pSource->GetAcquireFileStatusRef().GetActualFileName();
         #ifdef _UNICODE
-            const LONG nTotalBytes = CopyInfoToCString(sFileName, fileName, nMaxLen);
+        auto ret = DTWAIN_GetSaveFileNameW(Source, fileName, nMaxLen);
         #else
-            const auto [sFileNameA, converted] = stringconversion::Convert_UTF16_To_UTF8(sFileName);
-            const LONG nTotalBytes = CopyInfoToCString(sFileNameA, fileName, nMaxLen);
+        auto ret = DTWAIN_GetSaveFileNameA(Source, fileName, nMaxLen);
         #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((fileName))
-        LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
+        LOG_FUNC_EXIT_NONAME_PARAMS(ret)
         CATCH_BLOCK_LOG_PARAMS(-1)
     }
 

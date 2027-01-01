@@ -262,7 +262,13 @@ namespace dynarithmic
         return { false, vAttemptedDirectories };
     }
 
-    bool SetTempFileDirectoryImpl(LPCTSTR szFilePath, LONG CreationFlags)
+    std::wstring GetTempFileDirectoryImpl()
+    {
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        return GetDTWAINTempFilePath(pHandle);
+    }
+
+    bool SetTempFileDirectoryImpl(LPCWSTR szFilePath, LONG CreationFlags)
     {
         LOG_FUNC_ENTRY_PARAMS((szFilePath, CreationFlags))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
@@ -274,11 +280,7 @@ namespace dynarithmic
             {
                 if (is_directory(p))
                 {
-                    #ifdef _UNICODE
                     auto retVal = p.generic_wstring();
-                    #else
-                    auto retVal = stringconversion::Convert_UTF8_To_UTF16(p.generic_string()).first;
-                    #endif
                     pHandle->m_sTempFilePath = retVal;
                     LOG_FUNC_EXIT_NONAME_PARAMS(true)
                 }
@@ -289,13 +291,7 @@ namespace dynarithmic
         else
         if (CreationFlags & DTWAIN_TEMPDIR_CREATEDIRECTORY)
         {
-            #ifdef _UNICODE
             std::wstring sFilePathW = szFilePath;
-            #else
-            const auto [sFilePathW, converted] =
-                stringconversion::Convert_UTF8_To_UTF16(szFilePath);
-            #endif
-
             bool bLogMessages = (CTL_StaticData::GetLogFilterFlags()) ? true : false;
             auto sTemp = WindowsAPIImplW::RemoveBackslashFromDirectory(sFilePathW);
             auto dirCreated = fileutils::create_directory(sTemp.c_str());
@@ -349,10 +345,9 @@ extern "C"
         LOG_FUNC_ENTRY_PARAMS((szFilePath, nMaxLen))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
         #ifdef _UNICODE
-        const LONG nRealLen = CopyInfoToCString(GetDTWAINTempFilePath(pHandle), szFilePath, nMaxLen);
+        const LONG nRealLen = DTWAIN_GetTempFileDirectoryW(szFilePath, nMaxLen);
         #else
-        auto str8 = stringconversion::Convert_UTF16_To_UTF8(GetDTWAINTempFilePath(pHandle)).first;
-        const LONG nRealLen = CopyInfoToCString(str8, szFilePath, nMaxLen);
+        const LONG nRealLen = DTWAIN_GetTempFileDirectoryA(szFilePath, nMaxLen);
         #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szFilePath))
         LOG_FUNC_EXIT_NONAME_PARAMS(nRealLen)

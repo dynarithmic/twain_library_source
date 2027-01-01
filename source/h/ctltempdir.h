@@ -26,5 +26,6 @@
 namespace dynarithmic
 {
     bool SetTempFileDirectoryImpl(LPCWSTR szTempDir, LONG creationFlag = 0);
+    std::wstring GetTempFileDirectoryImpl();
 }
 #endif
