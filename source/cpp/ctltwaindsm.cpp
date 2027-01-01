@@ -96,12 +96,9 @@ namespace dynarithmic
         return false;
     }
 
-    long GetDSMSearchOrderExImpl(LPWSTR SearchOrderStr, LPWSTR UserDirectory)
+    std::pair<std::wstring, std::wstring> GetDSMSearchOrderExImpl()
     {
-        CopyInfoToCString(CTL_StaticData::GetStartupDSMSearchOrder(), SearchOrderStr, 6);
-        LONG nSize = static_cast<LONG>(CTL_StaticData::GetStartupDSMSearchOrderDir().size() + 1);
-        LONG retSize = CopyInfoToCString(CTL_StaticData::GetStartupDSMSearchOrderDir(), UserDirectory, nSize);
-        return retSize;
+        return { CTL_StaticData::GetStartupDSMSearchOrder(), CTL_StaticData::GetStartupDSMSearchOrderDir() };
     }
 
     std::wstring GetActiveDSMPathImpl()
@@ -218,11 +215,10 @@ extern "C"
     LONG DLLENTRY_DEF DTWAIN_GetDSMSearchOrderEx(LPTSTR SearchOrder, LPTSTR UserDirectory)
     {
         LOG_FUNC_ENTRY_PARAMS((SearchOrder, UserDirectory))
-
 #ifdef _UNICODE
-            long retSize = GetDSMSearchOrderExImpl(SearchOrder, UserDirectory);
+        long retSize = DTWAIN_GetDSMSearchOrderExW(SearchOrder, UserDirectory);
 #else
-            long retSize = DTWAIN_GetDSMSearchOrderExA(SearchOrder, UserDirectory);
+        long retSize = DTWAIN_GetDSMSearchOrderExA(SearchOrder, UserDirectory);
 #endif            
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((SearchOrder, UserDirectory))
         LOG_FUNC_EXIT_NONAME_PARAMS(retSize)

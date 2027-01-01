@@ -260,6 +260,7 @@
 2514 Directory is not writable.
 2515 Complete temporary filename exceeds the TWAIN filename length limit.
 2516 Path cannot be represented in ANSI without data loss.
+2517 Unknown error
 
 3000 Select Source
 3001 &Select

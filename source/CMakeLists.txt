@@ -479,11 +479,13 @@ set(MAIN_HEADERS
         ${PROJECT_SOURCE_DIR}/h/ctlloadresources.h
         ${PROJECT_SOURCE_DIR}/h/ctllogcalls.h
         ${PROJECT_SOURCE_DIR}/h/ctllogfunctioncall.h
+        ${PROJECT_SOURCE_DIR}/h/ctllogmessage.h
         ${PROJECT_SOURCE_DIR}/h/ctllogsourcecaps.h
         ${PROJECT_SOURCE_DIR}/h/ctlobtyp.h
         ${PROJECT_SOURCE_DIR}/h/ctlmapdefs.h
         ${PROJECT_SOURCE_DIR}/h/ctlrandnumutils.h
         ${PROJECT_SOURCE_DIR}/h/ctlresourcestring.h
+        ${PROJECT_SOURCE_DIR}/h/ctlsavefilename.h
         ${PROJECT_SOURCE_DIR}/h/ctlsetgetcaps.h
         ${PROJECT_SOURCE_DIR}/h/ctlshowuionly.h
         ${PROJECT_SOURCE_DIR}/h/ctlsourceacquire.h

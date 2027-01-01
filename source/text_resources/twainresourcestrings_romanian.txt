@@ -261,6 +261,7 @@
 2514 Directorul nu permite scrierea.
 2515 Numele complet al fișierului temporar depășește limita de lungime a numelor de fișiere TWAIN.
 2516 Calea nu poate fi reprezentată în ANSI fără pierdere de date.
+2517 Eroare necunoscută
 3000 Selectați sursa
 3001 &Selectați
 3002 &Anulați

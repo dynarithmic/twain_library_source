@@ -231,7 +231,67 @@ namespace dynarithmic
         hDialogFont = hFont;
         hOwnedDialogFont = bOwned ? hFont : nullptr;
     }
- 
+
+    bool SetTwainDialogFontExImpl(LPCWSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic)
+    {
+        LOG_FUNC_ENTRY_PARAMS((lpszFontName, nPointSize, nWeight, bItalic))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        bool bArgsInvalid = (!lpszFontName || !*lpszFontName) ||
+                (nPointSize <= 0) ||
+                (nWeight < FW_DONTCARE || nWeight > FW_HEAVY);
+                DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return bArgsInvalid; },
+                DTWAIN_ERR_INVALID_PARAM, false, FUNC_MACRO);
+
+        // Retrieve the screen DPI.
+        HDC hDC = GetDC(nullptr);
+
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return hDC == nullptr; },
+            DTWAIN_ERR_DC, false, FUNC_MACRO);
+
+        const int nDPI = GetDeviceCaps(hDC, LOGPIXELSY);
+        ReleaseDC(nullptr, hDC);
+
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return nDPI <= 0; },
+            DTWAIN_ERR_FONT, false, FUNC_MACRO);
+
+        // Convert point size to logical font height.
+        const int nHeight = MulDiv(nPointSize, nDPI, 72);
+
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return nHeight <= 0; },
+            DTWAIN_ERR_FONT, false, FUNC_MACRO);
+
+        // Convert the font name to Unicode.
+        std::wstring sFontName = lpszFontName;
+
+        // Create the new font.
+        HFONT hNewFont = CreateFontW(
+            -nHeight,
+            0,                       // Default width
+            0,                       // Escapement
+            0,                       // Orientation
+            nWeight,
+            bItalic ? TRUE : FALSE,
+            FALSE,                   // Underline
+            FALSE,                   // Strikeout
+            DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS,
+            CLIP_DEFAULT_PRECIS,
+            DEFAULT_QUALITY,
+            DEFAULT_PITCH | FF_DONTCARE,
+            sFontName.c_str()
+        );
+
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return hNewFont == nullptr; },
+            DTWAIN_ERR_FONT, FALSE, FUNC_MACRO);
+
+        // Replace the existing font.
+        // DTWAIN takes ownership of the newly created font.
+        SetDialogFontInternal(hNewFont, true);
+
+        LOG_FUNC_EXIT_PARAMS(true)
+        CATCH_BLOCK(FALSE)
+    }
+
     DTWAIN_SOURCE SelectSource2Internal(CTL_TwainDLLHandle* pHandle, int resourceID, HWND hWndParent,
                                         LPCWSTR szTitle, LONG xPos, LONG yPos, LONG nOptions)
     {
@@ -366,59 +426,12 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((lpszFontName, nPointSize, nWeight, bItalic))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        bool bArgsInvalid = (!lpszFontName || !*lpszFontName) || 
-                            (nPointSize <= 0) || 
-                            (nWeight < FW_DONTCARE || nWeight > FW_HEAVY);
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return bArgsInvalid;}, 
-                                                    DTWAIN_ERR_INVALID_PARAM, FALSE, FUNC_MACRO);
-
-        // Retrieve the screen DPI.
-        HDC hDC = GetDC(nullptr);
-
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return hDC == nullptr;}, 
-                                                    DTWAIN_ERR_DC, FALSE, FUNC_MACRO);
-
-        const int nDPI = GetDeviceCaps(hDC, LOGPIXELSY);
-        ReleaseDC(nullptr, hDC);
-
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return nDPI <= 0;}, 
-                                                    DTWAIN_ERR_FONT, FALSE, FUNC_MACRO);
-
-        // Convert point size to logical font height.
-        const int nHeight = MulDiv(nPointSize, nDPI, 72);
-
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return nHeight <= 0;}, 
-                                                    DTWAIN_ERR_FONT, FALSE, FUNC_MACRO);
-
-        // Convert the font name to Unicode.
-        const auto sFontName = stringconversion::Convert_Native_To_Wide(lpszFontName);
-
-        // Create the new font.
-        HFONT hNewFont = CreateFontW(
-            -nHeight,
-            0,                       // Default width
-            0,                       // Escapement
-            0,                       // Orientation
-            nWeight,
-            bItalic ? TRUE : FALSE,
-            FALSE,                   // Underline
-            FALSE,                   // Strikeout
-            DEFAULT_CHARSET,
-            OUT_DEFAULT_PRECIS,
-            CLIP_DEFAULT_PRECIS,
-            DEFAULT_QUALITY,
-            DEFAULT_PITCH | FF_DONTCARE,
-            sFontName.c_str()
-        );
-
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&]{return hNewFont == nullptr;}, 
-                                                    DTWAIN_ERR_FONT, FALSE, FUNC_MACRO);
-
-        // Replace the existing font.
-        // DTWAIN takes ownership of the newly created font.
-        SetDialogFontInternal(hNewFont, true);
-
-        LOG_FUNC_EXIT_PARAMS(TRUE)
+        #ifdef _UNICODE
+        auto bRet = DTWAIN_SetTwainDialogFontExW(lpszFontName, nPointSize, nWeight, bItalic);
+        #else
+        auto bRet = DTWAIN_SetTwainDialogFontExA(lpszFontName, nPointSize, nWeight, bItalic);
+        #endif
+        LOG_FUNC_EXIT_PARAMS(bRet)
         CATCH_BLOCK(FALSE)
     }
 

@@ -261,6 +261,7 @@
 2514 De map is niet beschrijfbaar.
 2515 De volledige tijdelijke bestandsnaam overschrijdt de TWAIN-limiet voor de lengte van bestandsnamen.
 2516 Het pad kan niet zonder gegevensverlies in ANSI worden weergegeven.
+2517 Onbekende fout
 3000 Bron selecteren
 3001 &Selecteren
 3002 &Annuleren

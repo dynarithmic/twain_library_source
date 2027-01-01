@@ -54,6 +54,12 @@ namespace dynarithmic
         auto* pSource = reinterpret_cast<CTL_ITwainSource*>(Source);
         return pSource->GetAcquireFileStatusRef().GetActualFileName();
     }
+
+    std::wstring GetCurrentFileNameImpl(DTWAIN_SOURCE Source)
+    {
+        auto* pSource = reinterpret_cast<CTL_ITwainSource*>(Source);
+        return pSource->GetAcquireFileStatusRef().GetLastAcquiredFileName();
+    }
 }
 
 extern "C"
@@ -88,13 +94,12 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((Source, szName, MaxLen))
         auto [pHandle, pSource] = VerifyHandles(Source);
-        auto sFileName = pSource->GetAcquireFileStatusRef().GetLastAcquiredFileName();
         #ifdef _UNICODE
-            const LONG nTotalBytes = CopyInfoToCString(sFileName, szName, MaxLen);
+        auto nTotalBytes = DTWAIN_GetCurrentFileNameW(Source, szName, MaxLen);
         #else
-            const auto [sFileNameA, converted] = stringconversion::Convert_UTF16_To_UTF8(sFileName);
-            const LONG nTotalBytes = CopyInfoToCString(sFileNameA, szName, MaxLen);
+        auto nTotalBytes = DTWAIN_GetCurrentFileNameA(Source, szName, MaxLen);
         #endif
+        auto sFileName = pSource->GetAcquireFileStatusRef().GetLastAcquiredFileName();
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szName))
         LOG_FUNC_EXIT_NONAME_PARAMS((LONG)nTotalBytes)
         CATCH_BLOCK_LOG_PARAMS(-1L)

@@ -22,10 +22,12 @@
 #define CTLTWAINAVAILABLE_H
 #include "dtwain_standard_defs.h"
 #include <utility>
+#include <tuple>
 
 namespace dynarithmic
 {
     class CTL_TwainDLLHandle;
-    std::pair<int, long> GetTwainAvailabilityExImpl(CTL_TwainDLLHandle* pHandle, LPWSTR directories, LONG nMaxLen);
+    std::pair<int, std::wstring> GetTwainAvailabilityStringImpl(CTL_TwainDLLHandle* pHandle);
+    std::tuple<bool, int, std::wstring> CheckTwainAvailability();
 }
 #endif

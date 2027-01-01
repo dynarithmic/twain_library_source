@@ -78,18 +78,22 @@ namespace
                 return DTWAIN_ERR_INVALID_PATH;
             }
 
-            if (!std::filesystem::is_directory(directory))
+            try
             {
-                return DTWAIN_ERR_INVALID_PATH;
+                if (!std::filesystem::is_directory(directory))
+                {
+                    return DTWAIN_ERR_INVALID_PATH;
+                }
+            }
+            catch (std::exception& ex)
+            {
+                auto what = ex.what();
+                OutputDebugStringA(what);
             }
         }
 
         // Save the directory for the JPEG XL loader.
-        #ifdef UNICODE
         jxlPath = directory.wstring();
-        #else
-        jxlPath = stringconversion::Convert_Ansi_To_Wide(directory.string());
-        #endif
         return DTWAIN_NO_ERROR;
     }
 
@@ -124,6 +128,22 @@ namespace
 
 namespace dynarithmic
 {
+    bool SetComponentPathImpl(LONG nComponent, LPCWSTR szPath)
+    {
+        LOG_FUNC_ENTRY_PARAMS((nComponent, szPath))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        bool bRet = IsValidComponent(nComponent);
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return !bRet; }, DTWAIN_ERR_INVALID_PARAM, -1, FUNC_MACRO);
+        LPCWSTR szPathToUse = szPath;
+        if (!szPath)
+            szPathToUse = {};
+        std::wstring sPathToUse = szPathToUse;
+        auto retValue = SetComponentPath(pHandle, nComponent, sPathToUse);
+        pHandle->m_lLastError = retValue.second;
+        LOG_FUNC_EXIT_PARAMS(retValue.first)
+        CATCH_BLOCK(FALSE)
+    }
+
     LONG GetResourceStringInternal(LONG resourceID, LPTSTR lpszBuffer, LONG nMaxLen)
     {
         auto actualResourceID = std::abs(resourceID);
@@ -217,6 +237,13 @@ namespace dynarithmic
         CATCH_BLOCK(false)
     }
 
+    std::pair<int, std::wstring> GetComponentPathImpl(int nComponent)
+    {
+        bool bRet = IsValidComponent(nComponent);
+        if (IsValidComponent(nComponent))
+            return { DTWAIN_NO_ERROR, CTL_StaticData::GetComponentPath(nComponent) };
+        return { DTWAIN_ERR_INVALID_PARAM, {} };
+    }
 }
 
 extern "C"
@@ -339,7 +366,7 @@ extern "C"
         #ifdef _UNICODE
         auto nTotalBytes = DTWAIN_GetResourceStringW(ResourceID, lpszBuffer, nMaxLen);
         #else
-        auto nTotalBytes = DTWAIN_GetResourceStringA(ResourceID, lpszBuffer, nMaxLen();
+        auto nTotalBytes = DTWAIN_GetResourceStringA(ResourceID, lpszBuffer, nMaxLen);
         #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszBuffer))
         LOG_FUNC_EXIT_NONAME_PARAMS(nTotalBytes)
@@ -413,37 +440,28 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((szPath))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        bool bRet = IsValidComponent(nComponent);
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return !bRet; }, DTWAIN_ERR_INVALID_PARAM, -1, FUNC_MACRO);
-        LPCTSTR szPathToUse = szPath;
-        if (!szPath)
-            szPathToUse = {};
         #ifdef _UNICODE
-        std::wstring sPathToUse = szPathToUse;
+        auto bRet = DTWAIN_SetComponentPathW(nComponent, szPath);
         #else
-        auto sPathToUse = stringconversion::Convert_AnsiPtr_To_Wide(szPathToUse);
+        auto bRet = DTWAIN_SetComponentPathA(nComponent, szPath);
         #endif
-        auto retValue = SetComponentPath(pHandle, nComponent, sPathToUse);
-        pHandle->m_lLastError = retValue.second;
-        LOG_FUNC_EXIT_PARAMS(retValue.first);
+        LOG_FUNC_EXIT_PARAMS(bRet);
         CATCH_BLOCK(FALSE)
     }
+
 
     LONG DLLENTRY_DEF DTWAIN_GetComponentPath(LONG nComponent, LPTSTR lpszOut, LONG nMaxLen)
     {
         LOG_FUNC_ENTRY_PARAMS((lpszOut, nMaxLen))
-        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        bool bRet = IsValidComponent(nComponent);
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] {return !bRet; }, DTWAIN_ERR_INVALID_PARAM, -1, FUNC_MACRO);
-        auto thePath = CTL_StaticData::GetComponentPath(nComponent);
         #ifdef _UNICODE
-        auto sActualPath = thePath;
+        auto numChars = DTWAIN_GetComponentPathW(nComponent, lpszOut, nMaxLen);
         #else
-        auto sActualPath = stringconversion::Convert_Wide_To_Ansi(thePath);
+        auto numChars = DTWAIN_GetComponentPathA(nComponent, lpszOut, nMaxLen);
         #endif
-        auto numChars = CopyInfoToCString(sActualPath, lpszOut, nMaxLen);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((lpszOut))
         LOG_FUNC_EXIT_NONAME_PARAMS(numChars)
         CATCH_BLOCK(-1)
     }
+
+
 }

@@ -260,6 +260,7 @@
 2514 La directory non è scrivibile.
 2515 Il nome completo del file temporaneo supera il limite di lunghezza dei nomi di file TWAIN.
 2516 Il percorso non può essere rappresentato in ANSI senza perdita di dati.
+2517 Errore sconosciuto
 3000 Seleziona sorgente
 3001 &Seleziona
 3002 &Annulla

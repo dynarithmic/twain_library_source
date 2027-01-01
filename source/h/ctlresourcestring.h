@@ -28,7 +28,9 @@ namespace dynarithmic
 {
     class CTL_TwainDLLHandle;
     std::pair<bool, int> SetComponentPath(CTL_TwainDLLHandle* pHandle, int nComponent, const std::wstring& szPathToUse);
+    bool SetComponentPathImpl(LONG nComponent, LPCWSTR szPath);
     LONG GetResourceStringInternal(LONG resourceID, LPTSTR lpszBuffer, LONG nMaxLen);
     bool SetResourcePathImpl(LPCWSTR ResourcePath);
+    std::pair<int, std::wstring> GetComponentPathImpl(int nComponent);
 }
 #endif

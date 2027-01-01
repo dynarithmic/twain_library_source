@@ -261,6 +261,7 @@
 2514 Das Verzeichnis ist nicht beschreibbar.
 2515 Der vollständige temporäre Dateiname überschreitet die TWAIN-Längenbegrenzung für Dateinamen.
 2516 Der Pfad kann nicht ohne Datenverlust in ANSI dargestellt werden.
+2517 Unbekannter Fehler
 3000 Quelle auswählen
 3001 &Auswählen
 3002 A&bbrechen

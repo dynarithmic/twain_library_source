@@ -260,6 +260,7 @@
 2514 Dizine yazılamıyor.
 2515 Geçici dosyanın tam adı TWAIN dosya adı uzunluk sınırını aşıyor.
 2516 Yol, veri kaybı olmadan ANSI biçiminde temsil edilemiyor.
+2517 Bilinmeyen hata
 3000 Kaynak Seç
 3001 &Seç
 3002 &İptal

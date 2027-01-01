@@ -28,5 +28,6 @@ namespace dynarithmic
 {
     bool SetSaveFileNameImpl(DTWAIN_SOURCE Source, LPCWSTR fileName);
     std::wstring GetSaveFileNameImpl(DTWAIN_SOURCE Source);
+    std::wstring GetCurrentFileNameImpl(DTWAIN_SOURCE Source);
 }
 #endif

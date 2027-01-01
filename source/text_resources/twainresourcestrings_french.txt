@@ -260,6 +260,7 @@
 2514 Le répertoire n'est pas accessible en écriture.
 2515 Le nom complet du fichier temporaire dépasse la limite de longueur des noms de fichiers TWAIN.
 2516 Le chemin ne peut pas être représenté en ANSI sans perte de données.
+2517 Erreur inconnue
 3000 Sélectionner une source
 3001 &Sélectionner
 3002 &Annuler

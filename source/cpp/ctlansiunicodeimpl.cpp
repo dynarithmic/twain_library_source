@@ -573,14 +573,25 @@ extern "C"
 
     LONG DLLENTRY_DEF DTWAIN_GetCurrentFileNameA(DTWAIN_SOURCE Source, LPSTR szName, LONG MaxLen)
     {
-        return output_with_length(szName, MaxLen,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetCurrentFileName(Source, nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((Source, szName, MaxLen))
+        auto [pHandle, pSource] = VerifyHandles(Source);
+        const auto widePath = GetCurrentFileNameImpl(Source);
+        const auto ansiPath = stringconversion::Convert_UTF16_To_UTF8(widePath).first;
+        auto retVal = copy_to_buffer(ansiPath, szName, MaxLen);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szName))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        CATCH_BLOCK_LOG_PARAMS(-1L)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetCurrentFileNameW(DTWAIN_SOURCE Source, LPWSTR szName, LONG MaxLen)
     {
-        return output_with_length(szName, MaxLen,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetCurrentFileName(Source, nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((Source, szName, MaxLen))
+        auto [pHandle, pSource] = VerifyHandles(Source);
+        const auto widePath = GetCurrentFileNameImpl(Source);
+        auto retVal = copy_to_buffer(widePath, szName, MaxLen);
+        LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szName))
+        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        CATCH_BLOCK_LOG_PARAMS(-1L)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetDSMFullNameW(LONG DSMType, LPWSTR szDLLName, LONG nMaxLen, LPLONG pWhichSearch)
@@ -1134,22 +1145,19 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((szDirectories, nLength))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        std::wstring sDirs;
-        sDirs.resize((std::max)(nLength, 0L));
-        auto ret = GetTwainAvailabilityExImpl(pHandle, szDirectories ? sDirs.data() : nullptr, nLength);
-        if (ret.first == DTWAIN_NO_ERROR)
+        auto [errorCode, sDirs] = GetTwainAvailabilityStringImpl(pHandle);
+        int actualLength = 0;
+        int eCode = errorCode;
+        if ( errorCode == DTWAIN_NO_ERROR )
         {
-            if (szDirectories)
-            {
-                auto retStr = stringconversion::Convert_UTF16_To_UTF8(sDirs).first;
-                auto actualLengthCopied = CopyInfoToCString(retStr, szDirectories, nLength);
-            }
+            auto ansiString = stringconversion::Convert_UTF16_To_UTF8(sDirs).first;
+            actualLength = copy_to_buffer(ansiString, szDirectories, nLength);
         }
         // If not available set the error and exit
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return ret.first != DTWAIN_NO_ERROR; },
-                                            ret.first, 0, FUNC_MACRO);
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return eCode != DTWAIN_NO_ERROR; },
+                                            eCode, 0, FUNC_MACRO);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szDirectories))
-        LOG_FUNC_EXIT_NONAME_PARAMS(ret.first)
+        LOG_FUNC_EXIT_PARAMS(actualLength)
         CATCH_BLOCK(0)
     }
 
@@ -1157,25 +1165,46 @@ extern "C"
     {
         LOG_FUNC_ENTRY_PARAMS((szDirectories, nLength))
         auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
-        auto ret = GetTwainAvailabilityExImpl(pHandle, szDirectories, nLength);
+        auto [errorCode, sDirs] = GetTwainAvailabilityStringImpl(pHandle);
+        int actualLength = 0;
+        int eCode = errorCode;
+        if (errorCode == DTWAIN_NO_ERROR)
+        {
+            actualLength = copy_to_buffer(sDirs, szDirectories, nLength);
+        }
         // If not available set the error and exit
-        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return ret.first != DTWAIN_NO_ERROR; },
-                                            ret.first, 0, FUNC_MACRO);
+        DTWAIN_Check_Error_Condition_WithThrow_Ex(pHandle, [&] { return eCode != DTWAIN_NO_ERROR; },
+                                                eCode, 0, FUNC_MACRO);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((szDirectories))
-        LOG_FUNC_EXIT_NONAME_PARAMS(ret.first)
+        LOG_FUNC_EXIT_PARAMS(actualLength)
         CATCH_BLOCK(0)
     }
 
     LONG DLLENTRY_DEF DTWAIN_IsTwainAvailableExA(LPSTR szDirectories, LONG nLength)
     {
-        return output_with_length(szDirectories, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_IsTwainAvailableEx(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((szDirectories, nLength))
+        auto [isAvailable, errorCode, sDirs] = CheckTwainAvailability();
+        int nChars = 0;
+        if ( errorCode == DTWAIN_NO_ERROR )
+        {
+            auto ansiString = stringconversion::Convert_UTF16_To_UTF8(sDirs).first;
+            nChars = copy_to_buffer(ansiString, szDirectories, nLength);
+        }
+        LOG_FUNC_EXIT_PARAMS(nChars)
+        CATCH_BLOCK(0)        
     }
 
     LONG DLLENTRY_DEF DTWAIN_IsTwainAvailableExW(LPWSTR szDirectories, LONG nLength)
     {
-        return output_with_length(szDirectories, nLength,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_IsTwainAvailableEx(nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((szDirectories, nLength))
+        auto [isAvailable, errorCode, sDirs] = CheckTwainAvailability();
+        int nChars = 0;
+        if (errorCode == DTWAIN_NO_ERROR)
+        {
+            nChars = copy_to_buffer(sDirs, szDirectories, nLength);
+        }
+        LOG_FUNC_EXIT_PARAMS(nChars)
+        CATCH_BLOCK(0)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetVersionInfoW(LPWSTR lpszVer, LONG nLength)
@@ -1383,7 +1412,7 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_LogMessageA(LPCSTR message)
     {
-        LPCWSTR actualPtr;
+        LPCWSTR actualPtr = nullptr;
         std::wstring wideMessage;
         if ( message )
         {
@@ -1901,8 +1930,14 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainLogA(DWORD LogFlags, LPCSTR lpszLogFile)
     {
-        const std::wstring wideName = stringconversion::Convert_Ansi_To_Wide(lpszLogFile);
-        return SetTwainLogImpl(LogFlags, wideName.c_str());
+        LPCWSTR actualPtr = nullptr;
+        std::wstring wideName;
+        if (lpszLogFile) 
+        {
+            wideName = stringconversion::Convert_Ansi_To_Wide(lpszLogFile);
+            actualPtr = wideName.c_str();
+        }
+        return SetTwainLogImpl(LogFlags, actualPtr);
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainLogW(DWORD LogFlags, LPCWSTR lpszLogFile)
@@ -2600,29 +2635,24 @@ extern "C"
     LONG DLLENTRY_DEF DTWAIN_GetDSMSearchOrderExA(LPSTR SearchDirectory, LPSTR UserDirectory)
     {
         LOG_FUNC_ENTRY_PARAMS((SearchDirectory, UserDirectory))
-        std::wstring searchOrder;
-        std::wstring userDir;
-        if (SearchDirectory)
-            searchOrder = stringconversion::Convert_Ansi_To_Wide(SearchDirectory);
-        if (UserDirectory)
-            userDir = stringconversion::Convert_Ansi_To_Wide(UserDirectory);
-        long retSize = GetDSMSearchOrderExImpl(SearchDirectory ? searchOrder.data() : nullptr,
-                                               UserDirectory ? userDir.data() : nullptr);
-        if (SearchDirectory)
-            CopyInfoToCString(stringconversion::Convert_Wide_To_Ansi(searchOrder), SearchDirectory, 6);
-        if (UserDirectory)
-            CopyInfoToCString(stringconversion::Convert_Wide_To_Ansi(userDir), UserDirectory, retSize);
+        auto [searchOrder, userDir] = GetDSMSearchOrderExImpl();
+        auto ansiSearchOrder = stringconversion::Convert_Wide_To_Ansi(searchOrder);
+        auto ansiUserDir = stringconversion::Convert_Wide_To_Ansi(userDir);
+        copy_to_buffer(ansiSearchOrder, SearchDirectory, ansiSearchOrder.size() + 1);
+        auto numChars = copy_to_buffer(ansiUserDir, UserDirectory, ansiUserDir.size() + 1);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((SearchDirectory, UserDirectory))
-        LOG_FUNC_EXIT_NONAME_PARAMS(retSize)
+        LOG_FUNC_EXIT_NONAME_PARAMS(numChars)
         CATCH_BLOCK(DTWAIN_FAILURE1)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_GetDSMSearchOrderExW(LPWSTR SearchDirectory, LPWSTR UserDirectory)
     {
         LOG_FUNC_ENTRY_PARAMS((SearchDirectory, UserDirectory))
-        auto retSize = GetDSMSearchOrderExImpl(SearchDirectory, UserDirectory);
+        auto [searchOrder, userDir] = GetDSMSearchOrderExImpl();
+        copy_to_buffer(searchOrder, SearchDirectory, searchOrder.size() + 1);
+        auto numChars = copy_to_buffer(userDir, UserDirectory, userDir.size() + 1);
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((SearchDirectory, UserDirectory))
-        LOG_FUNC_EXIT_NONAME_PARAMS(retSize)
+        LOG_FUNC_EXIT_NONAME_PARAMS(numChars)
         CATCH_BLOCK(DTWAIN_FAILURE1)
     }
 
@@ -2700,33 +2730,76 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetComponentPathA(LONG nComponent, LPCSTR szFilePath)
     {
-        return DTWAIN_SetComponentPath(nComponent, szFilePath ? dtwain_aw_detail::native_input(szFilePath).c_str() : nullptr);
+        LOG_FUNC_ENTRY_PARAMS((nComponent, szFilePath))
+        LPCWSTR actualPtr = nullptr;
+        std::wstring sFilePath;
+        if ( szFilePath )
+        {
+            sFilePath = stringconversion::Convert_Ansi_To_Wide(szFilePath);
+            actualPtr = sFilePath.c_str();
+        }
+        auto bRet = SetComponentPathImpl(nComponent, actualPtr);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(false)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetComponentPathW(LONG nComponent, LPCWSTR szFilePath)
     {
-        return DTWAIN_SetComponentPath(nComponent, szFilePath ? dtwain_aw_detail::native_input(szFilePath).c_str() : nullptr);
+        LOG_FUNC_ENTRY_PARAMS((nComponent, szFilePath))
+        auto bRet = SetComponentPathImpl(nComponent, szFilePath);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(false)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetComponentPathA(LONG nComponent, LPSTR lpszOut, LONG nMaxLen)
     {
-        return output_with_length(lpszOut, nMaxLen,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetComponentPath(nComponent, nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((nComponent, lpszOut, nMaxLen))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto [errCode, widePath] = GetComponentPathImpl(nComponent);
+        if (errCode == DTWAIN_NO_ERROR)
+        {
+            auto ansiPath = stringconversion::Convert_UTF16_To_UTF8(widePath).first;
+            auto len = copy_to_buffer(ansiPath, lpszOut, nMaxLen);
+            LOG_FUNC_EXIT_PARAMS(len)
+        }
+        LOG_FUNC_EXIT_PARAMS(-1)
+        CATCH_BLOCK(-1)
     }
 
     LONG DLLENTRY_DEF DTWAIN_GetComponentPathW(LONG nComponent, LPWSTR lpszOut, LONG nMaxLen)
     {
-        return output_with_length(lpszOut, nMaxLen,
-            [&](TCHAR* nativeOut, LONG nativeCap) { return DTWAIN_GetComponentPath(nComponent, nativeOut, nativeCap); });
+        LOG_FUNC_ENTRY_PARAMS((nComponent, lpszOut, nMaxLen))
+        auto [pHandle, pSource] = VerifyHandles(nullptr, DTWAIN_VERIFY_DLLHANDLE);
+        auto [errCode, widePath] = GetComponentPathImpl(nComponent);
+        if (errCode == DTWAIN_NO_ERROR)
+        {
+            auto len = copy_to_buffer(widePath, lpszOut, nMaxLen);
+            LOG_FUNC_EXIT_PARAMS(len)
+        }
+        LOG_FUNC_EXIT_PARAMS(-1)
+        CATCH_BLOCK(-1)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontExA(LPCSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic)
     {
-        return DTWAIN_SetTwainDialogFontEx(dtwain_aw_detail::native_input(lpszFontName).c_str(), nPointSize, nWeight, bItalic);
+        LOG_FUNC_ENTRY_PARAMS((lpszFontName, nPointSize, nWeight, bItalic))
+        std::wstring sFontName;
+        LPCWSTR actualPtr = nullptr;
+        if ( lpszFontName )
+        {
+            sFontName = stringconversion::Convert_AnsiPtr_To_Wide(lpszFontName);
+            actualPtr = sFontName.c_str();
+        }
+        auto bRet = SetTwainDialogFontExImpl(actualPtr, nPointSize, nWeight, bItalic);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(FALSE)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetTwainDialogFontExW(LPCWSTR lpszFontName, LONG nPointSize, LONG nWeight, BOOL bItalic)
     {
-        return DTWAIN_SetTwainDialogFontEx(dtwain_aw_detail::native_input(lpszFontName).c_str(), nPointSize, nWeight, bItalic);
+        LOG_FUNC_ENTRY_PARAMS((lpszFontName, nPointSize, nWeight, bItalic))
+        auto bRet = SetTwainDialogFontExImpl(lpszFontName, nPointSize, nWeight, bItalic);
+        LOG_FUNC_EXIT_PARAMS(bRet)
+        CATCH_BLOCK(FALSE)
     }
 }

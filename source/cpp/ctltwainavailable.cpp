@@ -31,7 +31,7 @@
 
 using namespace dynarithmic;
 
-static const constexpr TCHAR* s_NullEntry = _T("<null>");
+static const constexpr wchar_t* s_NullEntry = L"<null>";
 
 namespace
 {
@@ -68,9 +68,8 @@ namespace
         return retVal;
     }
 
-    LONG IsTwainAvailableHelper(LPTSTR directories, LONG nMaxLen)
+    std::pair<int, std::wstring> IsTwainAvailableHelper()
     {
-        LOG_FUNC_ENTRY_PARAMS((directories, nMaxLen))
         struct SysInitializerRAII
         {
             bool bMustDestroy;
@@ -96,58 +95,49 @@ namespace
                 // Temporarily set up a handle without loading everything
                 pHandle = static_cast<CTL_TwainDLLHandle*> (SysInitializeImpl({ false, false , true }));
                 if (!pHandle)
-                    LOG_FUNC_EXIT_NONAME_PARAMS(DTWAIN_ERR_BAD_HANDLE)
+                    return { DTWAIN_ERR_BAD_HANDLE, {} };
                 bMustDestroy = true;
             }
         }
         catch (...)
         {
-            LOG_FUNC_EXIT_NONAME_PARAMS(0)
+            return { DTWAIN_ERR_UNKNOWN, {} };
         }
 
         SysInitializerRAII raii(bMustDestroy);
         try
         {
             // Test for availability
-            auto infoLength = DTWAIN_GetTwainAvailabilityEx(directories, nMaxLen);
-            LOG_FUNC_EXIT_NONAME_PARAMS(infoLength)
+            auto pHandle = static_cast<CTL_TwainDLLHandle*>(GetDTWAINHandle_Internal());
+            auto [errorCode, sDirs] = GetTwainAvailabilityStringImpl(pHandle);
+            return { errorCode, sDirs };
         }
         catch (...)
         {
-            LOG_FUNC_EXIT_NONAME_PARAMS(0)
+            return { DTWAIN_ERR_UNKNOWN, {} };
         }
-        CATCH_BLOCK(0)
-    }
-
-    bool CheckTwainAvailability(LPTSTR directories, LONG nMaxLen, LONG* maxCharsCopied)
-    {
-        TCHAR szTemp[100] = {};
-        LPTSTR dirsToUse = directories;
-        LONG maxLenToUse = nMaxLen;
-        if (!dirsToUse)
-        {
-            dirsToUse = szTemp;
-            maxLenToUse = 100;
-        }
-        CTL_StringArrayType arr;
-        auto retVal = IsTwainAvailableHelper(dirsToUse, maxLenToUse);
-        if (maxCharsCopied)
-            *maxCharsCopied = retVal;
-        basicstringutils::Tokenize(dirsToUse, _T("|"), arr);
-        return std::any_of(arr.begin(), arr.end(), 
-                        [&](const auto& s) { return s != s_NullEntry; });
     }
 }
 
 namespace dynarithmic
 {
-    std::pair<int, long> GetTwainAvailabilityExImpl(CTL_TwainDLLHandle* pHandle, LPWSTR directories, LONG nMaxLen)
+    std::tuple<bool, int, std::wstring> CheckTwainAvailability()
+    {
+        wchar_t szTemp[100] = {};
+        std::vector<std::wstring> arr;
+        auto retVal = IsTwainAvailableHelper();
+        basicstringutils::Tokenize(retVal.second, L"|", arr);
+        return { std::any_of(arr.begin(), arr.end(),
+                   [&](const auto& s) { return s != s_NullEntry; }),  retVal.first, retVal.second };
+    }
+
+    std::pair<int, std::wstring> GetTwainAvailabilityStringImpl(CTL_TwainDLLHandle* pHandle)
     {
         auto availability = GetTwainAvailablityInternal();
 
         // If not available set the error and exit
-        if ( availability.first == 0 )
-            return { DTWAIN_ERR_TWAIN_NOT_INSTALLED, 0 };
+        if (availability.first == 0)
+            return { DTWAIN_ERR_TWAIN_NOT_INSTALLED, {} };
 
         // Provide "<null>" for either TWAIN 1 or TWAIN 2 directories in the
         // returned array of directories if TWAIN could not be found
@@ -157,10 +147,7 @@ namespace dynarithmic
                 s = L"<null>";
         }
 
-        std::wstring sDirs;
-        auto joinedString = basicstringutils::Join<std::wstring>(availability.second, L"|");
-        auto actualLengthCopied = CopyInfoToCString(joinedString, directories, nMaxLen);
-        return { DTWAIN_NO_ERROR, actualLengthCopied };
+        return { DTWAIN_NO_ERROR, basicstringutils::Join<std::wstring>(availability.second, L"|") };
     }
 }
 
@@ -169,18 +156,21 @@ extern "C"
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_IsTwainAvailable()
     {
         LOG_FUNC_ENTRY_PARAMS(())
-        auto retVal = CheckTwainAvailability(nullptr, 0, nullptr);
-        LOG_FUNC_EXIT_NONAME_PARAMS(retVal)
+        auto [isAvailable, errorCode, sDirs] = CheckTwainAvailability();
+        LOG_FUNC_EXIT_NONAME_PARAMS(isAvailable)
         CATCH_BLOCK(0)
     }
 
     LONG DLLENTRY_DEF DTWAIN_IsTwainAvailableEx(LPTSTR directories, LONG nMaxLen)
     {
         LOG_FUNC_ENTRY_PARAMS((directories, nMaxLen))
-        LONG maxCharsCopied = 0;
-        CheckTwainAvailability(directories, nMaxLen, &maxCharsCopied);
+        #ifdef _UNICODE
+        auto nChars = DTWAIN_IsTwainAvailableExW(directories, nMaxLen);
+        #else
+        auto nChars = DTWAIN_IsTwainAvailableExA(directories, nMaxLen);
+        #endif
         LOG_FUNC_EXIT_DEREFERENCE_POINTERS((directories))
-        LOG_FUNC_EXIT_NONAME_PARAMS(maxCharsCopied)
+        LOG_FUNC_EXIT_NONAME_PARAMS(nChars)
         CATCH_BLOCK(0)
     }
 
