@@ -172,7 +172,7 @@ extern "C"
         }
         #else
         pHandle->m_SessionStruct.nSessionType = DTWAIN_TWAINDSM_VERSION2;
-        pHandle->m_SessionStruct.DSMName = TWAINDLLVERSION_2;
+        pHandle->m_SessionStruct.DSMName = WIDEN(TWAINDLLVERSION_2);
         #endif
         LOG_FUNC_EXIT_NONAME_PARAMS(true)
         CATCH_BLOCK(false)

@@ -26,6 +26,7 @@
 #include <unordered_map>
 #include <bitset>
 #include <array>
+#include <algorithm>
 #include <dtwtype.h>
 #include "ctlstringdefs.h"
 #include "ctlstringutils.h"
@@ -193,7 +194,7 @@ namespace dynarithmic
 
         void SetCapContainerTypes(const std::vector<LONG>& vGetTypes)
         {
-            auto numVals = std::min(4U, vGetTypes.size());
+            auto numVals = std::min<std::size_t>(4, vGetTypes.size());
             std::copy_n(vGetTypes.begin(), numVals, m_CapContainerType.begin());
             m_CapContainerType.resize(4);
         }
