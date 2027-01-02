@@ -201,12 +201,10 @@ extern "C"
         LOG_FUNC_ENTRY_PARAMS((SearchOrder, UserDirectory))
         if (!SearchOrder)
             LOG_FUNC_EXIT_NONAME_PARAMS(FALSE)
-
         #ifdef _UNICODE
-        bool bRetVal = SetDSMSearchOrderExImpl(SearchOrder, UserDirectory);
+        bool bRetVal = DTWAIN_SetDSMSearchOrderExW(SearchOrder, UserDirectory);
         #else
-        bool bRetVal = SetDSMSearchOrderExImpl(stringconversion::Convert_Ansi_To_Wide(SearchOrder).c_str(), 
-                                               UserDirectory?stringconversion::Convert_Ansi_To_Wide(UserDirectory).c_str():nullptr);
+        bool bRetVal = DTWAIN_SetDSMSearchOrderExA(SearchOrder, UserDirectory);
         #endif
         LOG_FUNC_EXIT_NONAME_PARAMS(bRetVal)
         CATCH_BLOCK(false)

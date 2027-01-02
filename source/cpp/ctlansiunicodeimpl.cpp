@@ -1881,16 +1881,18 @@ extern "C"
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetDSMSearchOrderExW(LPCWSTR szFilePath, LPCWSTR szUserPath)
     {
-        return SetDSMSearchOrderExImpl(szFilePath, szUserPath);
+        LOG_FUNC_ENTRY_PARAMS((szFilePath, szUserPath))
+        auto retVal = SetDSMSearchOrderExImpl(szFilePath, szUserPath);
+        LOG_FUNC_EXIT_PARAMS(retVal)
+        CATCH_BLOCK(FALSE)
     }
 
     DTWAIN_BOOL DLLENTRY_DEF DTWAIN_SetDSMSearchOrderExA(LPCSTR szFilePath, LPCSTR szUserPath)
     {
         LOG_FUNC_ENTRY_PARAMS((szFilePath, szUserPath))
-        if (!szFilePath)
-            LOG_FUNC_EXIT_NONAME_PARAMS(FALSE)
-        auto retVal = SetDSMSearchOrderExImpl(stringconversion::Convert_Ansi_To_Wide(szFilePath).c_str(),
-                szUserPath?stringconversion::Convert_Ansi_To_Wide(szFilePath).c_str():nullptr);
+        auto retVal = SetDSMSearchOrderExImpl(
+                      szFilePath?stringconversion::Convert_Ansi_To_Wide(szFilePath).c_str():nullptr,
+                      szUserPath?stringconversion::Convert_Ansi_To_Wide(szUserPath).c_str():nullptr);
         LOG_FUNC_EXIT_PARAMS(retVal)
         CATCH_BLOCK(FALSE)
     }
